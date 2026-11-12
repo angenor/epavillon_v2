@@ -128,17 +128,10 @@
   .main.is-flat > .block:first-child { margin-top: 8px; }
   @media (min-width: 1001px) { .main.is-flat { padding-top: 40px; } .main.is-flat > .block:first-child { margin-top: 0; } }
   .sublabel { margin: 0 0 10px; font-family: var(--font-heading); font-weight: 600; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--day-ink); }
-  .themes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .themes li { padding: 14px 16px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--color-border-subtle); border-top: 3px solid var(--day-solid); }
-  .themes b { display: block; font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; line-height: 1.15; color: var(--ink); }
-  .themes p { margin: 6px 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--color-text-secondary); }
-  @media (max-width: 640px) { .themes { grid-template-columns: minmax(0, 1fr); } }
   .logos { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .logos .tile { min-width: 112px; height: 72px; border: 1px solid var(--color-border-subtle); font-size: 1.25rem; }
   .share { display: flex; flex-wrap: wrap; gap: 8px; }
   .share .btn-sm { min-height: var(--target); }
-  .audience { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .audience li { padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); background: var(--card); font-size: 0.88rem; line-height: 1.35; }
 
 
   /* Panélistes : la fiche complète, biographie dépliable. */
@@ -434,6 +427,110 @@
   .gate b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-family: var(--font-heading); font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); }
   .gate .icon { color: var(--color-accent); }
   @media (max-width: 640px) { .gate { grid-template-columns: minmax(0, 1fr); } .gate div { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .gate div:first-child { border-top: 0; } }
+  /* ===== Contenu et axes thématiques : trois dessins (sélecteur de maquette) ===== */
+  .tone { --tint: color-mix(in srgb, var(--day-solid) 9%, var(--card)); --tint-strong: color-mix(in srgb, var(--day-solid) 18%, var(--card)); }
+  .pic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: var(--radius); background: var(--card); color: var(--day-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--day-solid) 35%, transparent); }
+  .pic .icon { font-size: 1.5rem; stroke-width: 1.6; }
+
+  /* A. Bento : le premier thème sur la photo de la séance, les autres en tuiles teintées. */
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .bento li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: var(--radius-lg); background: var(--tint); min-width: 0; }
+  .bento .n { font-family: var(--font-heading); font-weight: 600; font-size: 2.2rem; line-height: 0.9; color: var(--day-ink); font-variant-numeric: tabular-nums; }
+  .bento .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .bento b { font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; line-height: 1.08; text-transform: uppercase; letter-spacing: 0.01em; color: var(--ink); }
+  .bento p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: var(--color-text-secondary); }
+  .bento .hero-tile { isolation: isolate; justify-content: flex-end; min-height: 340px; padding: 24px; overflow: hidden; background: var(--color-surface-inverse); color: #fff; }
+  .bento .hero-tile > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .bento .hero-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-scrim) 35%, transparent); }
+  .bento .hero-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, color-mix(in srgb, var(--color-surface-inverse) 94%, transparent) 0%, color-mix(in srgb, var(--color-surface-inverse) 55%, transparent) 55%, transparent 100%); }
+  .bento .hero-tile .n { font-size: 5.2rem; color: #fff; }
+  .bento .hero-tile b { font-size: 2rem; color: #fff; }
+  .bento .hero-tile p { max-width: 46ch; font-size: 0.98rem; color: rgb(255 255 255 / 0.88); }
+  .bento .hero-tile .pic { position: absolute; top: 20px; right: 20px; background: var(--color-glass); color: #fff; box-shadow: inset 0 0 0 1px var(--color-glass-border); backdrop-filter: blur(var(--blur-glass)); }
+  @media (max-width: 760px) { .bento { grid-template-columns: minmax(0, 1fr); } .bento li { grid-column: auto !important; grid-row: auto !important; } .bento .hero-tile { min-height: 300px; } .bento .hero-tile .n { font-size: 4rem; } .bento .hero-tile b { font-size: 1.6rem; } }
+
+  /* B. Parcours : étapes reliées par une ligne, nœuds numérotés. */
+  .path { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 32px 0; margin: 0; padding: 0; list-style: none; }
+  .path li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 0 14px 0 0; min-width: 0; }
+  .path li::before { content: ""; position: absolute; left: 22px; right: 0; top: 22px; height: 3px; background: color-mix(in srgb, var(--day-solid) 45%, transparent); }
+  .path li:last-child::before, .path li.row-end::before { right: auto; width: 0; }
+  .path .node { position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--day-solid); color: var(--day-on); font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; box-shadow: 0 0 0 5px var(--page); }
+  .path .pic { margin-top: 6px; width: 40px; height: 40px; background: var(--tint); box-shadow: none; }
+  .path .pic .icon { font-size: 1.3rem; }
+  .path b { font-family: var(--font-heading); font-weight: 700; font-size: 1.2rem; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.01em; color: var(--ink); }
+  .path p { margin: 0; font-size: 0.86rem; line-height: 1.55; color: var(--color-text-secondary); }
+  @media (max-width: 760px) {
+    .path { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .path li { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 16px; padding: 0 0 26px; }
+    .path li > :not(.node) { grid-column: 2; }
+    .path .node { grid-row: 1 / span 3; }
+    .path li::before, .path li.row-end::before { left: 21px; right: auto; top: 46px; bottom: 0; width: 3px; height: auto; }
+    .path li:last-child::before { display: none; }
+    .path .pic { display: none; }
+  }
+
+  /* C. Fiches à onglet : on ouvre un thème comme un chapitre. */
+  .tabs-t { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+  .tabs-t button { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; padding: 12px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 3px solid transparent; background: var(--card); font: inherit; text-align: left; color: var(--color-text-secondary); cursor: pointer; }
+  .tabs-t button:hover { background: var(--tint); }
+  .tabs-t button span { font-family: var(--font-heading); font-weight: 700; font-size: 1.9rem; line-height: 0.9; color: var(--color-text-muted); }
+  .tabs-t button small { font-size: 0.8rem; font-weight: 600; line-height: 1.3; }
+  .tabs-t button[aria-selected="true"] { background: var(--tint-strong); border-color: var(--day-solid); color: var(--ink); }
+  .tabs-t button[aria-selected="true"] span { color: var(--day-ink); }
+  .tab-panel { display: grid; grid-template-columns: 220px minmax(0, 1fr); margin-top: -1px; border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; border: 1px solid var(--color-border-subtle); background: var(--card); box-shadow: var(--shadow-md); }
+  .tab-panel .vis { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; background: var(--day-solid); color: var(--day-on); }
+  .tab-panel .vis .icon { font-size: 4.5rem; stroke-width: 1.2; }
+  .tab-panel .vis b { font-family: var(--font-heading); font-weight: 700; font-size: 5.5rem; line-height: 0.8; }
+  .tab-panel .txt { padding: 26px 28px; }
+  .tab-panel .txt small { font-size: 0.82rem; color: var(--color-text-muted); }
+  .tab-panel h3 { margin: 6px 0 10px; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.02; }
+  .tab-panel p { margin: 0; max-width: 56ch; font-size: 1rem; line-height: 1.7; }
+  .tab-panel .nav-t { display: flex; gap: 10px; margin-top: 18px; }
+  @media (max-width: 760px) {
+    .tabs-t { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tabs-t button { min-height: 52px; align-items: center; justify-content: center; padding: 8px 4px; }
+    .tabs-t button small { display: none; }
+    .tab-panel { grid-template-columns: minmax(0, 1fr); }
+    .tab-panel .vis { flex-direction: row; align-items: center; padding: 16px 18px; }
+    .tab-panel .vis .icon { font-size: 2.6rem; }
+    .tab-panel .vis b { font-size: 3.6rem; }
+    .tab-panel .txt { padding: 18px; }
+  }
+
+  /* ===== Public cible : trois dessins ===== */
+  /* A. Bande sombre pleine largeur ; le contenu reste aligné sur la colonne. */
+  .band { --l: max(32px, calc((var(--vw, 100vw) - var(--wrap)) / 2 + 32px)); position: relative; width: var(--vw, 100vw); margin: 64px 0 0 calc(-1 * var(--l)); padding: 52px calc(var(--vw, 100vw) - var(--l) - 100%) 56px var(--l); background: var(--color-surface-inverse); color: #fff; }
+  @media (max-width: 640px) { .band { --l: 16px; } }
+  .band-in { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; }
+  .band h2 { color: #fff; font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 0.92; }
+  .band .band-sub { margin: 12px 0 0; font-size: 0.88rem; color: var(--color-text-on-inverse-muted); }
+  .band ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+  .band li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--color-border-on-inverse); font-size: 0.92rem; line-height: 1.35; }
+  .band li .icon { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--color-surface-inverse-raised); color: var(--color-accent-on-inverse); stroke-width: 1.6; }
+  @media (max-width: 760px) { .band-in, .band ul { grid-template-columns: minmax(0, 1fr); } .band-in { gap: 18px; } }
+
+  /* B. Profils : ce que chaque public vient chercher. */
+  .profiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .profiles li { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: var(--radius-lg); background: var(--tint); }
+  .profiles b { font-family: var(--font-heading); font-weight: 700; font-size: 1.15rem; line-height: 1.12; color: var(--ink); }
+  .profiles p { margin: 0; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--day-solid) 30%, transparent); font-size: 0.84rem; line-height: 1.5; color: var(--color-text-secondary); }
+  .profiles p::before { content: "Vous y trouverez : "; font-weight: 600; color: var(--day-ink); }
+
+  /* C. Fusion enrichie : objectif général et public cible côte à côte. */
+  .fusion { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); margin-top: 56px; border-radius: var(--radius-lg); overflow: hidden; background: var(--tint); }
+  .fusion > div { padding: 26px 26px 24px; }
+  .fusion > div + div { border-left: 1px solid color-mix(in srgb, var(--day-solid) 30%, transparent); }
+  .fusion h2 { margin-bottom: 14px; font-size: 1.6rem; }
+  .fusion .big { margin: 0; font-size: 1.2rem; line-height: 1.55; font-weight: 500; }
+  .fusion .big::before { content: ""; display: block; width: 48px; height: 4px; margin-bottom: 14px; background: var(--day-solid); }
+  .fusion ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .fusion li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; font-size: 0.9rem; line-height: 1.3; }
+  .fusion li .icon { width: 36px; height: 36px; padding: 8px; border-radius: 50%; background: var(--card); color: var(--day-ink); stroke-width: 1.7; }
+  @media (max-width: 760px) { .fusion { grid-template-columns: minmax(0, 1fr); } .fusion > div + div { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--day-solid) 30%, transparent); } .fusion > div { padding: 20px 18px; } }
+  .mq button.v { padding: 4px 8px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; color: var(--color-text-secondary); cursor: pointer; }
+  .mq button.v[aria-pressed="true"] { background: var(--ifdd-bleu-900); color: #fff; }
+  .mq select.v { display: none; flex: none; width: auto; }
+  @media (max-width: 860px) { .mq select.v { display: block; width: 92px; } .mq-in { gap: 6px; } .mq-in > b { display: none; } }
 </style>
 </head>
 <body>
@@ -461,6 +558,26 @@
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></symbol>
+  <symbol id="i-townhall" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/></symbol>
+  <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8ZM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2Z"/></symbol>
+  <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12.3h4.3l1.5-3 2 6 1.5-3h4.3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0L6 7M18 7l-3 7a3 3 0 0 0 6 0l-3-7"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></symbol>
+  <symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 22V8M12 8c-2-1-3-3-3-5 2 0 3 1.5 3 3M12 8c2-1 3-3 3-5-2 0-3 1.5-3 3M12 13c-2-1-4-1-5-3 2-.5 4 0 5 1.5M12 13c2-1 4-1 5-3-2-.5-4 0-5 1.5M12 18c-2-1-4-1-5-3 2-.5 4 0 5 1.5M12 18c2-1 4-1 5-3-2-.5-4 0-5 1.5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3M16 14v6M8 14v6M12 16v6"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
@@ -800,6 +917,100 @@ const cycleStrip = current => {
   </nav>`
 }
 
+
+/* ---------- Contenu et public cible : trois dessins chacun (sélecteurs de maquette) ---------- */
+// Par défaut : bento (le relief vient de la photo) et fusion (le public près de l'objectif, sans seconde masse sombre).
+let CV = "A", AV = "C"
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+const pick = (t, rules, def) => { const n = norm(t); const r = rules.find(([re]) => re.test(n)); return r ? r[1] : def }
+const THEME_ICONS = [
+  [/sante|epidem|malad|canicul|sanitaire/, "heart"], [/donnee|suivi|outil|mesur|indicat|evaluat|essai|method|calcul/, "chart"],
+  [/intelligence|\bia\b|numeri|technolog|innov|scientif/, "cpu"], [/carbone|emission|bilan/, "leaf"], [/\beau\b|hydro/, "drop"],
+  [/justice|equit|genre|inclusi|droit|vulnerab/, "scale"], [/restaur|ecosyst|biodivers|foret|nature|conserv/, "tree"],
+  [/jeune|educat|sensibil|ecole|format|capacit/, "grad"], [/savoir|connaiss|autochton|endogen|communaut|tradition/, "book"],
+  [/financ|budget|fonds|guichet|dossier/, "coins"], [/gouvernance|politique|institution|plans? nation/, "landmark"],
+  [/planif|territ|amenag|local|collectiv/, "map"], [/agric|aliment|paysan/, "wheat"], [/climat|meteo|pluie|risque/, "cloud"],
+  [/cas|experience|exemple|action|echelle|pratique|solution/, "flag"],
+]
+const AUD_RULES = [
+  [/sante|epidem/, ["heart", "Des dispositifs d'alerte et de prévention déjà en service."]],
+  [/meteo|hydrolog/, ["cloud", "Des usages concrets des services climatiques."]],
+  [/collectiv|municipal|autorites/, ["townhall", "Des projets menés à l'échelle d'une commune, avec leurs coûts."]],
+  [/ministere|institution|decideur|politique|services/, ["landmark", "Des repères pour inscrire le thème dans les politiques nationales."]],
+  [/aires protegees|conservation|ressources naturelles/, ["tree", "Des méthodes de gestion éprouvées sur le terrain."]],
+  [/autochton|communautes/, ["book", "La place des savoirs locaux dans les plans d'adaptation."]],
+  [/universit|recherche|chercheu|etudiant|enseignant|format/, ["grad", "Les données disponibles et les questions de recherche ouvertes."]],
+  [/jeune|influenc/, ["sprout", "Des pistes d'engagement et des contacts dans le réseau."]],
+  [/paysann|cooperativ|entreprise/, ["wheat", "Des pratiques à adopter et ce qu'elles coûtent."]],
+  [/media|communication/, ["mic", "Des faits vérifiés et des interlocuteurs à citer."]],
+  [/bailleur|financ/, ["coins", "Des projets à soutenir et leurs premiers résultats."]],
+  [/societe civile|ong|mouvement|association/, ["megaphone", "Des leviers de plaidoyer et des alliés."]],
+  [/innovat|numeri|ia/, ["cpu", "Des outils numériques testés en conditions réelles."]],
+]
+const audOf = a => pick(a, AUD_RULES, ["users", "Des retours d'expérience de toute la Francophonie."])
+// Un pictogramme par thème, sans doublon dans une même séance : le titre compte avant la phrase.
+const themeIcons = themes => {
+  const used = new Set()
+  return themes.map(t => {
+    const cands = [t[0], t[1] || ""].flatMap(x => THEME_ICONS.filter(([re]) => re.test(norm(x))).map(r => r[1]))
+    const icn = cands.find(c => !used.has(c)) || ["layers", "flag", "book", "chart", "map"].find(c => !used.has(c)) || "layers"
+    used.add(icn); return icn
+  })
+}
+const nn = i => String(i + 1).padStart(2, "0")
+
+function contentBlock(s) {
+  const T = s.themes, IC = themeIcons(T), themeIcon = t => IC[T.indexOf(t)]
+  if (CV === "A") {
+    // Le premier thème en grande tuile sur la photo ; les suivants remplissent des rangées de trois.
+    const spans = T.map((_, i) => {
+      if (T.length === 2) return i === 0 ? "grid-column:span 4" : "grid-column:span 2"
+      if (i === 0) return "grid-column:span 4;grid-row:span 2"
+      if (i < 3) return "grid-column:span 2"
+      const rest = T.length - 3, k = (i - 3) % 3, rowStart = i - 3 - k, inRow = Math.min(3, rest - rowStart)
+      return `grid-column:span ${6 / inRow}`
+    })
+    return `<ul class="bento">${T.map((t, i) => i === 0
+      ? `<li class="hero-tile" style="${spans[i]}"><img src="${IMG}${s.img}" alt=""><span class="pic">${ic(themeIcon(t))}</span><span class="n">${nn(i)}</span><b>${t[0]}</b>${t[1] ? `<p>${t[1]}</p>` : ""}</li>`
+      : `<li style="${spans[i]}"><div class="top"><span class="n">${nn(i)}</span><span class="pic">${ic(themeIcon(t))}</span></div><b>${t[0]}</b>${t[1] ? `<p>${t[1]}</p>` : ""}</li>`).join("")}</ul>`
+  }
+  if (CV === "B") {
+    const cols = T.length <= 4 ? T.length : Math.ceil(T.length / 2)
+    return `<ol class="path" style="--cols:${cols}">${T.map((t, i) => `<li class="${(i + 1) % cols === 0 ? "row-end" : ""}"><span class="node">${i + 1}</span><span class="pic">${ic(themeIcon(t))}</span><b>${t[0]}</b>${t[1] ? `<p>${t[1]}</p>` : ""}</li>`).join("")}</ol>`
+  }
+  return `
+    <div class="tabs-t" role="tablist" aria-label="Thèmes de la séance">
+      ${T.map((t, i) => `<button type="button" role="tab" id="tt-${i}" aria-controls="tp" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${i}"><span>${nn(i)}</span><small>${t[0]}</small></button>`).join("")}
+    </div>
+    <div class="tab-panel" id="tp" role="tabpanel" aria-labelledby="tt-0"></div>`
+}
+const tabPanel = (s, i) => {
+  const t = s.themes[i]
+  return `<div class="vis">${ic(themeIcons(s.themes)[i])}<b>${nn(i)}</b></div>
+    <div class="txt"><small>Thème ${i + 1} sur ${s.themes.length}</small><h3>${t[0]}</h3>${t[1] ? `<p>${t[1]}</p>` : ""}
+      <div class="nav-t">${i > 0 ? `<button class="btn btn-outline btn-sm" type="button" data-go="${i - 1}">${ic("back")}Thème précédent</button>` : ""}${i < s.themes.length - 1 ? `<button class="btn btn-outline btn-sm" type="button" data-go="${i + 1}">Thème suivant${ic("arrow")}</button>` : ""}</div></div>`
+}
+
+function audienceBlock(s, audience) {
+  if (AV === "A") return `
+    <section class="band" aria-labelledby="pc-t">
+      <div class="band-in">
+        <div><h2 id="pc-t">Public cible</h2><p class="band-sub">${audience.length} publics visés par cette séance</p></div>
+        <ul>${audience.map(a => `<li>${ic(audOf(a)[0])}<span>${a}</span></li>`).join("")}</ul>
+      </div>
+    </section>`
+  if (AV === "B") return `
+    <section class="block"><h2>Public cible</h2>
+      <ul class="profiles">${audience.map(a => { const [icn, why] = audOf(a); return `<li><span class="pic">${ic(icn)}</span><b>${a}</b><p>${why}</p></li>` }).join("")}</ul>
+    </section>`
+  return ""
+}
+const fusionBlock = (s, audience) => `
+  <section class="fusion" aria-label="Objectif général et public cible">
+    <div><h2>Objectif général</h2><p class="big">${s.goal}</p></div>
+    <div><h2>Public cible</h2><ul>${audience.map(a => `<li>${ic(audOf(a)[0])}<span>${a}</span></li>`).join("")}</ul></div>
+  </section>`
+
 /* ---------- Écran : page d'une séance ---------- */
 function sessionScreen(s, state, opts = {}) {
   const tagState = { upcoming: `<span class="tag tag-soon">À venir</span>`, dayof: `<span class="tag tag-soon">Aujourd'hui</span>`, live: `<span class="tag tag-live">En direct</span>`, ended: `<span class="tag tag-done">Terminée</span>` }[state]
@@ -813,7 +1024,7 @@ function sessionScreen(s, state, opts = {}) {
   const audience = s.audience && s.audience.length ? s.audience : DEFAULT_AUDIENCE
 
   return `
-  <div class="${s.cycle ? "day-finance" : "day-plain"}">
+  <div class="${s.cycle ? "day-finance" : "day-plain"} tone">
   ${s.cycle ? cycleStrip(s) : ""}
   <section class="hero hero-s">
     <img src="${IMG}${s.img}" alt="">
@@ -837,15 +1048,14 @@ function sessionScreen(s, state, opts = {}) {
     <div class="main${state === "ended" ? "" : " is-flat"}">
       ${state === "ended" ? player(s, SRC) + prevNext(s) : ""}
       <section class="block"><h2>Contexte</h2>${s.context.map(p => `<p class="lede">${p}</p>`).join("")}</section>
+      ${AV === "C" ? fusionBlock(s, audience) : ""}
       <section class="block"><h2>Objectifs</h2>
-        <p class="goal"><small>Objectif général</small>${s.goal}</p>
+        ${AV === "C" ? "" : `<p class="goal"><small>Objectif général</small>${s.goal}</p>`}
         <h3 class="sublabel">Objectifs spécifiques</h3>
         <ul class="ticks">${s.objectives.map(o => `<li>${ic("check")}<span>${o}</span></li>`).join("")}</ul>
       </section>
-      <section class="block"><h2>Contenu et axes thématiques</h2>
-        <ul class="themes">${s.themes.map(t => `<li><b>${t[0]}</b>${t[1] ? `<p>${t[1]}</p>` : ""}</li>`).join("")}</ul>
-      </section>
-      <section class="block"><h2>Public cible</h2><ul class="audience">${audience.map(a => `<li>${a}</li>`).join("")}</ul></section>
+      <section class="block" data-content="${s.key}"><h2>Contenu et axes thématiques</h2>${contentBlock(s)}</section>
+      ${audienceBlock(s, audience)}
       <section class="block"><h2>Panélistes</h2>${people(s)}</section>
       <section class="block"><h2>Partenaires</h2>${logos(s.partners)}</section>
       <section class="block"><h2>Partager</h2>${shareRow()}</section>
@@ -1187,21 +1397,28 @@ function drawMq(key, url) {
   const isCurrent = (k, src) => src ? key.startsWith("seance/") && SRC === src : k === key || (k.startsWith("seance/") && key.startsWith("seance/"))
   document.getElementById("mq").innerHTML = `<b>Maquette</b>` +
     SCREENS.map(([g, items]) => `<div class="mq-group"><span>${g}</span>${items.map(([k, l, src]) => `<a href="#${k}"${isCurrent(k, src) ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</div>`).join("") +
+    [["Contenu", "cv", CV], ["Public cible", "av", AV]].map(([g, k, v]) => `<div class="mq-group"><span>${g}</span>${["A", "B", "C"].map(x => `<button class="v" type="button" data-${k}="${x}" aria-pressed="${x === v}">${x}</button>`).join("")}</div>`).join("") +
     `<span>Adresse <span class="mq-url">${url}</span></span>` +
-    `<select aria-label="Écran de la maquette">${SCREENS.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${g} : ${l}</option>`).join("")}</optgroup>`).join("")}</select>`
-  document.querySelector(".mq select").addEventListener("change", e => { location.hash = e.target.value })
+    [["Contenu", "cv", CV], ["Public", "av", AV]].map(([g, k, v]) => `<select class="v" data-sel="${k}" aria-label="${g}">${["A", "B", "C"].map(x => `<option value="${x}"${x === v ? " selected" : ""}>${g} ${x}</option>`).join("")}</select>`).join("") +
+    `<select class="scr" aria-label="Écran de la maquette">${SCREENS.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${g} : ${l}</option>`).join("")}</optgroup>`).join("")}</select>`
+  document.querySelector(".mq select.scr").addEventListener("change", e => { location.hash = e.target.value })
+  const setV = (k, v) => { if (k === "cv") CV = v; else AV = v; render(true) }
+  document.querySelectorAll(".mq [data-cv], .mq [data-av]").forEach(b => b.addEventListener("click", () => setV(b.dataset.cv ? "cv" : "av", b.dataset.cv || b.dataset.av)))
+  document.querySelectorAll(".mq select.v").forEach(sel => sel.addEventListener("change", () => setV(sel.dataset.sel, sel.value)))
 }
 
 let timers = []
-function render() {
+function render(keepScroll) {
+  const y = window.scrollY
   timers.forEach(clearInterval); timers = []
   if (modal.open) { opener = null; modal.close() }
+  document.documentElement.style.setProperty("--vw", document.documentElement.clientWidth + "px")
   const r = route(); if (!r) return
   const screen = document.getElementById("screen")
   screen.innerHTML = r.html
   drawMq(location.hash.slice(1) || "seance-avenir", r.url)
-  window.scrollTo(0, 0)
   wire(screen, r)
+  window.scrollTo(0, keepScroll === true ? y : 0)
   if (r.modal) openModal(r.modal[0], r.modal[1], screen.querySelector(`[data-register="${r.modal[0]}"]`))
 }
 
@@ -1220,6 +1437,24 @@ function wire(root, r) {
     tick(); timers.push(setInterval(tick, 1000))
   })
 
+  const tabs = root.querySelector(".tabs-t")
+  if (tabs) {
+    const s = [BIO, COP, ...PAST].find(x => x.key === root.querySelector("[data-content]").dataset.content)
+    const panel = root.querySelector("#tp"), btns = [...tabs.querySelectorAll("[role=tab]")]
+    const show = (i, focus) => {
+      btns.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1 })
+      panel.setAttribute("aria-labelledby", `tt-${i}`); panel.innerHTML = tabPanel(s, i)
+      panel.querySelectorAll("[data-go]").forEach(g => g.addEventListener("click", () => show(+g.dataset.go, true)))
+      if (focus) btns[i].focus()
+    }
+    btns.forEach((b, i) => b.addEventListener("click", () => show(i)))
+    tabs.addEventListener("keydown", e => {
+      const i = btns.indexOf(document.activeElement); if (i < 0) return
+      const j = e.key === "ArrowRight" ? (i + 1) % btns.length : e.key === "ArrowLeft" ? (i - 1 + btns.length) % btns.length : e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : -1
+      if (j >= 0) { e.preventDefault(); show(j, true) }
+    })
+    show(0)
+  }
   root.querySelectorAll("[data-register]").forEach(b => b.addEventListener("click", () => openModal(b.dataset.register, "form", b)))
   root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => { b.querySelector("span").textContent = "Lien copié" }))
   root.querySelectorAll("[data-scroll]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.dataset.scroll).scrollIntoView({ behavior: "smooth" }) }))
@@ -1293,7 +1528,8 @@ function wire(root, r) {
 }
 
 document.addEventListener("click", e => { if (e.target.closest("[data-noop]")) e.preventDefault() })
-window.addEventListener("hashchange", render)
+window.addEventListener("hashchange", () => render())
+window.addEventListener("resize", () => document.documentElement.style.setProperty("--vw", document.documentElement.clientWidth + "px"))
 render()
 </script>
 </body>
