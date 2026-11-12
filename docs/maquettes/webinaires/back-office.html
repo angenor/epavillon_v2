@@ -445,70 +445,110 @@
 <!-- =========================== CONTENU (partagé) =========================== -->
 <section data-quand="ecran=cycle|seance|ponctuel;onglet=contenu" class="grille-contenu" aria-label="Contenu">
   <div class="pile">
+    <p class="intro-onglet" data-quand="ecran=cycle">La page publique reprend les blocs de l'ancienne page PACO. Le cycle porte l'en-tête, les repères, le public cible et les partenaires par défaut ; contexte, objectifs et contenu se saisissent <a href="#" data-k="onglet" data-v="seances">séance par séance</a>.</p>
+    <p class="intro-onglet" data-quand="ecran=seance">Les blocs de la page publique de la séance, dans l'ordre où ils paraissent. Public cible et partenaires sont repris du cycle.</p>
+    <p class="intro-onglet" data-quand="ecran=ponctuel">Les blocs de la page publique, dans l'ordre où ils paraissent.</p>
+
     <section class="panel">
-      <div class="panel-head"><h2>Présentation</h2>
-        <span class="count" data-quand="ecran=cycle">celle du cycle ; chaque séance a la sienne</span>
-        <span class="count" data-quand="ecran=seance">celle de la séance ; le cycle garde la sienne</span></div>
+      <div class="panel-head"><h2>En-tête</h2><div class="langues" role="group" aria-label="Langue de saisie"><button type="button" aria-pressed="true">Français <span class="tag tag-ok">complet</span></button><button type="button" aria-pressed="false">English <span class="tag tag-now">3 à traduire</span></button></div></div>
       <div class="panel-corps formulaire">
-        <div class="langues" role="group" aria-label="Langue"><button type="button" aria-pressed="true">Français <span class="tag tag-ok">complet</span></button><button type="button" aria-pressed="false">English <span class="tag tag-now">2 à traduire</span></button></div>
         <div class="champ"><label for="c-titre">Titre</label>
           <input id="c-titre" class="saisie" value="Webinaires PACO" data-quand="ecran=cycle">
           <input class="saisie" aria-label="Titre" value="Justice climatique et inclusion sociale" data-quand="ecran=seance;seance=tenue">
           <input class="saisie" aria-label="Titre" value="Financer l'adaptation à l'échelle locale : l'accès direct aux fonds climat" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">
           <input class="saisie" aria-label="Titre" value="Collectivités locales face au changement climatique" data-quand="ecran=seance;seance=teams-sans|teams-importe">
           <input class="saisie" aria-label="Titre" value="Réunion des points focaux PACO" data-quand="ecran=ponctuel"></div>
-        <div class="champ"><span class="lab">Description</span>
-          <div class="outils-texte" role="toolbar" aria-label="Mise en forme"><button type="button" aria-label="Gras">G</button><button type="button" aria-label="Italique"><i>I</i></button><button type="button" aria-label="Liste"><svg class="icon"><use href="#i-list"/></svg></button><button type="button" aria-label="Lien"><svg class="icon"><use href="#i-link"/></svg></button></div>
-          <textarea class="saisie" aria-label="Description" data-quand="ecran=cycle">Chaque dernier jeudi du mois, les webinaires PACO réunissent élus, agents des collectivités, chercheurs et partenaires techniques autour d'une question d'adaptation au changement climatique en Afrique francophone. Organisés par l'IFDD avec la GIZ.</textarea>
-          <textarea class="saisie" aria-label="Description" data-quand="ecran=seance">Les collectivités sont en première ligne face aux effets du changement climatique, mais n'accèdent qu'à une faible part des financements internationaux. Cette séance présente les mécanismes d'accès direct et les montages qui ont permis à des communes du Cameroun et du Bénin d'en bénéficier.</textarea>
-          <textarea class="saisie" aria-label="Description" data-quand="ecran=ponctuel">Point d'étape trimestriel des points focaux nationaux du programme PACO : avancement des plans d'action, préparation des séances de 2027.</textarea></div>
-        <div class="champ"><span class="lab">Objectifs</span>
-          <div class="liste-edit">
-            <div class="l"><svg class="icon poignee"><use href="#i-grip"/></svg><input class="saisie" value="Comprendre les conditions d'accès direct aux fonds climat" aria-label="Objectif 1"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
-            <div class="l"><svg class="icon poignee"><use href="#i-grip"/></svg><input class="saisie" value="Découvrir des montages réussis par des communes" aria-label="Objectif 2"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
-            <button class="more" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter un objectif</button>
-          </div></div>
-        <div class="champ" data-quand="ecran=seance|ponctuel"><span class="lab">Déroulé <small>heures de Paris</small></span>
-          <div class="liste-edit">
-            <div class="deroule"><input class="saisie" value="10:00" aria-label="Heure"><input class="saisie" value="Ouverture, Aminata Diallo (IFDD)" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
-            <div class="deroule"><input class="saisie" value="10:10" aria-label="Heure"><input class="saisie" value="Interventions des panélistes" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
-            <div class="deroule"><input class="saisie" value="10:55" aria-label="Heure"><input class="saisie" value="Questions du public" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
-            <button class="more" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter une étape</button>
+        <div class="champ"><label for="c-sous">Sous-titre</label>
+          <input id="c-sous" class="saisie" value="Priorités d'adaptation en Afrique centrale et de l'Ouest" data-quand="ecran=cycle">
+          <input class="saisie" aria-label="Sous-titre" value="Pour une adaptation qui n'oublie personne" data-quand="ecran=seance;seance=tenue">
+          <input class="saisie" aria-label="Sous-titre" value="Fonds pour l'adaptation, Fonds vert : ce qui marche pour les communes" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">
+          <input class="saisie" aria-label="Sous-titre" value="Gouvernance, planification et financements pour l'adaptation" data-quand="ecran=seance;seance=teams-sans|teams-importe">
+          <input class="saisie" aria-label="Sous-titre" value="Point d'étape trimestriel du programme" data-quand="ecran=ponctuel"></div>
+        <div class="g2" data-quand="ecran=seance|ponctuel">
+          <div class="champ"><label for="c-ed">Libellé d'édition <small>au-dessus du titre</small></label>
+            <input id="c-ed" class="saisie" value="Équité et inclusion" data-quand="ecran=seance;seance=tenue">
+            <input class="saisie" aria-label="Libellé d'édition" value="Finance climat" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">
+            <input class="saisie" aria-label="Libellé d'édition" value="Sociétés et communautés" data-quand="ecran=seance;seance=teams-sans|teams-importe">
+            <input class="saisie" aria-label="Libellé d'édition" value="Coordination du programme" data-quand="ecran=ponctuel"></div>
+          <div class="champ" data-quand="ecran=seance"><label for="c-serie">Numéro dans la série</label>
+            <div class="saisie-pre"><span>Série n°</span><input id="c-serie" class="saisie" value="2" data-quand="seance=tenue"><input class="saisie" aria-label="Numéro" value="3" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><input class="saisie" aria-label="Numéro" value="1" data-quand="seance=teams-sans|teams-importe"></div>
+            <p class="aide">Proposé d'office : son rang dans le cycle.</p></div>
+        </div>
+        <div class="champ"><span class="lab">Image de bandeau <small>32:9, 2400 px de large au moins</small></span>
+          <div class="couv">
+            <div class="recadre bandeau"><img src="../../../frontend/public/mocks/covers/cycle-paco-32-9.jpg" alt=""><div class="zone"><i></i><i></i><i></i><i></i></div><span class="rapport">32:9</span></div>
+            <div class="formulaire">
+              <div class="champ"><label for="alt">Texte alternatif</label><textarea id="alt" class="saisie court">Une rue de village inondée, des maisons au bord de l'eau.</textarea></div>
+              <div class="actes"><button class="btn btn-outline btn-sm" type="button"><svg class="icon"><use href="#i-image"/></svg>Remplacer</button><button class="btn btn-ghost btn-sm" type="button">Recadrer</button></div>
+              <p class="petit muet" data-quand="ecran=seance">Sans image propre, la séance reprend celle du cycle.</p>
+            </div>
           </div></div>
       </div>
     </section>
 
     <section class="panel">
-      <div class="panel-head"><h2>Image de couverture</h2><span class="count">16:9, 1600 px de large au moins</span></div>
-      <div class="panel-corps couv">
-        <div class="recadre"><img src="../../../frontend/public/mocks/covers/cycle-paco-16-9.jpg" alt=""><div class="zone"><i></i><i></i><i></i><i></i></div><span class="rapport">16:9</span></div>
-        <div class="formulaire">
-          <div class="champ"><label for="alt">Texte alternatif</label><textarea id="alt" class="saisie court">Des élus locaux réunis autour d'une carte de leur commune.</textarea></div>
-          <div class="actes"><button class="btn btn-outline btn-sm" type="button"><svg class="icon"><use href="#i-image"/></svg>Remplacer</button><button class="btn btn-ghost btn-sm" type="button">Recadrer</button></div>
-          <p class="petit muet" data-quand="ecran=seance">Sans image propre, la séance reprend celle du cycle.</p>
+      <div class="panel-head"><h2>Repères</h2><span class="count">les pastilles sous le titre</span></div>
+      <div class="panel-corps formulaire">
+        <div class="reperes" data-quand="ecran=seance|ponctuel">
+          <span class="repere fixe"><svg class="icon"><use href="#i-calendar"/></svg><span data-quand="ecran=seance;seance=tenue">29 octobre 2026</span><span data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">26 novembre 2026</span><span data-quand="ecran=seance;seance=teams-sans|teams-importe">24 septembre 2026</span><span data-quand="ecran=ponctuel">19 novembre 2026</span></span>
+          <span class="repere fixe"><svg class="icon"><use href="#i-clock"/></svg><span data-quand="ecran=seance">10:00 à 11:30, heure de Paris</span><span data-quand="ecran=ponctuel">14:00 à 15:30, heure de Paris</span></span>
+          <span class="petit muet">Date et heure viennent du calendrier ; le visiteur voit aussi son heure.</span>
+        </div>
+        <div class="g2">
+          <div class="champ"><label for="c-format">Format</label><select id="c-format" class="select large"><option selected>En ligne</option><option>En présentiel</option><option>Hybride</option></select><p class="aide">Proposé d'office pour un webinaire.</p></div>
+          <div class="champ"><label for="c-langue">Langue</label><select id="c-langue" class="select large"><option selected>Français</option><option>Anglais</option><option>Français et anglais</option></select></div>
         </div>
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Documents</h2><span class="count">qui les voit, et quand</span></div>
-      <ul class="docs">
-        <li><span class="ext">PDF</span><div><b>Note conceptuelle</b><small>420 Ko</small></div><select class="select" aria-label="Visibilité"><option selected>Tout le monde</option><option>Inscrits seulement</option><option>Après la séance</option></select><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-trash"/></svg></button></li>
-        <li data-quand="ecran=seance"><span class="ext">PPT</span><div><b>Présentation de Sophie Lavoie</b><small>2,1 Mo</small></div><select class="select" aria-label="Visibilité"><option>Tout le monde</option><option>Inscrits seulement</option><option selected>Après la séance</option></select><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-trash"/></svg></button></li>
-      </ul>
-      <div class="panel-corps"><div class="depot"><svg class="icon"><use href="#i-upload"/></svg><span><b>Déposer un fichier</b> ou <a href="#">choisir</a>. PDF, PPTX, DOCX, 20 Mo au plus.</span></div></div>
+    <section class="panel" data-quand="ecran=seance|ponctuel">
+      <div class="panel-head"><h2>Contexte</h2></div>
+      <div class="panel-corps">
+        <textarea class="saisie long" aria-label="Contexte" data-quand="ecran=seance">Dans les pays francophones, les collectivités décentralisées jouent un rôle stratégique dans la mise en œuvre concrète des politiques d'adaptation au changement climatique. Situées au plus près des populations, elles sont responsables de la planification locale, de l'aménagement du territoire et de la coordination des services essentiels. Pourtant, malgré leur position centrale, les collectivités font face à plusieurs défis : ressources financières limitées, capacités techniques insuffisantes, faible accès aux données climatiques et manque d'intégration des savoirs locaux dans les plans territoriaux.</textarea>
+        <textarea class="saisie long" aria-label="Contexte" data-quand="ecran=ponctuel">Chaque trimestre, les points focaux nationaux du programme PACO font le point sur l'avancement des plans d'action d'adaptation et préparent la programmation des webinaires du semestre suivant.</textarea>
+      </div>
     </section>
 
-    <section class="panel" data-quand="ecran=cycle|ponctuel">
-      <div class="panel-head"><h2>Partenaires</h2><span class="count">recherche sous tous leurs noms</span></div>
+    <section class="panel" data-quand="ecran=seance|ponctuel">
+      <div class="panel-head"><h2>Objectifs</h2></div>
+      <div class="panel-corps formulaire">
+        <div class="champ objectif-general"><label for="c-og">Objectif général</label>
+          <textarea id="c-og" class="saisie court" data-quand="ecran=seance">Renforcer les capacités des collectivités locales pour planifier, financer et mettre en œuvre des actions d'adaptation au changement climatique.</textarea>
+          <textarea class="saisie court" aria-label="Objectif général" data-quand="ecran=ponctuel">Faire le point sur les plans d'action nationaux et arrêter la programmation des webinaires de 2027.</textarea></div>
+        <div class="champ"><span class="lab">Objectifs spécifiques <small>glisser pour ordonner</small></span>
+          <div class="liste-edit" id="c-objectifs"></div></div>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=seance|ponctuel">
+      <div class="panel-head"><h2>Contenu et axes thématiques</h2><span class="count">un titre et une phrase par thème</span></div>
+      <div class="panel-corps"><div class="liste-edit" id="c-themes"></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Public cible</h2><span class="count" data-quand="ecran=cycle">repris par chaque séance</span><span class="count" data-quand="ecran=seance">repris du cycle, modifiable ici</span></div>
+      <div class="panel-corps">
+        <div class="etiquettes" id="c-publics"></div>
+        <p class="aide petit muet">Entrée ou virgule pour ajouter une étiquette.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=seance|ponctuel">
+      <div class="panel-head"><h2>Panélistes</h2><button class="btn btn-ghost btn-sm" type="button" data-k="onglet" data-v="panelistes">Gérer dans leur onglet</button></div>
+      <p class="panel-corps visages" id="c-visages"></p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Partenaires</h2><span class="count" data-quand="ecran=cycle|ponctuel">logos en pied de page</span><span class="count" data-quand="ecran=seance">repris du cycle</span></div>
       <div class="panel-corps partenaires">
         <div class="partenaire"><div class="logo-t">IFDD</div><select class="select" aria-label="Rôle"><option selected>Organisateur</option><option>Co-organisateur</option><option>Partenaire</option><option>Soutien</option></select></div>
         <div class="partenaire"><div class="logo-t">GIZ</div><select class="select" aria-label="Rôle"><option>Organisateur</option><option selected>Co-organisateur</option><option>Partenaire</option><option>Soutien</option></select></div>
-        <div class="partenaire" data-quand="ecran=cycle"><div class="logo-t">Fonds pour l'adaptation</div><select class="select" aria-label="Rôle"><option>Organisateur</option><option>Co-organisateur</option><option selected>Partenaire</option><option>Soutien</option></select></div>
+        <div class="partenaire" data-quand="ecran=cycle|seance"><div class="logo-t">AIMF</div><select class="select" aria-label="Rôle"><option>Organisateur</option><option>Co-organisateur</option><option selected>Partenaire</option><option>Soutien</option></select></div>
         <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Ajouter une organisation" aria-label="Ajouter une organisation"></label>
       </div>
     </section>
 
+    <p class="lbl separe" data-quand="ecran=cycle|ponctuel">Réglages</p>
     <section class="panel" data-quand="ecran=cycle|ponctuel">
       <div class="panel-head"><h2>Formulaire d'inscription</h2><span class="count" data-quand="ecran=cycle">commun à toutes les séances</span></div>
       <div class="panel-corps formulaire">
@@ -562,19 +602,8 @@
 
   <aside class="apercu" aria-label="Aperçu de la page publique">
     <p class="lbl">Aperçu de la page publique</p>
-    <div class="page">
-      <img src="../../../frontend/public/mocks/covers/cycle-paco-16-9.jpg" alt="">
-      <div class="c">
-        <span class="tag tag-soon" data-quand="ecran=cycle|seance">Webinaires PACO</span><span class="tag tag-soon" data-quand="ecran=ponctuel">Webinaire</span>
-        <h4 data-quand="ecran=cycle">Webinaires PACO</h4>
-        <h4 data-quand="ecran=seance">Séance du cycle</h4>
-        <h4 data-quand="ecran=ponctuel">Réunion des points focaux PACO</h4>
-        <p data-quand="ecran=cycle|seance"><b>Le dernier jeudi du mois</b><br>10:00 à 11:30, heure de Paris</p>
-        <p data-quand="ecran=ponctuel"><b>Jeudi 19 novembre 2026</b><br>14:00 à 15:30, heure de Paris</p>
-        <span class="btn btn-primary btn-sm">S'inscrire</span>
-      </div>
-    </div>
-    <p class="petit muet">Dessin indicatif ; la page publique est maquettée à part.</p>
+    <div class="page" id="c-apercu"></div>
+    <p class="petit muet">Dessin indicatif, dans l'ordre des blocs ; la page publique est maquettée à part.</p>
   </aside>
   <div class="barre-enreg"><span><b>3 modifications</b> non enregistrées.</span><button class="btn btn-ghost btn-sm" type="button">Annuler</button><button class="btn btn-primary btn-sm" type="button">Enregistrer</button></div>
 </section>

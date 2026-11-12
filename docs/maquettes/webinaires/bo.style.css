@@ -291,8 +291,7 @@ textarea.saisie.court { min-height: 4.5rem; }
 .outils-texte button { min-width: 36px; height: 32px; border: 0; border-radius: 4px; background: none; cursor: pointer; font-weight: 700; color: var(--color-text-secondary); }
 .outils-texte + .saisie, .outils-texte ~ textarea.saisie { border-radius: 0 0 var(--radius) var(--radius); }
 .liste-edit { display: grid; gap: 8px; justify-items: start; }
-.liste-edit .l, .deroule { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; }
-.deroule { grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+.liste-edit .l { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; }
 .poignee { color: var(--color-text-subtle); cursor: grab; }
 .choix { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .choix { grid-template-columns: 1fr 1fr; } }
@@ -506,3 +505,32 @@ table.t-cycle th.s, table.t-cycle td.s { text-align: center; width: 72px; }
 .bascule .txt b span { display: inline; font-size: inherit; color: inherit; }
 .choice:has(input:checked) { border-color: var(--color-border); background: var(--card); }
 .choice:has(input:not([hidden]):checked) { border-color: var(--color-accent-solid); background: var(--color-accent-surface); }
+
+/* --- Contenu : les blocs de la page PACO ---------------------------------- */
+.panel-head .langues { border-bottom: 0; }
+.recadre.bandeau { aspect-ratio: 32 / 9; }
+.reperes { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.repere { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); font-size: 0.86rem; font-weight: 600; }
+.repere .icon { color: var(--color-accent); }
+textarea.saisie.long { min-height: 10rem; }
+.objectif-general { padding: 12px 14px; border-left: 4px solid var(--color-accent-solid); border-radius: 0 var(--radius) var(--radius) 0; background: var(--color-accent-surface); }
+.objectif-general label { font-family: var(--font-heading); font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-accent); }
+.objectif-general .saisie { font-weight: 600; }
+.theme { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 10px 0; border-bottom: 1px solid var(--color-border-subtle); }
+.theme > div { display: grid; gap: 6px; }
+.saisie.fort { font-weight: 700; }
+.etiquettes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 52px; padding: 6px; border: 1px solid var(--color-border-strong); border-radius: var(--radius); background: var(--card); }
+.saisie-jeton { flex: 1 1 10rem; min-width: 0; min-height: 40px; border: 0; padding: 0 8px; background: none; font: inherit; font-size: 0.9rem; color: var(--color-text); }
+.saisie-jeton:focus { outline: none; }
+.lbl.separe { margin-top: 12px; padding-top: 14px; border-top: 2px solid var(--ink); color: var(--ink); }
+.apercu .c { gap: 6px; }
+.ap-edition { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-success); }
+.ap-sous { color: var(--color-text-secondary); }
+.ap-reperes, .ap-publics, .ap-logos { display: flex; flex-wrap: wrap; gap: 4px; }
+.ap-reperes span, .ap-publics span { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border-subtle); font-size: 0.72rem; }
+.ap-titre { margin-top: 6px; font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+.ap-texte, .ap-note { font-size: 0.78rem; color: var(--color-text-secondary); line-height: 1.4; }
+.ap-general { padding: 6px 8px; border-left: 3px solid var(--color-accent-solid); background: var(--color-accent-surface); font-size: 0.78rem; font-weight: 600; line-height: 1.4; }
+.ap-logos span { padding: 4px 8px; border: 1px solid var(--color-border-subtle); border-radius: 4px; font-family: var(--font-heading); font-weight: 700; font-size: 0.8rem; }
+.apercu .visages { margin-top: 0; }
+textarea.saisie.ligne { min-height: 3.6rem; resize: vertical; }

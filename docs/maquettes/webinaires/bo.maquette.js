@@ -538,6 +538,75 @@
     })
   }
 
+
+  /* ------------------------------------------------------------ contenu : les blocs de la page PACO */
+  const CONTENU = {
+    seance: {
+      objectifs: [
+        "Présenter les rôles, responsabilités et leviers d'action des collectivités locales dans l'adaptation climatique.",
+        "Mettre en lumière des expériences réussies de planification et de financement territorial de l'adaptation.",
+        'Identifier les besoins en renforcement de capacités, en financement et en outils de gouvernance locale.',
+        "Présenter des démarches innovantes de financement de l'adaptation à l'échelle locale.",
+      ],
+      themes: [
+        ['Gouvernance locale', 'Contribution des collectivités à la mise en œuvre des CDN, PNA et politiques sectorielles.'],
+        ['Planification territoriale', 'Diagnostics territoriaux, gestion des risques climatiques et infrastructures résilientes.'],
+        ['Financement local', 'Accès aux fonds internationaux, budgets verts, fiscalité locale et partenariats public-privé.'],
+        ['Études de cas', "Expériences de communes rurales et urbaines : gestion de l'eau, agriculture résiliente, solutions fondées sur la nature."],
+      ],
+      general: "Renforcer les capacités des collectivités locales pour planifier, financer et mettre en œuvre des actions d'adaptation au changement climatique.",
+      contexte: 'Dans les pays francophones, les collectivités décentralisées jouent un rôle stratégique dans la mise en œuvre concrète des politiques d\'adaptation…',
+    },
+    ponctuel: {
+      objectifs: ["Partager l'avancement des plans d'action nationaux.", 'Recenser les besoins d\'appui des pays.', 'Arrêter les thèmes des webinaires de 2027.'],
+      themes: [["Tour d'horizon des pays", 'Chaque point focal présente en cinq minutes les avancées et les blocages.'], ['Programmation 2027', 'Choix des thèmes et des pays invités pour les prochains webinaires.']],
+      general: 'Faire le point sur les plans d\'action nationaux et arrêter la programmation des webinaires de 2027.',
+      contexte: 'Chaque trimestre, les points focaux nationaux du programme PACO font le point sur l\'avancement des plans d\'action…',
+    },
+  }
+  const PUBLICS = ['Collectivités locales', 'Institutions publiques', 'Société civile', 'Jeunes leaders', 'Universitaires et chercheurs', 'Bailleurs de fonds', 'Médias']
+  const PUBLICS_PONCTUEL = ['Points focaux nationaux', 'Équipe PACO de la GIZ', "Équipe de l'IFDD"]
+  const retirer = (q) => `<button class="icone-btn nu" type="button" aria-label="Retirer ${q}">${ic('x')}</button>`
+  const poignee = () => ic('grip').replace('class="icon"', 'class="icon poignee"')
+  function rendreContenu() {
+    const e = root.dataset.ecran
+    const c = e === 'ponctuel' ? CONTENU.ponctuel : CONTENU.seance
+    const publics = e === 'ponctuel' ? PUBLICS_PONCTUEL : PUBLICS
+    if (e !== 'cycle') {
+      $('#c-objectifs').innerHTML = c.objectifs.map((o, i) => `<div class="l">${poignee()}<textarea class="saisie ligne" rows="2" aria-label="Objectif spécifique ${i + 1}">${o}</textarea>${retirer(`l'objectif ${i + 1}`)}</div>`).join('') + `<button class="more" type="button">${ic('plus')}Ajouter un objectif spécifique</button>`
+      $('#c-themes').innerHTML = c.themes.map(([t, d], i) => `<div class="theme">${poignee()}<div><input class="saisie fort" value="${t}" aria-label="Thème ${i + 1}, titre"><textarea class="saisie ligne" rows="2" aria-label="Thème ${i + 1}, phrase">${d}</textarea></div>${retirer(`le thème ${i + 1}`)}</div>`).join('') + `<button class="more" type="button">${ic('plus')}Ajouter un thème</button>`
+      const g = e === 'ponctuel' ? PONCTUEL : GROUPES.find((x) => x.cle === groupeSeance())
+      $('#c-visages').innerHTML = g.pans.map(([k]) => (P[k].photo ? `<img src="https://randomuser.me/api/portraits/${P[k].photo}.jpg" alt="">` : '')).join('') + `<span>${g.pans.length} panélistes : ${g.pans.map(([k]) => P[k].nom).join(', ')}</span>`
+    }
+    $('#c-publics').innerHTML = publics.map((x) => `<span class="jeton">${x}<button type="button" aria-label="Retirer ${x}">✕</button></span>`).join('') + '<input class="saisie-jeton" placeholder="Ajouter un public" aria-label="Ajouter un public">'
+
+    const seance = e === 'seance'
+    const gs = groupeSeance()
+    const titre = e === 'cycle' ? 'Webinaires PACO' : e === 'ponctuel' ? 'Réunion des points focaux PACO' : { tenue: 'Justice climatique et inclusion sociale', avenir: "Financer l'adaptation à l'échelle locale", teams: 'Collectivités locales face au changement climatique' }[gs]
+    const sous = e === 'cycle' ? "Priorités d'adaptation en Afrique centrale et de l'Ouest" : e === 'ponctuel' ? "Point d'étape trimestriel du programme" : { tenue: "Pour une adaptation qui n'oublie personne", avenir: "Fonds pour l'adaptation, Fonds vert : ce qui marche pour les communes", teams: "Gouvernance, planification et financements pour l'adaptation" }[gs]
+    const edition = seance ? { tenue: 'Équité et inclusion', avenir: 'Finance climat', teams: 'Sociétés et communautés' }[gs] : e === 'ponctuel' ? 'Coordination du programme' : ''
+    const serie = seance ? { tenue: 2, avenir: 3, teams: 1 }[gs] : null
+    const date = seance ? { tenue: '29 octobre 2026', avenir: '26 novembre 2026', teams: '24 septembre 2026' }[gs] : e === 'ponctuel' ? '19 novembre 2026' : 'Le dernier jeudi du mois'
+    const heure = e === 'ponctuel' ? '14:00 à 15:30, heure de Paris' : '10:00 à 11:30, heure de Paris'
+    const g = e === 'cycle' ? null : e === 'ponctuel' ? PONCTUEL : GROUPES.find((x) => x.cle === gs)
+    $('#c-apercu').innerHTML = `
+      <img src="../../../frontend/public/mocks/covers/cycle-paco-32-9.jpg" alt="">
+      <div class="c">
+        ${serie ? `<span class="tag tag-soon">Série n° ${serie}</span>` : ''}
+        ${edition ? `<span class="ap-edition">${edition}</span>` : ''}
+        <h4>${titre}</h4><p class="ap-sous">${sous}</p>
+        <p class="ap-reperes"><span>${date}</span><span>${heure}</span><span>En ligne</span><span>Français</span></p>
+        ${e === 'cycle' ? '<p class="ap-note">Contexte, objectifs et contenu : sur la page de chaque séance.</p>' : `
+        <p class="ap-titre">Contexte</p><p class="ap-texte">${c.contexte}</p>
+        <p class="ap-titre">Objectifs</p><p class="ap-general">${c.general}</p><p class="ap-texte">+ ${c.objectifs.length} objectifs spécifiques</p>
+        <p class="ap-titre">Contenu et axes thématiques</p><p class="ap-texte">${c.themes.map(([t]) => t).join(', ')}</p>`}
+        <p class="ap-titre">Public cible</p><p class="ap-publics">${publics.slice(0, 4).map((x) => `<span>${x}</span>`).join('')}${publics.length > 4 ? `<span>+${publics.length - 4}</span>` : ''}</p>
+        ${g ? `<p class="ap-titre">Panélistes</p><p class="visages">${g.pans.map(([k]) => (P[k].photo ? `<img src="https://randomuser.me/api/portraits/${P[k].photo}.jpg" alt="">` : '')).join('')}</p>` : ''}
+        <p class="ap-titre">Partenaires</p><p class="ap-logos"><span>IFDD</span><span>GIZ</span>${e === 'ponctuel' ? '' : '<span>AIMF</span>'}</p>
+        <span class="btn btn-primary btn-sm">S'inscrire</span>
+      </div>`
+  }
+
   /* ------------------------------------------------------------ rendu de l'écran */
   function rendre() {
     const e = root.dataset.ecran
@@ -548,6 +617,7 @@
     if (['seance', 'ponctuel'].includes(e) && o === 'inscrits') rendreInscrits()
     if (e === 'cycle' && o === 'inscrits') rendreCycleInscrits()
     if (['cycle', 'seance', 'ponctuel'].includes(e) && o === 'courriels') rendreCourriels()
+    if (['cycle', 'seance', 'ponctuel'].includes(e) && o === 'contenu') rendreContenu()
     if (e === 'cycle' && o === 'stats') rendreStats($('[data-stats="cycle"]'), 'cycle')
     if (e === 'seance' && o === 'stats') rendreStats($('[data-stats="seance"]'), groupeSeance())
   }
