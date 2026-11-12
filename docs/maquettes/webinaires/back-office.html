@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-ecran="liste" data-onglet="seances" data-liste="normal" data-seance="tenue" data-pmode="externe" data-type="cycle" data-recur="mensuel" data-plateforme="zoom" data-teams="passerelle" data-tiroir="ferme" data-dialogue="aucun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webinaires, back-office</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../journees-speciales/commun/jetons.css">
+<link rel="stylesheet" href="../direction-condensee/style.css">
+<link rel="stylesheet" href="bo.style.css">
+</head>
+<body>
+
+<div class="commandes" role="toolbar" aria-label="Commandes de maquette">
+  <span class="grp"><b>Écran</b>
+    <button type="button" data-aller="liste">1. Liste</button>
+    <button type="button" data-aller="cycle">2. Espace d'un cycle</button>
+    <button type="button" data-aller="seance">3. Séance du cycle</button>
+    <button type="button" data-aller="ponctuel">4. Webinaire ponctuel</button>
+    <button type="button" data-aller="creation">5. Création</button></span>
+  <span class="grp" data-quand="ecran=liste"><b>État</b>
+    <button type="button" data-k="liste" data-v="normal">Rempli</button>
+    <button type="button" data-k="liste" data-v="chargement">Chargement</button>
+    <button type="button" data-k="liste" data-v="vide">Vide</button>
+    <button type="button" data-k="liste" data-v="refus">Accès refusé</button></span>
+  <span class="grp" data-quand="ecran=cycle"><b>Dialogue</b>
+    <button type="button" data-k="dialogue" data-v="deplacer">Déplacer une séance</button>
+    <button type="button" data-k="dialogue" data-v="panel">Ajouter un panéliste</button></span>
+  <span class="grp" data-quand="ecran=seance"><b>Séance</b>
+    <button type="button" data-k="seance" data-v="tenue">29 oct., Zoom, tenue</button>
+    <button type="button" data-k="seance" data-v="zoom-avenir">26 nov., Zoom créée</button>
+    <button type="button" data-k="seance" data-v="zoom-file">en file</button>
+    <button type="button" data-k="seance" data-v="zoom-echec">échec</button>
+    <button type="button" data-k="seance" data-v="teams-sans">24 sept., Teams sans rapport</button>
+    <button type="button" data-k="seance" data-v="teams-importe">rapport importé</button></span>
+  <span class="grp" data-quand="ecran=ponctuel"><b>Inscription Teams</b>
+    <button type="button" data-k="pmode" data-v="externe">Formulaire externe</button>
+    <button type="button" data-k="pmode" data-v="passerelle">Sur le ePavillon</button></span>
+  <span class="grp" data-quand="ecran=creation"><b>Type</b>
+    <button type="button" data-k="type" data-v="cycle">Cycle</button>
+    <button type="button" data-k="type" data-v="ponctuel">Ponctuel</button></span>
+  <span class="grp" data-quand="ecran=creation;type=cycle"><b>Récurrence</b>
+    <button type="button" data-k="recur" data-v="hebdo">Hebdo</button>
+    <button type="button" data-k="recur" data-v="mensuel">Mensuelle</button>
+    <button type="button" data-k="recur" data-v="dates">Dates</button></span>
+  <span class="grp" data-quand="ecran=creation"><b>Plateforme</b>
+    <button type="button" data-k="plateforme" data-v="zoom">Zoom</button>
+    <button type="button" data-k="plateforme" data-v="teams">Teams</button></span>
+  <span class="grp" data-quand="ecran=creation;plateforme=teams"><b>Inscription</b>
+    <button type="button" data-k="teams" data-v="passerelle">Sur le ePavillon</button>
+    <button type="button" data-k="teams" data-v="externe">Externe</button></span>
+</div>
+
+<div class="admin">
+  <div class="nav-voile" data-tiroir-ferme></div>
+  <aside class="nav" id="nav" aria-label="Back-office">
+    <div class="nav-marque">
+      <span class="logo"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>ePavillon</span>
+      <small>Back-office</small>
+    </div>
+    <nav aria-label="Rubriques du rôle">
+      <a class="entree" href="#" data-aller="liste" aria-current="page"><svg class="icon"><use href="#i-video"/></svg>Webinaires</a>
+      <p class="perimetre">Rôle <b>Responsable des webinaires</b>. Tout se gère depuis un webinaire : séances, panélistes, inscrits, statistiques, courriels. Le reste du back-office n'apparaît pas.</p>
+    </nav>
+    <footer>
+      <div class="compte"><span class="ini">AK</span><span><b>Awa Kaboré</b><span>a.kabore@ifdd.example</span></span></div>
+      <a href="#"><svg class="icon"><use href="#i-left"/></svg>Retour au site</a>
+      <a href="#"><svg class="icon"><use href="#i-out"/></svg>Se déconnecter</a>
+    </footer>
+  </aside>
+
+  <div class="colonne">
+    <header class="entete">
+      <button class="icone-btn seul-mobile" type="button" data-tiroir-ouvre aria-controls="nav" aria-label="Ouvrir le menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <nav class="fil" aria-label="Fil d'Ariane">
+        <span data-quand="ecran=liste"><b>Webinaires</b></span>
+        <span data-quand="ecran=creation"><a href="#" data-aller="liste">Webinaires</a><i>/</i><b>Nouveau webinaire</b></span>
+        <span data-quand="ecran=cycle"><a href="#" data-aller="liste">Webinaires</a><i>/</i><b>Webinaires PACO</b></span>
+        <span data-quand="ecran=seance"><a href="#" data-aller="liste" class="pas-mobile">Webinaires</a><i class="pas-mobile">/</i><a href="#" data-aller="cycle">Webinaires PACO</a><i>/</i><b data-quand="seance=tenue">Séance du 29 oct.</b><b data-quand="seance=zoom-avenir|zoom-file|zoom-echec">Séance du 26 nov.</b><b data-quand="seance=teams-sans|teams-importe">Séance du 24 sept.</b></span>
+        <span data-quand="ecran=ponctuel"><a href="#" data-aller="liste">Webinaires</a><i>/</i><b>Réunion des points focaux PACO</b></span>
+      </nav>
+    </header>
+
+    <main id="contenu" data-direction="condensee">
+
+<!-- ============================ BANDEAUX (aplat, comme la régie) ============================ -->
+
+<header class="bande" data-quand="ecran=liste">
+  <div class="bande-in">
+    <div class="bande-titre">
+      <h1>Webinaires <span>IFDD</span></h1>
+      <p class="bande-meta"><span>2 cycles</span><span>3 réunions ponctuelles</span><span>Zoom et Microsoft Teams</span></p>
+    </div>
+    <div class="bande-fin">
+      <div class="horloge"><b>15:04</b><small>Heure de Paris (UTC+1)</small></div>
+      <button class="btn btn-white" type="button" data-aller="creation"><svg class="icon"><use href="#i-plus"/></svg>Nouveau webinaire</button>
+    </div>
+  </div>
+</header>
+
+<header class="bande" data-quand="ecran=creation">
+  <div class="bande-in">
+    <div class="bande-titre">
+      <h1>Nouveau <span>webinaire</span></h1>
+      <p class="bande-meta"><span>Quatre étapes pour créer ; le reste se complète ensuite dans l'espace du webinaire.</span></p>
+    </div>
+  </div>
+</header>
+
+<header class="bande" data-quand="ecran=cycle">
+  <div class="bande-in">
+    <div class="bande-titre">
+      <p class="sur-titre">Cycle périodique</p>
+      <h1>Webinaires <span>PACO</span></h1>
+      <p class="bande-meta"><span><svg class="icon"><use href="#i-calendar"/></svg>Le dernier jeudi du mois, 10:00 à 11:30, heure de Paris</span><span><svg class="icon"><use href="#i-video"/></svg>Zoom</span><span class="tag tag-ok">Publié</span></p>
+    </div>
+    <div class="bande-fin"><div class="horloge"><b>J-14</b><small>avant la séance 3, jeu. 26 nov.</small></div></div>
+  </div>
+</header>
+
+<header class="bande" data-quand="ecran=seance">
+  <div class="bande-in">
+    <div class="bande-titre">
+      <p class="sur-titre"><a href="#" data-aller="cycle">Webinaires PACO</a><span data-quand="seance=tenue">, séance 2 sur 6</span><span data-quand="seance=zoom-avenir|zoom-file|zoom-echec">, séance 3 sur 6</span><span data-quand="seance=teams-sans|teams-importe">, séance 1 sur 6</span></p>
+      <h1 data-quand="seance=tenue">Séance du <span>29 oct.</span></h1>
+      <h1 data-quand="seance=zoom-avenir|zoom-file|zoom-echec">Séance du <span>26 nov.</span></h1>
+      <h1 data-quand="seance=teams-sans|teams-importe">Séance du <span>24 sept.</span></h1>
+      <p class="bande-sujet" data-quand="seance=tenue">Justice climatique et inclusion sociale</p>
+      <p class="bande-sujet" data-quand="seance=zoom-avenir|zoom-file|zoom-echec">Financer l'adaptation à l'échelle locale : l'accès direct aux fonds climat</p>
+      <p class="bande-sujet" data-quand="seance=teams-sans|teams-importe">Collectivités locales face au changement climatique</p>
+      <p class="bande-meta">
+        <span data-quand="seance=tenue"><svg class="icon"><use href="#i-calendar"/></svg>Jeudi 29 octobre 2026, 10:00 à 11:30, heure de Paris</span>
+        <span data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><svg class="icon"><use href="#i-calendar"/></svg>Jeudi 26 novembre 2026, 10:00 à 11:30, heure de Paris</span>
+        <span data-quand="seance=teams-sans|teams-importe"><svg class="icon"><use href="#i-calendar"/></svg>Jeudi 24 septembre 2026, 10:00 à 11:30, heure de Paris</span>
+        <span data-quand="seance=tenue|zoom-avenir|zoom-file|zoom-echec"><svg class="icon"><use href="#i-video"/></svg>Zoom</span>
+        <span data-quand="seance=teams-sans|teams-importe"><svg class="icon"><use href="#i-video"/></svg>Teams, inscription sur le ePavillon</span>
+        <span class="tag tag-done" data-quand="seance=tenue|teams-sans|teams-importe">Tenue</span>
+        <span class="tag tag-soon" data-quand="seance=zoom-avenir|zoom-file|zoom-echec">À venir</span>
+      </p>
+    </div>
+    <div class="bande-fin">
+      <div class="horloge" data-quand="seance=tenue"><b>59 %</b><small>des inscrits présents</small></div>
+      <div class="horloge" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><b>J-14</b><small>212 inscrits sur 300 places</small></div>
+      <div class="horloge" data-quand="seance=teams-sans"><b>?</b><small>présence inconnue</small></div>
+      <div class="horloge" data-quand="seance=teams-importe"><b>56 %</b><small>des inscrits présents</small></div>
+      <div class="bande-nav"><button class="icone-btn inverse" type="button" aria-label="Séance précédente"><svg class="icon"><use href="#i-left"/></svg></button><button class="icone-btn inverse" type="button" aria-label="Séance suivante"><svg class="icon"><use href="#i-right"/></svg></button></div>
+    </div>
+  </div>
+</header>
+
+<header class="bande" data-quand="ecran=ponctuel">
+  <div class="bande-in">
+    <div class="bande-titre">
+      <p class="sur-titre">Webinaire ponctuel, non listé dans l'agenda</p>
+      <h1>Réunion des points <span>focaux PACO</span></h1>
+      <p class="bande-meta"><span><svg class="icon"><use href="#i-calendar"/></svg>Jeudi 19 novembre 2026, 14:00 à 15:30, heure de Paris</span><span><svg class="icon"><use href="#i-video"/></svg><span data-quand="pmode=externe">Teams, inscription par formulaire externe</span><span data-quand="pmode=passerelle">Teams, inscription sur le ePavillon</span></span><span class="tag tag-ok">Publié</span></p>
+    </div>
+    <div class="bande-fin"><div class="horloge"><b>J-7</b><small><span data-quand="pmode=externe">inscriptions dans Microsoft Forms</span><span data-quand="pmode=passerelle">46 inscrits</span></small></div></div>
+  </div>
+</header>
+
+<!-- ============================ ONGLETS ============================ -->
+
+<nav class="onglets" aria-label="Rubriques du webinaire" data-quand="ecran=cycle">
+  <button type="button" data-k="onglet" data-v="seances">Séances <small>6</small></button>
+  <button type="button" data-k="onglet" data-v="contenu">Contenu <i class="pt manque" title="2 champs à traduire"></i></button>
+  <button type="button" data-k="onglet" data-v="panelistes">Panélistes <small>10</small></button>
+  <button type="button" data-k="onglet" data-v="inscrits">Inscrits <small>702</small></button>
+  <button type="button" data-k="onglet" data-v="stats">Statistiques</button>
+  <button type="button" data-k="onglet" data-v="courriels">Courriels <i class="pt ko" title="3 envois en échec"></i></button>
+</nav>
+<nav class="onglets" aria-label="Rubriques de la séance" data-quand="ecran=seance|ponctuel">
+  <button type="button" data-k="onglet" data-v="apercu">Vue d'ensemble</button>
+  <button type="button" data-k="onglet" data-v="contenu">Contenu</button>
+  <button type="button" data-k="onglet" data-v="panelistes">Panélistes <small data-quand="ecran=seance">4</small><small data-quand="ecran=ponctuel">2</small></button>
+  <button type="button" data-k="onglet" data-v="inscrits">Inscrits <small data-quand="ecran=seance;seance=tenue">381</small><small data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">212</small><small data-quand="ecran=seance;seance=teams-sans|teams-importe">312</small><small data-quand="ecran=ponctuel;pmode=passerelle">46</small></button>
+  <button type="button" data-k="onglet" data-v="stats">Statistiques</button>
+  <button type="button" data-k="onglet" data-v="courriels">Courriels <i class="pt ko" title="Envois en échec" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec"></i></button>
+</nav>
+
+<div class="corps-page">
+
+<!-- =============================== 1. LISTE =============================== -->
+<section data-quand="ecran=liste" aria-label="Liste des webinaires">
+  <div class="refus panel" data-quand="liste=refus">
+    <svg class="icon grand"><use href="#i-lock"/></svg>
+    <h2>Cette rubrique ne fait pas partie de votre rôle</h2>
+    <p>Vous avez ouvert l'adresse des propositions de la COP31. Votre rôle, <b>Responsable des webinaires</b>, donne accès aux webinaires seulement : leurs séances, panélistes, inscrits, statistiques et courriels.</p>
+    <p>Pour un accès plus large, adressez-vous à un administrateur de la plateforme.</p>
+    <a class="btn btn-primary" href="#" data-k="liste" data-v="normal">Revenir aux webinaires</a>
+  </div>
+
+  <div class="grille-2" data-quand="liste=normal|chargement|vide">
+    <div class="pile">
+      <div class="outils">
+        <div class="segmented" role="group" aria-label="Type"><button type="button" aria-pressed="true">Tous</button><button type="button" aria-pressed="false">Cycles</button><button type="button" aria-pressed="false">Ponctuels</button></div>
+        <div class="segmented" role="group" aria-label="Période"><button type="button" aria-pressed="true">À venir</button><button type="button" aria-pressed="false">Terminés</button></div>
+        <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Titre, panéliste" aria-label="Rechercher"></label>
+      </div>
+
+      <section class="panel" data-quand="liste=normal">
+        <div class="panel-head"><h2>À venir et en cours</h2><span class="count">4 webinaires</span></div>
+        <ol class="day-list">
+          <li class="slot is-next">
+            <div class="slot-time"><b>26 nov.</b><span>jeu., 10:00, heure de Paris</span></div>
+            <div>
+              <p class="genre">Cycle, le dernier jeudi du mois</p>
+              <h3><a href="#" data-aller="cycle">Webinaires PACO</a></h3>
+              <p class="sous-l">Prochaine séance : Financer l'adaptation à l'échelle locale</p>
+              <div class="flags"><span class="ok"><svg class="icon"><use href="#i-check"/></svg>Zoom, 6 séances créées</span><span>212 inscrits à la prochaine, 702 sur le cycle</span><span class="frise" role="img" aria-label="6 séances : 2 tenues, la prochaine, une déplacée, deux en brouillon"><i class="tenue"></i><i class="tenue"></i><i class="prochaine"></i><i class="deplacee"></i><i class="brouillon"></i><i class="brouillon"></i></span></div>
+            </div>
+            <div class="slot-acts"><span class="tag tag-ok">Publié</span><a class="btn btn-outline btn-sm" href="#" data-aller="cycle">Ouvrir</a></div>
+          </li>
+          <li class="slot">
+            <div class="slot-time"><b>19 nov.</b><span>jeu., 14:00, heure de Paris</span></div>
+            <div>
+              <p class="genre">Ponctuel, non listé</p>
+              <h3><a href="#" data-aller="ponctuel">Réunion des points focaux PACO</a></h3>
+              <div class="flags"><span><svg class="icon"><use href="#i-link"/></svg>Teams, lien saisi</span><span>Inscription par formulaire externe</span></div>
+            </div>
+            <div class="slot-acts"><span class="tag tag-ok">Publié</span><a class="btn btn-outline btn-sm" href="#" data-aller="ponctuel">Ouvrir</a></div>
+          </li>
+          <li class="slot">
+            <div class="slot-time"><b>3 déc.</b><span>jeu., 15:00, heure de Paris</span></div>
+            <div>
+              <p class="genre">Ponctuel</p>
+              <h3><a href="#">Débriefing de la COP31 pour les négociateurs francophones</a></h3>
+              <div class="flags"><span class="ko"><svg class="icon"><use href="#i-alert"/></svg>Zoom n'a pas créé la réunion</span><span>Inscriptions fermées tant qu'elle n'existe pas</span></div>
+            </div>
+            <div class="slot-acts"><span class="tag tag-done">Brouillon</span><button class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Relancer</button></div>
+          </li>
+          <li class="slot">
+            <div class="slot-time"><b>12 janv.</b><span>mar., 14:00, heure de Paris</span></div>
+            <div>
+              <p class="genre">Cycle, chaque mardi, 4 séances</p>
+              <h3><a href="#">Ateliers SIG pour l'adaptation</a></h3>
+              <div class="flags"><span class="warn"><svg class="icon"><use href="#i-clock"/></svg>Zoom : création des 4 séances en file</span><span class="frise" role="img" aria-label="4 séances à venir"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <div class="slot-acts"><span class="tag tag-done">Brouillon</span><a class="btn btn-outline btn-sm" href="#">Ouvrir</a></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel" data-quand="liste=normal">
+        <div class="panel-head"><h2>Terminés récemment</h2><span class="count">1</span></div>
+        <ol class="day-list">
+          <li class="slot is-done">
+            <div class="slot-time"><b>8 oct.</b><span>jeu., 15:00, heure de Paris</span></div>
+            <div>
+              <p class="genre">Ponctuel</p>
+              <h3><a href="#">Restitution de l'étude sur l'accès des collectivités aux fonds climat</a></h3>
+              <div class="flags"><span class="ok"><svg class="icon"><use href="#i-check"/></svg>Rapport Teams importé</span><span>148 inscrits, 97 présents</span><span class="ok">Replay publié</span></div>
+            </div>
+            <div class="slot-acts"><span class="tag tag-done">Terminé</span><a class="btn btn-ghost btn-sm" href="#">Statistiques</a></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="panel squelette" data-quand="liste=chargement" aria-busy="true" aria-label="Chargement">
+        <div class="panel-head"><h2>À venir et en cours</h2></div>
+        <div class="sq"><i></i><div><i></i><i></i></div></div><div class="sq"><i></i><div><i></i><i></i></div></div><div class="sq"><i></i><div><i></i><i></i></div></div>
+      </section>
+
+      <section class="panel vide" data-quand="liste=vide">
+        <svg class="icon grand"><use href="#i-video"/></svg>
+        <h2>Aucun webinaire pour l'instant</h2>
+        <p>Un cycle (une séance chaque mois, par exemple) ou un webinaire ponctuel. Avec Zoom, la réunion est créée pour vous.</p>
+        <button class="btn btn-primary" type="button" data-aller="creation"><svg class="icon"><use href="#i-plus"/></svg>Nouveau webinaire</button>
+      </section>
+    </div>
+
+    <aside class="pile cote" aria-label="À surveiller" data-quand="liste=normal">
+      <section class="panel">
+        <div class="panel-head"><h2>À surveiller</h2><span class="count">3</span></div>
+        <ul class="alerts">
+          <li class="ko"><svg class="icon"><use href="#i-alert"/></svg><span><b>Débriefing de la COP31</b> : Zoom n'a pas répondu après trois tentatives, la dernière à 14:06, heure de Paris. <button class="more" type="button">Relancer</button></span></li>
+          <li><svg class="icon"><use href="#i-file"/></svg><span><b>Webinaires PACO, 24 sept.</b> : rapport de présence Teams à importer. <a class="more" href="#" data-aller="seance" data-etat-seance="teams-sans">Importer</a></span></li>
+          <li><svg class="icon"><use href="#i-mail"/></svg><span><b>Webinaires PACO, 26 nov.</b> : 3 liens personnels refusés par le destinataire. <a class="more" href="#" data-aller="seance" data-etat-seance="zoom-avenir" data-etat-onglet="inscrits">Voir</a></span></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<!-- =========================== 2. CYCLE : SÉANCES =========================== -->
+<section data-quand="ecran=cycle;onglet=seances" class="grille-2" aria-label="Séances du cycle">
+  <div class="pile">
+    <section class="panel now">
+      <div class="now-band"><span>Prochaine séance</span><span class="elapsed">jeu. 26 nov., dans 14 jours</span></div>
+      <div class="now-body">
+        <div class="now-cover"><img src="../../../frontend/public/mocks/covers/cycle-paco-16-9.jpg" alt=""></div>
+        <div>
+          <div class="now-time"><b>10:00</b><span>à 11:30, heure de Paris</span></div>
+          <h3>Financer l'adaptation à l'échelle locale : l'accès direct aux fonds climat</h3>
+          <p class="visages"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt=""><img src="https://randomuser.me/api/portraits/men/32.jpg" alt=""><img src="https://randomuser.me/api/portraits/women/65.jpg" alt=""><img src="https://randomuser.me/api/portraits/men/52.jpg" alt=""><span>4 panélistes</span></p>
+          <div class="progress" role="img" aria-label="212 inscrits sur 300 places"><i style="width:71%"></i></div>
+          <p class="sous-l"><b>212 inscrits</b> sur 300 places ; 44 de plus qu'en octobre au même stade.</p>
+        </div>
+      </div>
+      <div class="now-acts">
+        <a class="btn btn-primary" href="#" data-aller="seance" data-etat-seance="zoom-avenir">Ouvrir la séance</a>
+        <button class="btn btn-outline" type="button"><svg class="icon"><use href="#i-mail"/></svg>Écrire aux inscrits</button>
+        <button class="btn btn-ghost" type="button"><svg class="icon"><use href="#i-copy"/></svg>Lien d'animatrice</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Les séances</h2><span class="count">6, dont 2 tenues ; 1 retirée</span></div>
+      <ol class="day-list" id="liste-seances"></ol>
+      <div class="panel-pied"><button class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter une séance hors règle</button></div>
+    </section>
+  </div>
+
+  <aside class="pile cote">
+    <section class="panel">
+      <div class="panel-head"><h2>Règle du cycle</h2><button class="btn btn-ghost btn-sm" type="button">Modifier</button></div>
+      <dl class="cles">
+        <dt>Rythme</dt><dd>Le dernier jeudi du mois, du 24 sept. 2026 au 25 févr. 2027</dd>
+        <dt>Horaire</dt><dd>10:00 à 11:30, heure de Paris</dd>
+        <dt>Ailleurs, en hiver</dt><dd>9:00 à Dakar, 10:00 à Kinshasa, 4:00 à Montréal, 13:00 à Port-Louis</dd>
+        <dt>Heure d'été</dt><dd>Le 28 mars 2027, la séance reste à 10:00 à Paris et passe à 8:00 à Dakar.</dd>
+        <dt>Plateforme</dt><dd>Zoom, compte webinaires@ifdd.example, 300 places</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>À surveiller</h2></div>
+      <ul class="alerts">
+        <li><svg class="icon"><use href="#i-file"/></svg><span>24 sept. : rapport de présence Teams à importer.</span></li>
+        <li><svg class="icon"><use href="#i-users"/></svg><span>26 nov. : Koffi Agbodjan n'a pas de photo.</span></li>
+        <li><svg class="icon"><use href="#i-mail"/></svg><span>26 nov. : 3 liens personnels en échec.</span></li>
+      </ul>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Échanges avec Zoom</h2><span class="count">cycle</span></div>
+      <ul class="journal">
+        <li><time>14:58</time><span>Vérification : 6 séances à jour<small>automatique, heure de Paris</small></span></li>
+        <li><time>2 nov.</time><span>Séance 4 déplacée au 17 déc.<small>par Awa Kaboré ; 38 inscrits prévenus</small></span></li>
+        <li><time>18 sept.</time><span>Réunion et 6 séances créées</span></li>
+      </ul>
+    </section>
+  </aside>
+</section>
+
+<!-- ======================= 3. SÉANCE : VUE D'ENSEMBLE ======================= -->
+<section data-quand="ecran=seance|ponctuel;onglet=apercu" class="grille-2" aria-label="Vue d'ensemble">
+  <div class="pile">
+    <section class="panel">
+      <div class="panel-head"><h2>Connexion</h2>
+        <span class="tag tag-ok" data-quand="ecran=seance;seance=tenue|zoom-avenir">Zoom à jour</span>
+        <span class="tag tag-now" data-quand="ecran=seance;seance=zoom-file">En file</span>
+        <span class="tag tag-ko" data-quand="ecran=seance;seance=zoom-echec">Échec</span>
+        <span class="tag tag-done" data-quand="ecran=seance;seance=teams-sans|teams-importe">Lien Teams saisi</span>
+        <span class="tag tag-done" data-quand="ecran=ponctuel">Lien Teams saisi</span>
+      </div>
+      <div class="panel-corps">
+        <div data-quand="ecran=seance;seance=tenue">
+          <p class="etat-l"><b>Réunion Zoom terminée à 11:34, heure de Paris.</b> Présences relevées par Zoom ; enregistrement récupéré.</p>
+          <dl class="cles"><dt>Réunion</dt><dd>ID 845 2231 0097</dd><dt>Liens personnels</dt><dd>381 envoyés, 380 remis</dd></dl>
+        </div>
+        <div data-quand="ecran=seance;seance=zoom-avenir">
+          <p class="etat-l"><b>Créée chez Zoom</b>, vérifiée à 14:58, heure de Paris. Zoom et le ePavillon sont d'accord sur la date, l'heure et le titre.</p>
+          <dl class="cles"><dt>Réunion</dt><dd>ID 845 2231 0098</dd><dt>Liens personnels</dt><dd>212 envoyés, 209 remis, <a href="#" data-k="onglet" data-v="inscrits">3 en échec</a></dd><dt>Rappels</dt><dd>mer. 25 nov. à 10:00 et jeu. 26 nov. à 9:00, heure de Paris</dd></dl>
+          <div class="actes"><a class="btn btn-outline btn-sm" href="#"><svg class="icon"><use href="#i-ext"/></svg>Démarrer en tant qu'animatrice</a></div>
+        </div>
+        <div data-quand="ecran=seance;seance=zoom-file">
+          <p class="etat-l"><b>Mise à jour en file.</b> Vous avez avancé la séance à 9:30 à 15:02, heure de Paris ; Zoom la reçoit dans moins d'une minute. Les liens personnels ne changent pas ; le courriel aux inscrits part une fois Zoom à jour.</p>
+        </div>
+        <div data-quand="ecran=seance;seance=zoom-echec">
+          <p class="etat-l ko"><b>La modification n'a pas atteint Zoom.</b> Vous avez avancé la séance à 9:30, mais Zoom indique toujours 10:00 : pas de réponse après trois tentatives, la dernière à 15:06, heure de Paris. Les inscrits n'ont pas été prévenus.</p>
+          <div class="actes"><button class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Relancer</button><button class="btn btn-outline btn-sm" type="button">Revenir à 10:00</button><a class="more" href="#">Détail technique</a></div>
+        </div>
+        <div data-quand="ecran=seance;seance=teams-sans|teams-importe">
+          <p class="etat-l"><b>Le lien Teams n'est montré à personne.</b> Chaque inscrit a reçu un lien personnel du ePavillon qui l'envoie vers Teams.</p>
+          <dl class="cles"><dt>Lien Teams</dt><dd class="mono">teams.microsoft.com/l/meetup-join/19%3ameeting_Mj…</dd><dt>Liens du ePavillon</dt><dd>312 envoyés ; 241 personnes ont rejoint la page de connexion</dd></dl>
+        </div>
+        <div data-quand="ecran=ponctuel">
+          <dl class="cles"><dt>Lien Teams</dt><dd class="mono">teams.microsoft.com/l/meetup-join/19%3ameeting_NjE2…</dd>
+            <dt data-quand="pmode=externe">Inscription</dt><dd data-quand="pmode=externe">Formulaire Microsoft : <span class="mono">forms.office.com/r/7KpQx2Lm</span>. Le ePavillon ne connaît pas les inscrits.</dd>
+            <dt data-quand="pmode=passerelle">Inscription</dt><dd data-quand="pmode=passerelle">Sur le ePavillon ; 46 liens personnels envoyés, le lien Teams reste caché.</dd></dl>
+          <div class="actes"><button class="btn btn-outline btn-sm" type="button">Changer de lien</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Présence</h2>
+        <span class="tag tag-ok" data-quand="ecran=seance;seance=tenue|teams-importe">Mesurée</span>
+        <span class="tag tag-now" data-quand="ecran=seance;seance=teams-sans">Rapport à importer</span>
+        <span class="tag tag-soon" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">Automatique</span>
+        <span class="tag tag-soon" data-quand="ecran=ponctuel">Après la réunion</span>
+      </div>
+      <div class="panel-corps">
+        <div data-quand="ecran=seance;seance=tenue" class="chiffres">
+          <div><b>224</b><span>présents sur 381</span></div><div><b>64 min</b><span>présence moyenne sur 90</span></div><div><b>198</b><span>pic à 10:24, heure de Paris</span></div><div><b>268</b><span>vues du replay</span></div>
+        </div>
+        <p data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec" class="etat-l">Zoom signale chaque entrée et chaque sortie. Présents et durées paraîtront ici quelques minutes après la fin.</p>
+        <div data-quand="ecran=seance;seance=teams-sans">
+          <p class="etat-l">Teams ne transmet pas la présence. Dans Teams : la réunion, onglet Présence, Télécharger. Sans ce rapport, présents et durées restent indisponibles.</p>
+          <div class="depot"><svg class="icon"><use href="#i-upload"/></svg><span><b>Déposer le rapport de présence</b> ou <a href="#">choisir</a>. CSV ou XLSX exporté de Teams.</span></div>
+        </div>
+        <div data-quand="ecran=seance;seance=teams-importe">
+          <p class="etat-l">Rapport importé le 12 nov. 2026 à 09:40, heure de Paris, par Awa Kaboré ; rapprochement par adresse de courriel.</p>
+          <div class="chiffres"><div><b>203</b><span>lignes lues</span></div><div><b>176</b><span>rapprochées d'un inscrit</span></div><div><b>19</b><span>présents sans inscription</span></div><div><b>8</b><span>ignorées : animation, panélistes</span></div></div>
+          <div class="actes"><button class="btn btn-outline btn-sm" type="button"><svg class="icon"><use href="#i-upload"/></svg>Remplacer le rapport</button></div>
+        </div>
+        <div data-quand="ecran=ponctuel">
+          <p class="etat-l">Teams ne transmet pas la présence. Après la réunion, importez ici son rapport de présence<span data-quand="pmode=externe"> et, pour les statistiques, la liste des inscrits exportée de Microsoft Forms</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=seance;seance=tenue|teams-sans|teams-importe">
+      <div class="panel-head"><h2>Replay</h2><span class="tag tag-ok">Publié</span></div>
+      <div class="panel-corps">
+        <p class="etat-l" data-quand="seance=tenue">Enregistrement Zoom récupéré à 12:41, validé et publié le 30 oct. Lien envoyé aux 157 inscrits absents.</p>
+        <p class="etat-l" data-quand="seance=teams-sans|teams-importe">Vidéo Teams déposée et publiée le 25 sept.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="pile cote">
+    <section class="panel">
+      <div class="panel-head"><h2>Panélistes</h2><button class="btn btn-ghost btn-sm" type="button" data-k="onglet" data-v="panelistes">Gérer</button></div>
+      <ul class="mini-pan" id="mini-pan"></ul>
+    </section>
+    <section class="panel" data-quand="ecran=seance;seance=tenue|zoom-avenir|zoom-file|zoom-echec">
+      <div class="panel-head"><h2>Échanges avec Zoom</h2></div>
+      <ul class="journal">
+        <li data-quand="seance=zoom-echec"><time>15:06</time><span class="ko-t">3e tentative sans réponse<small>heure de Paris</small></span></li>
+        <li data-quand="seance=zoom-file|zoom-echec"><time>15:02</time><span>Début avancé à 9:30, envoyé à Zoom<small>par Awa Kaboré</small></span></li>
+        <li data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><time>14:58</time><span>Vérification : à jour</span></li>
+        <li data-quand="seance=tenue"><time>12:41</time><span>Enregistrement récupéré<small>29 oct., heure de Paris</small></span></li>
+        <li data-quand="seance=tenue"><time>11:34</time><span>Réunion terminée ; 224 présents relevés<small>29 oct., heure de Paris</small></span></li>
+        <li><time>18 sept.</time><span>Séance créée avec le cycle</span></li>
+      </ul>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Statistiques</h2><button class="btn btn-ghost btn-sm" type="button" data-k="onglet" data-v="stats">Ouvrir</button></div>
+      <p class="panel-corps petit">Inscriptions, présence, profils, pays et origine de <span data-quand="ecran=seance">cette séance</span><span data-quand="ecran=ponctuel">ce webinaire</span>.<span data-quand="ecran=seance"> La comparaison avec les autres séances est dans <a href="#" data-aller="cycle" data-etat-onglet="stats">les statistiques du cycle</a>.</span></p>
+    </section>
+  </aside>
+</section>
+
+<!-- =========================== CONTENU (partagé) =========================== -->
+<section data-quand="ecran=cycle|seance|ponctuel;onglet=contenu" class="grille-contenu" aria-label="Contenu">
+  <div class="pile">
+    <section class="panel">
+      <div class="panel-head"><h2>Présentation</h2>
+        <span class="count" data-quand="ecran=cycle">celle du cycle ; chaque séance a la sienne</span>
+        <span class="count" data-quand="ecran=seance">celle de la séance ; le cycle garde la sienne</span></div>
+      <div class="panel-corps formulaire">
+        <div class="langues" role="group" aria-label="Langue"><button type="button" aria-pressed="true">Français <span class="tag tag-ok">complet</span></button><button type="button" aria-pressed="false">English <span class="tag tag-now">2 à traduire</span></button></div>
+        <div class="champ"><label for="c-titre">Titre</label>
+          <input id="c-titre" class="saisie" value="Webinaires PACO" data-quand="ecran=cycle">
+          <input class="saisie" aria-label="Titre" value="Justice climatique et inclusion sociale" data-quand="ecran=seance;seance=tenue">
+          <input class="saisie" aria-label="Titre" value="Financer l'adaptation à l'échelle locale : l'accès direct aux fonds climat" data-quand="ecran=seance;seance=zoom-avenir|zoom-file|zoom-echec">
+          <input class="saisie" aria-label="Titre" value="Collectivités locales face au changement climatique" data-quand="ecran=seance;seance=teams-sans|teams-importe">
+          <input class="saisie" aria-label="Titre" value="Réunion des points focaux PACO" data-quand="ecran=ponctuel"></div>
+        <div class="champ"><span class="lab">Description</span>
+          <div class="outils-texte" role="toolbar" aria-label="Mise en forme"><button type="button" aria-label="Gras">G</button><button type="button" aria-label="Italique"><i>I</i></button><button type="button" aria-label="Liste"><svg class="icon"><use href="#i-list"/></svg></button><button type="button" aria-label="Lien"><svg class="icon"><use href="#i-link"/></svg></button></div>
+          <textarea class="saisie" aria-label="Description" data-quand="ecran=cycle">Chaque dernier jeudi du mois, les webinaires PACO réunissent élus, agents des collectivités, chercheurs et partenaires techniques autour d'une question d'adaptation au changement climatique en Afrique francophone. Organisés par l'IFDD avec la GIZ.</textarea>
+          <textarea class="saisie" aria-label="Description" data-quand="ecran=seance">Les collectivités sont en première ligne face aux effets du changement climatique, mais n'accèdent qu'à une faible part des financements internationaux. Cette séance présente les mécanismes d'accès direct et les montages qui ont permis à des communes du Cameroun et du Bénin d'en bénéficier.</textarea>
+          <textarea class="saisie" aria-label="Description" data-quand="ecran=ponctuel">Point d'étape trimestriel des points focaux nationaux du programme PACO : avancement des plans d'action, préparation des séances de 2027.</textarea></div>
+        <div class="champ"><span class="lab">Objectifs</span>
+          <div class="liste-edit">
+            <div class="l"><svg class="icon poignee"><use href="#i-grip"/></svg><input class="saisie" value="Comprendre les conditions d'accès direct aux fonds climat" aria-label="Objectif 1"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
+            <div class="l"><svg class="icon poignee"><use href="#i-grip"/></svg><input class="saisie" value="Découvrir des montages réussis par des communes" aria-label="Objectif 2"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
+            <button class="more" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter un objectif</button>
+          </div></div>
+        <div class="champ" data-quand="ecran=seance|ponctuel"><span class="lab">Déroulé <small>heures de Paris</small></span>
+          <div class="liste-edit">
+            <div class="deroule"><input class="saisie" value="10:00" aria-label="Heure"><input class="saisie" value="Ouverture, Aminata Diallo (IFDD)" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
+            <div class="deroule"><input class="saisie" value="10:10" aria-label="Heure"><input class="saisie" value="Interventions des panélistes" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
+            <div class="deroule"><input class="saisie" value="10:55" aria-label="Heure"><input class="saisie" value="Questions du public" aria-label="Étape"><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></div>
+            <button class="more" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter une étape</button>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Image de couverture</h2><span class="count">16:9, 1600 px de large au moins</span></div>
+      <div class="panel-corps couv">
+        <div class="recadre"><img src="../../../frontend/public/mocks/covers/cycle-paco-16-9.jpg" alt=""><div class="zone"><i></i><i></i><i></i><i></i></div><span class="rapport">16:9</span></div>
+        <div class="formulaire">
+          <div class="champ"><label for="alt">Texte alternatif</label><textarea id="alt" class="saisie court">Des élus locaux réunis autour d'une carte de leur commune.</textarea></div>
+          <div class="actes"><button class="btn btn-outline btn-sm" type="button"><svg class="icon"><use href="#i-image"/></svg>Remplacer</button><button class="btn btn-ghost btn-sm" type="button">Recadrer</button></div>
+          <p class="petit muet" data-quand="ecran=seance">Sans image propre, la séance reprend celle du cycle.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Documents</h2><span class="count">qui les voit, et quand</span></div>
+      <ul class="docs">
+        <li><span class="ext">PDF</span><div><b>Note conceptuelle</b><small>420 Ko</small></div><select class="select" aria-label="Visibilité"><option selected>Tout le monde</option><option>Inscrits seulement</option><option>Après la séance</option></select><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-trash"/></svg></button></li>
+        <li data-quand="ecran=seance"><span class="ext">PPT</span><div><b>Présentation de Sophie Lavoie</b><small>2,1 Mo</small></div><select class="select" aria-label="Visibilité"><option>Tout le monde</option><option>Inscrits seulement</option><option selected>Après la séance</option></select><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-trash"/></svg></button></li>
+      </ul>
+      <div class="panel-corps"><div class="depot"><svg class="icon"><use href="#i-upload"/></svg><span><b>Déposer un fichier</b> ou <a href="#">choisir</a>. PDF, PPTX, DOCX, 20 Mo au plus.</span></div></div>
+    </section>
+
+    <section class="panel" data-quand="ecran=cycle|ponctuel">
+      <div class="panel-head"><h2>Partenaires</h2><span class="count">recherche sous tous leurs noms</span></div>
+      <div class="panel-corps partenaires">
+        <div class="partenaire"><div class="logo-t">IFDD</div><select class="select" aria-label="Rôle"><option selected>Organisateur</option><option>Co-organisateur</option><option>Partenaire</option><option>Soutien</option></select></div>
+        <div class="partenaire"><div class="logo-t">GIZ</div><select class="select" aria-label="Rôle"><option>Organisateur</option><option selected>Co-organisateur</option><option>Partenaire</option><option>Soutien</option></select></div>
+        <div class="partenaire" data-quand="ecran=cycle"><div class="logo-t">Fonds pour l'adaptation</div><select class="select" aria-label="Rôle"><option>Organisateur</option><option>Co-organisateur</option><option selected>Partenaire</option><option>Soutien</option></select></div>
+        <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Ajouter une organisation" aria-label="Ajouter une organisation"></label>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=cycle|ponctuel">
+      <div class="panel-head"><h2>Formulaire d'inscription</h2><span class="count" data-quand="ecran=cycle">commun à toutes les séances</span></div>
+      <div class="panel-corps formulaire">
+        <p class="note" data-quand="ecran=ponctuel;pmode=externe"><svg class="icon"><use href="#i-info"/></svg><span>Inscription par formulaire externe : ce formulaire n'est pas montré. Les questions se posent dans Microsoft Forms.</span></p>
+        <div class="g2">
+          <div class="champ"><label for="cap">Places</label><input id="cap" class="saisie" value="300"><p class="aide">Au-delà : liste d'attente.</p></div>
+          <div class="champ"><label for="clo">Fin des inscriptions</label><select id="clo" class="select large"><option>Au début de la séance</option><option selected>1 h avant le début</option><option>La veille à 18:00</option></select></div>
+        </div>
+        <p class="petit muet">Toujours demandés : prénom, nom, courriel, pays de résidence, organisation. Un compte du ePavillon préremplit ce qui est connu.</p>
+        <ul class="questions">
+          <li><div><b>Genre</b><span>Femme, Homme, Autre, Je préfère ne pas répondre</span></div><label class="bascule"><input type="checkbox" checked aria-label="Demander le genre"><span class="piste"><span class="voyant"></span></span></label></li>
+          <li><div><b>Tranche d'âge</b><span>Moins de 25 ans, 25 à 34, 35 à 44, 45 à 54, 55 et plus</span></div><label class="bascule"><input type="checkbox" checked aria-label="Demander la tranche d'âge"><span class="piste"><span class="voyant"></span></span></label></li>
+          <li><div><b>Situation professionnelle</b><span>Salarié, Étudiant, Entrepreneur, Sans emploi, Autre</span></div><label class="bascule"><input type="checkbox" checked aria-label="Demander la situation professionnelle"><span class="piste"><span class="voyant"></span></span></label></li>
+          <li><div><b>Comment avez-vous connu ce webinaire ?</b><span>Complète les liens de partage suivis</span></div><label class="bascule"><input type="checkbox" checked aria-label="Demander l'origine"><span class="piste"><span class="voyant"></span></span></label></li>
+          <li><div><b>Accord pour l'enregistrement</b><span>Obligatoire pour s'inscrire : « J'accepte que la séance soit enregistrée et le replay publié. »</span></div><label class="bascule"><input type="checkbox" checked aria-label="Demander le consentement"><span class="piste"><span class="voyant"></span></span></label></li>
+          <li><div><b>Quelle question souhaitez-vous poser aux panélistes ?</b><span>Texte libre, facultative ; transmise à la modératrice</span></div><button class="btn btn-ghost btn-sm" type="button">Modifier</button></li>
+        </ul>
+        <button class="more" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter une question</button>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=cycle|ponctuel">
+      <div class="panel-head"><h2>Replay</h2><span class="count">publié après votre validation</span></div>
+      <div class="panel-corps formulaire">
+        <label class="bascule"><input type="checkbox" checked><span class="piste"><span class="voyant"></span></span><span class="txt"><b>Publier le replay après <span data-quand="ecran=cycle">chaque séance</span><span data-quand="ecran=ponctuel">la réunion</span></b><span data-quand="ecran=cycle">Enregistrement Zoom récupéré automatiquement, en général une heure après la fin.</span><span data-quand="ecran=ponctuel">Vidéo Teams à déposer, ou lien YouTube ou Vimeo.</span></span></label>
+        <label class="check"><input type="checkbox" checked><span>Envoyer le lien du replay aux inscrits absents</span></label>
+      </div>
+    </section>
+
+    <section class="panel" data-quand="ecran=cycle|ponctuel">
+      <div class="panel-head"><h2>Publication</h2></div>
+      <div class="panel-corps formulaire">
+        <div class="choix">
+          <label class="choice"><input type="radio" name="vis" data-quand="ecran=cycle" checked><input type="radio" name="vis2" data-quand="ecran=ponctuel"><span><b>Dans l'agenda du ePavillon</b><small>Listé avec les autres événements, trouvé par la recherche.</small></span></label>
+          <label class="choice"><input type="radio" name="vis" data-quand="ecran=cycle"><input type="radio" name="vis2" data-quand="ecran=ponctuel" checked><span><b>Non listé</b><small>Accessible par son adresse seulement.</small></span></label>
+        </div>
+        <div class="champ"><label for="url">Adresse publique</label><div class="saisie-pre"><span>…/webinaires/</span><input id="url" class="saisie" value="paco" data-quand="ecran=cycle"><input class="saisie" aria-label="Adresse" value="points-focaux-paco" data-quand="ecran=ponctuel"></div></div>
+        <div>
+          <p class="lbl">Liens de partage suivis</p>
+          <p class="petit muet">Chaque lien compte les inscriptions qu'il apporte : c'est l'origine des inscriptions dans les statistiques.</p>
+          <ul class="liens-suivis">
+            <li><b>Courriel d'annonce</b><code>?via=courriel</code><button class="icone-btn nu" type="button" aria-label="Copier"><svg class="icon"><use href="#i-copy"/></svg></button></li>
+            <li><b>LinkedIn</b><code>?via=linkedin</code><button class="icone-btn nu" type="button" aria-label="Copier"><svg class="icon"><use href="#i-copy"/></svg></button></li>
+            <li><b>WhatsApp</b><code>?via=whatsapp</code><button class="icone-btn nu" type="button" aria-label="Copier"><svg class="icon"><use href="#i-copy"/></svg></button></li>
+            <li><b>Partenaires</b><code>?via=partenaires</code><button class="icone-btn nu" type="button" aria-label="Copier"><svg class="icon"><use href="#i-copy"/></svg></button></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="apercu" aria-label="Aperçu de la page publique">
+    <p class="lbl">Aperçu de la page publique</p>
+    <div class="page">
+      <img src="../../../frontend/public/mocks/covers/cycle-paco-16-9.jpg" alt="">
+      <div class="c">
+        <span class="tag tag-soon" data-quand="ecran=cycle|seance">Webinaires PACO</span><span class="tag tag-soon" data-quand="ecran=ponctuel">Webinaire</span>
+        <h4 data-quand="ecran=cycle">Webinaires PACO</h4>
+        <h4 data-quand="ecran=seance">Séance du cycle</h4>
+        <h4 data-quand="ecran=ponctuel">Réunion des points focaux PACO</h4>
+        <p data-quand="ecran=cycle|seance"><b>Le dernier jeudi du mois</b><br>10:00 à 11:30, heure de Paris</p>
+        <p data-quand="ecran=ponctuel"><b>Jeudi 19 novembre 2026</b><br>14:00 à 15:30, heure de Paris</p>
+        <span class="btn btn-primary btn-sm">S'inscrire</span>
+      </div>
+    </div>
+    <p class="petit muet">Dessin indicatif ; la page publique est maquettée à part.</p>
+  </aside>
+  <div class="barre-enreg"><span><b>3 modifications</b> non enregistrées.</span><button class="btn btn-ghost btn-sm" type="button">Annuler</button><button class="btn btn-primary btn-sm" type="button">Enregistrer</button></div>
+</section>
+
+<!-- =========================== PANÉLISTES (partagé) =========================== -->
+<section data-quand="ecran=cycle|seance|ponctuel;onglet=panelistes" aria-label="Panélistes">
+  <p class="intro-onglet" data-quand="ecran=cycle">Les panélistes se saisissent séance par séance. Une personne déjà invitée se reprend au moment de l'ajout, sans rien ressaisir.</p>
+  <div class="pile" id="groupes-panelistes"></div>
+</section>
+
+<!-- =========================== INSCRITS =========================== -->
+<section data-quand="ecran=cycle;onglet=inscrits" class="pile" aria-label="Inscrits du cycle">
+  <section class="panel">
+    <div class="panel-head"><h2>Personnes inscrites au cycle</h2><span class="count">702 personnes, 943 inscriptions</span></div>
+    <div class="outils dans-panel">
+      <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Nom, courriel, organisation" aria-label="Rechercher"></label>
+      <div class="chips" role="group" aria-label="Filtrer"><button class="chip" type="button" aria-pressed="true">Toutes <b>702</b></button><button class="chip" type="button" aria-pressed="false">Assidues <b>49</b></button><button class="chip" type="button" aria-pressed="false">Une seule séance <b>512</b></button></div>
+      <button class="btn btn-outline btn-sm a-droite" type="button"><svg class="icon"><use href="#i-download"/></svg>Exporter en CSV</button>
+    </div>
+    <div class="defile"><table class="t t-cycle"><thead><tr><th scope="col">Participant</th><th scope="col">Organisation</th><th scope="col">Pays</th><th scope="col" class="s">24 sept.</th><th scope="col" class="s">29 oct.</th><th scope="col" class="s">26 nov.</th><th scope="col" class="s">17 déc.</th><th scope="col" class="num">Présences</th></tr></thead><tbody id="corps-cycle"></tbody></table></div>
+    <div class="panel-pied legende-cycle"><span><i class="m present"></i>présent</span><span><i class="m absent"></i>inscrit, absent</span><span><i class="m inconnu"></i>inscrit, présence inconnue</span><span><i class="m avenir"></i>inscrit, à venir</span><span class="pagination">1 à 8 sur 702</span></div>
+  </section>
+</section>
+
+<section data-quand="ecran=seance|ponctuel;onglet=inscrits" class="pile" aria-label="Inscrits">
+  <section class="panel vide" data-quand="ecran=ponctuel;pmode=externe">
+    <svg class="icon grand"><use href="#i-file"/></svg>
+    <h2>Les inscriptions se font dans Microsoft Forms</h2>
+    <p>Le ePavillon ne les voit pas. Pour avoir la liste ici et nourrir les statistiques, importez l'export de Forms (Réponses, Ouvrir dans Excel).</p>
+    <div class="depot"><svg class="icon"><use href="#i-upload"/></svg><span><b>Déposer l'export</b> ou <a href="#">choisir</a>. XLSX ou CSV.</span></div>
+  </section>
+  <section class="panel" data-quand="ecran=seance|ponctuel;pmode=passerelle|externe" id="panel-inscrits">
+    <div class="panel-head"><h2>Inscrits</h2><span class="count" id="inscrits-compte"></span></div>
+    <div class="outils dans-panel">
+      <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" placeholder="Nom, courriel, organisation" aria-label="Rechercher un inscrit"></label>
+      <div class="chips" role="group" aria-label="Filtrer" id="puces-inscrits"></div>
+      <button class="btn btn-outline btn-sm a-droite" type="button"><svg class="icon"><use href="#i-download"/></svg>Exporter en CSV</button>
+    </div>
+    <div class="defile"><table class="t inscrits"><thead><tr><th scope="col">Participant</th><th scope="col">Organisation</th><th scope="col">Pays</th><th scope="col">Inscrit le</th><th scope="col">Origine</th><th scope="col" id="col-lien">Lien personnel</th><th scope="col">Présence</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="corps-inscrits"></tbody></table></div>
+    <div class="panel-pied"><span class="pagination" id="pagination-txt"></span></div>
+  </section>
+</section>
+
+<!-- =========================== STATISTIQUES DU CYCLE =========================== -->
+<section data-quand="ecran=cycle;onglet=stats" aria-label="Statistiques du cycle" data-stats="cycle">
+  <div class="chapeau">
+    <p class="phrase-cle"><b>702 personnes</b> inscrites à au moins une séance, depuis 31 pays. Novembre a <b>44 inscrits d'avance</b> sur octobre au même stade.</p>
+    <div class="reglette">
+      <div><b>943</b><span>inscriptions</span><em>702 personnes</em></div>
+      <div><b>59 %</b><span>taux de présence</span><em>octobre ; septembre inconnu</em></div>
+      <div><b>64 min</b><span>présence moyenne</span><em>sur 90, octobre</em></div>
+      <div><b>31</b><span>pays</span><em>dont 27 membres de l'OIF</em></div>
+      <div><b>680</b><span>vues des replays</span><em>2 replays publiés</em></div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Séance par séance</h2><button class="btn btn-ghost btn-sm" type="button" data-bascule-table="t-seances">Voir en tableau</button></div>
+    <div class="panel-corps">
+      <p class="q">Chaque colonne est une séance. La part foncée est la présence ; le pourcentage, le taux de présence. Cliquez une séance pour ses statistiques.</p>
+      <div class="zone-g" data-graph="seances"></div>
+      <div class="legende"><span><i style="background:var(--chart-total);outline:1px solid var(--chart-total-line)"></i>Inscrits</span><span><i style="background:var(--chart-measure)"></i>Présents</span><span><i class="hachure"></i>Présence inconnue</span><span><i style="outline:1.5px dashed var(--chart-total-line)"></i>Inscriptions en cours</span></div>
+      <div id="t-seances" hidden class="defile"><table class="t"><thead><tr><th>Séance</th><th class="num">Inscrits</th><th class="num">Présents</th><th class="num">Taux</th><th class="num">Durée moyenne</th><th class="num">Replay</th></tr></thead><tbody>
+        <tr><td>1. jeu. 24 sept., Teams</td><td class="num">312</td><td class="num muet">inconnu</td><td class="num muet">inconnu</td><td class="num muet">inconnue</td><td class="num">412 vues</td></tr>
+        <tr><td>2. jeu. 29 oct., Zoom</td><td class="num">381</td><td class="num">224</td><td class="num">59 %</td><td class="num">64 min</td><td class="num">268 vues</td></tr>
+        <tr><td>3. jeu. 26 nov., Zoom</td><td class="num">212 à ce jour</td><td class="num muet">à venir</td><td></td><td></td><td></td></tr>
+        <tr><td>4. jeu. 17 déc., Zoom</td><td class="num">38 à ce jour</td><td class="num muet">à venir</td><td></td><td></td><td></td></tr>
+        <tr><td>5 et 6, janv. et févr.</td><td class="num muet">non ouvertes</td><td></td><td></td><td></td><td></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="liens-seances">
+      <span class="lbl">Statistiques d'une séance</span>
+      <a href="#" data-aller="seance" data-etat-seance="teams-sans" data-etat-onglet="stats">24 sept.</a>
+      <a href="#" data-aller="seance" data-etat-seance="tenue" data-etat-onglet="stats">29 oct.</a>
+      <a href="#" data-aller="seance" data-etat-seance="zoom-avenir" data-etat-onglet="stats">26 nov.</a>
+    </div>
+  </section>
+
+  <div class="grille-stats large-etroit">
+    <section class="panel">
+      <div class="panel-head"><h2>Rythme des inscriptions</h2></div>
+      <div class="panel-corps">
+        <p class="q">Inscriptions cumulées avant chaque séance. Novembre s'arrête à aujourd'hui, J-14.</p>
+        <div class="zone-g" data-graph="rythme"></div>
+        <div class="legende"><span><i class="l" style="background:var(--chart-measure);height:3px"></i>Novembre</span><span><i class="l" style="background:var(--chart-context)"></i>Octobre</span><span><i class="l" style="background:var(--chart-context-soft)"></i>Septembre</span></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Fidélité</h2></div>
+      <div class="panel-corps">
+        <p class="q">Les 702 personnes, selon le nombre de séances où elles se sont inscrites. Fondé sur les inscriptions : la présence de septembre est inconnue.</p>
+        <div class="fidelite" role="img" aria-label="512 à une seule séance, 141 à deux, 49 à trois ou plus">
+          <i style="flex:512;background:var(--chart-ord-1)" data-tip="<b>Une seule séance</b>512 personnes, 73 %"></i>
+          <i style="flex:141;background:var(--chart-ord-2)" data-tip="<b>Deux séances</b>141 personnes, 20 %"></i>
+          <i style="flex:49;background:var(--chart-ord-3)" data-tip="<b>Trois séances ou plus</b>49 personnes, 7 %"></i>
+        </div>
+        <ul class="fidelite-leg">
+          <li><i style="background:var(--chart-ord-1)"></i><span>Nouveaux <small>une seule séance</small></span><b>512</b></li>
+          <li><i style="background:var(--chart-ord-2)"></i><span>Revenants <small>deux séances</small></span><b>141</b></li>
+          <li><i style="background:var(--chart-ord-3)"></i><span>Assidus <small>trois ou plus</small></span><b>49</b></li>
+        </ul>
+        <p class="petit">Sur les 212 inscrits de novembre, <b>96 ont déjà suivi une séance</b>.</p>
+      </div>
+    </section>
+  </div>
+  <div data-bloc="profils"></div>
+  <section class="panel">
+    <div class="panel-head"><h2>Vues des replays</h2></div>
+    <div class="panel-corps"><ul class="hbars" data-hbars="replay"></ul><p class="petit muet">Le replay d'octobre a été vu par 71 inscrits absents à la séance.</p></div>
+  </section>
+</section>
+
+<!-- =========================== STATISTIQUES D'UNE SÉANCE =========================== -->
+<section data-quand="ecran=seance;onglet=stats" aria-label="Statistiques de la séance" data-stats="seance">
+  <p class="intro-onglet">Cette séance seule. <a href="#" data-aller="cycle" data-etat-onglet="stats">Comparer avec les autres séances du cycle</a>.</p>
+  <div class="chapeau">
+    <p class="phrase-cle" data-quand="seance=tenue"><b>224 des 381 inscrits</b> se sont connectés ; la moitié d'entre eux sont restés plus de 70 minutes.</p>
+    <p class="phrase-cle" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><b>212 inscrits</b> à 14 jours de la séance, soit 44 de plus qu'en octobre au même stade.</p>
+    <p class="phrase-cle" data-quand="seance=teams-sans"><b>312 inscrits</b>, mais on ne sait pas combien sont venus : la séance s'est tenue sur Teams et son rapport de présence n'a pas été importé.</p>
+    <p class="phrase-cle" data-quand="seance=teams-importe"><b>176 des 312 inscrits</b> étaient présents d'après le rapport Teams, et 19 personnes sont venues sans s'inscrire.</p>
+    <div class="reglette" data-quand="seance=tenue">
+      <div><b>381</b><span>inscrits</span><em>dont 132 venus en septembre</em></div><div><b>224</b><span>présents</span><em>59 % des inscrits</em></div><div><b>64 min</b><span>présence moyenne</span><em>sur 90</em></div><div><b>198</b><span>pic de connexions</span><em>à 10:24, heure de Paris</em></div><div><b>268</b><span>vues du replay</span><em>dont 71 par des absents</em></div>
+    </div>
+    <div class="reglette" data-quand="seance=zoom-avenir|zoom-file|zoom-echec">
+      <div><b>212</b><span>inscrits</span><em>sur 300 places</em></div><div><b>96</b><span>déjà venus au cycle</span><em>45 % des inscrits</em></div><div><b>23</b><span>pays</span><em>à ce jour</em></div><div><b>61</b><span>questions</span><em>pour les panélistes</em></div><div class="indispo"><b>Après</b><span>présence</span><em>mesurée par Zoom</em></div>
+    </div>
+    <div class="reglette" data-quand="seance=teams-sans">
+      <div><b>312</b><span>inscrits</span><em>première séance</em></div><div class="indispo"><b>Indisponible</b><span>présents</span><em>rapport Teams non importé</em></div><div class="indispo"><b>Indisponible</b><span>présence moyenne</span><em>rapport Teams non importé</em></div><div><b>241</b><span>ont rejoint la page</span><em>n'est pas une présence</em></div><div><b>412</b><span>vues du replay</span><em>depuis le 25 sept.</em></div>
+    </div>
+    <div class="reglette" data-quand="seance=teams-importe">
+      <div><b>312</b><span>inscrits</span><em>première séance</em></div><div><b>176</b><span>présents inscrits</span><em>56 % ; 19 non inscrits en plus</em></div><div><b>58 min</b><span>présence moyenne</span><em>sur 90, d'après le rapport</em></div><div class="indispo"><b>Indisponible</b><span>pic de connexions</span><em>Teams ne le donne pas</em></div><div><b>412</b><span>vues du replay</span><em>depuis le 25 sept.</em></div>
+    </div>
+  </div>
+  <p class="note attention" data-quand="seance=teams-sans"><svg class="icon"><use href="#i-file"/></svg><span><b>Importez le rapport de présence Teams pour compléter cette page.</b> Inscriptions, profils, pays et origine sont déjà là. <a class="more" href="#" data-k="onglet" data-v="apercu">Importer le rapport</a></span></p>
+
+  <div class="grille-stats large-etroit">
+    <section class="panel">
+      <div class="panel-head"><h2>Connexions pendant la séance</h2></div>
+      <div class="panel-corps">
+        <p class="q">Personnes connectées, minute par minute, heure de Paris.</p>
+        <div class="zone-g" data-graph="connexions" data-quand="seance=tenue"></div>
+        <div class="indispo-g" data-quand="seance=teams-sans|teams-importe"><b>Indisponible</b><p>Teams ne transmet pas les connexions minute par minute ; son rapport de présence donne les présents et leurs durées, pas cette courbe.</p></div>
+        <div class="attente-g" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><b>Après la séance</b><p>Zoom enverra chaque entrée et chaque sortie ; la courbe se dessine quelques minutes après la fin.</p></div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Durée de présence</h2></div>
+      <div class="panel-corps">
+        <p class="q">Les présents, selon le temps passé dans la séance de 90 minutes.</p>
+        <ul class="hbars" data-hbars="duree" data-quand="seance=tenue|teams-importe"></ul>
+        <div class="indispo-g" data-quand="seance=teams-sans"><b>Indisponible</b><p>Attend le rapport de présence Teams.</p></div>
+        <div class="attente-g" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><b>Après la séance</b></div>
+      </div>
+    </section>
+  </div>
+  <div class="grille-stats deux">
+    <section class="panel">
+      <div class="panel-head"><h2>Rythme des inscriptions</h2></div>
+      <div class="panel-corps"><p class="q">Inscriptions cumulées jusqu'au jour J, avec les envois qui les ont déclenchées.</p><div class="zone-g" data-graph="rythme-seance"></div></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Présence selon le profil</h2></div>
+      <div class="panel-corps">
+        <p class="q">Part des inscrits de chaque situation professionnelle qui se sont connectés.</p>
+        <ul class="hbars" data-hbars="presence-profil" data-quand="seance=tenue|teams-importe"></ul>
+        <div class="indispo-g" data-quand="seance=teams-sans"><b>Indisponible</b><p>Attend le rapport de présence Teams.</p></div>
+        <div class="attente-g" data-quand="seance=zoom-avenir|zoom-file|zoom-echec"><b>Après la séance</b></div>
+      </div>
+    </section>
+  </div>
+  <div data-bloc="profils"></div>
+</section>
+
+<!-- =========================== STATISTIQUES D'UN PONCTUEL =========================== -->
+<section data-quand="ecran=ponctuel;onglet=stats" aria-label="Statistiques du webinaire" class="pile">
+  <div class="chapeau">
+    <p class="phrase-cle" data-quand="pmode=externe">La réunion a lieu dans 7 jours et les inscriptions sont dans Microsoft Forms : <b>rien à compter encore sur le ePavillon</b>.</p>
+    <p class="phrase-cle" data-quand="pmode=passerelle"><b>46 inscrits</b> à 7 jours de la réunion, depuis 19 pays.</p>
+  </div>
+  <section class="panel">
+    <div class="panel-head"><h2>Ce que cette page montrera</h2></div>
+    <ul class="dispo">
+      <li class="ok" data-quand="pmode=passerelle"><b>Inscriptions, profils, pays, origine</b><span>disponibles dès maintenant</span></li>
+      <li data-quand="pmode=externe"><b>Inscriptions, profils, pays</b><span>après import de l'export de Microsoft Forms ; l'origine des inscriptions restera inconnue</span></li>
+      <li><b>Présents et durée de présence</b><span>après import du rapport de présence Teams</span></li>
+      <li class="ko"><b>Connexions minute par minute, pic</b><span>indisponibles avec Teams</span></li>
+      <li><b>Vues du replay</b><span>dès sa publication</span></li>
+    </ul>
+  </section>
+</section>
+
+<!-- =========================== COURRIELS =========================== -->
+<section data-quand="ecran=cycle|seance|ponctuel;onglet=courriels" class="pile" aria-label="Courriels">
+  <section class="panel">
+    <div class="panel-head"><h2 data-quand="ecran=cycle">Courriels du cycle</h2><h2 data-quand="ecran=seance">Courriels de la séance</h2><h2 data-quand="ecran=ponctuel">Courriels</h2><button class="btn btn-primary btn-sm" type="button"><svg class="icon"><use href="#i-mail"/></svg>Écrire aux inscrits</button></div>
+    <ul class="journal courriels" id="liste-courriels"></ul>
+  </section>
+</section>
+
+<!-- =============================== 5. CRÉATION =============================== -->
+<section data-quand="ecran=creation" class="pile creation" aria-label="Créer un webinaire">
+  <section class="panel">
+    <div class="panel-head"><h2>1. Type</h2></div>
+    <div class="panel-corps choix">
+      <button class="choice" type="button" data-k="type" data-v="cycle"><span class="rond"></span><span><b>Cycle périodique</b><small>Plusieurs séances à intervalle régulier ou à des dates choisies ; une page commune et une page par séance.</small></span></button>
+      <button class="choice" type="button" data-k="type" data-v="ponctuel"><span class="rond"></span><span><b>Webinaire ponctuel</b><small>Une seule séance : atelier, réunion de coordination, lancement.</small></span></button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>2. Calendrier</h2><span class="count">heures saisies dans le fuseau choisi</span></div>
+    <div class="panel-corps formulaire">
+      <div class="segmented" role="group" aria-label="Récurrence" data-quand="type=cycle"><button type="button" data-k="recur" data-v="hebdo">Chaque semaine</button><button type="button" data-k="recur" data-v="mensuel">Chaque mois</button><button type="button" data-k="recur" data-v="dates">Dates choisies</button></div>
+      <div class="phrase" data-quand="type=cycle;recur=mensuel"><span>Le</span><select class="select" aria-label="Rang"><option>premier</option><option>deuxième</option><option>troisième</option><option>quatrième</option><option selected>dernier</option></select><select class="select" aria-label="Jour"><option>lundi</option><option>mardi</option><option>mercredi</option><option selected>jeudi</option><option>vendredi</option></select><span>du mois, du</span><input class="saisie auto" value="24/09/2026" aria-label="Première date"><span>au</span><input class="saisie auto" value="25/02/2027" aria-label="Dernière date"></div>
+      <div class="phrase" data-quand="type=cycle;recur=hebdo"><span>Chaque</span><select class="select" aria-label="Jour"><option selected>mardi</option><option>jeudi</option></select><span>toutes les</span><select class="select" aria-label="Intervalle"><option selected>1 semaine</option><option>2 semaines</option></select><span>, 4 séances à partir du</span><input class="saisie auto" value="12/01/2027" aria-label="Première date"></div>
+      <div class="dates-l" data-quand="type=cycle;recur=dates"><span class="jeton">jeu. 24 sept. 2026<button type="button" aria-label="Retirer">✕</button></span><span class="jeton">jeu. 29 oct. 2026<button type="button" aria-label="Retirer">✕</button></span><span class="jeton">jeu. 26 nov. 2026<button type="button" aria-label="Retirer">✕</button></span><button class="btn btn-ghost btn-sm" type="button"><svg class="icon"><use href="#i-plus"/></svg>Ajouter une date</button></div>
+      <div class="g4">
+        <div class="champ" data-quand="type=ponctuel"><label for="d1">Date</label><input id="d1" class="saisie" value="jeu. 19/11/2026"></div>
+        <div class="champ"><label for="h1">Début</label><input id="h1" class="saisie" value="10:00"></div>
+        <div class="champ"><label for="du1">Durée</label><select id="du1" class="select large"><option>60 min</option><option selected>90 min</option><option>120 min</option></select><p class="aide">fin à 11:30</p></div>
+        <div class="champ span2"><label for="tz1">Fuseau</label><select id="tz1" class="select large"><option selected>Europe/Paris, heure de Paris</option><option>Africa/Dakar, heure de Dakar</option><option>America/Montreal, heure de Montréal</option></select><p class="aide">Soit 9:00 à Dakar, 10:00 à Kinshasa, 4:00 à Montréal, en hiver.</p></div>
+      </div>
+      <div class="apercu-dates" data-quand="type=cycle">
+        <p class="lbl">Séances qui en découlent : 6 <span class="frise"><i></i><i></i><i></i><i class="retiree"></i><i></i><i></i></span></p>
+        <ul>
+          <li><b>jeu. 24 sept. 2026</b><span>10:00 à 11:30, heure de Paris</span><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></li>
+          <li><b>jeu. 29 oct. 2026</b><span>10:00 à 11:30, heure de Paris</span><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></li>
+          <li><b>jeu. 26 nov. 2026</b><span>10:00 à 11:30, heure de Paris</span><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></li>
+          <li class="deplacee"><b>jeu. 17 déc. 2026</b><span>déplacée du jeu. 31 déc., veille du jour de l'an</span><span class="tag tag-postponed">Déplacée</span></li>
+          <li><b>jeu. 28 janv. 2027</b><span>10:00 à 11:30, heure de Paris</span><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></li>
+          <li><b>jeu. 25 févr. 2027</b><span>10:00 à 11:30, heure de Paris</span><button class="icone-btn nu" type="button" aria-label="Retirer"><svg class="icon"><use href="#i-x"/></svg></button></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>3. Connexion</h2></div>
+    <div class="panel-corps formulaire">
+      <div class="segmented" role="group" aria-label="Plateforme"><button type="button" data-k="plateforme" data-v="zoom">Zoom</button><button type="button" data-k="plateforme" data-v="teams">Microsoft Teams</button></div>
+      <div data-quand="plateforme=zoom" class="formulaire">
+        <p class="note"><svg class="icon"><use href="#i-info"/></svg><span><b>Rien à copier.</b> À la création, le ePavillon crée la réunion chez Zoom<span data-quand="type=cycle"> et chacune de ses séances</span>. Chaque inscrit reçoit son lien personnel par courriel ; la présence est relevée automatiquement.</span></p>
+        <div class="segmented" role="group" aria-label="Format Zoom"><button type="button" aria-pressed="true">Réunion</button><button type="button" aria-pressed="false">Webinaire Zoom</button></div>
+        <label class="bascule"><input type="checkbox" checked><span class="piste"><span class="voyant"></span></span><span class="txt"><b>Liste d'attente au-delà de 300 inscrits</b><span>Limite du compte Zoom de l'IFDD.</span></span></label>
+        <label class="bascule"><input type="checkbox" checked><span class="piste"><span class="voyant"></span></span><span class="txt"><b>Enregistrer dans le cloud Zoom</b><span>Pour publier le replay sans manipulation.</span></span></label>
+        <label class="bascule"><input type="checkbox" checked><span class="piste"><span class="voyant"></span></span><span class="txt"><b>Rappels la veille et une heure avant</b><span>Avec le lien personnel de chacun.</span></span></label>
+      </div>
+      <div data-quand="plateforme=teams" class="formulaire">
+        <p class="lbl">Où les participants s'inscrivent-ils ?</p>
+        <div class="choix">
+          <button class="choice" type="button" data-k="teams" data-v="passerelle"><span class="rond"></span><span><b>Sur le ePavillon</b><small>Le lien Teams reste caché : chacun reçoit un lien personnel du ePavillon qui l'enregistre puis l'envoie vers Teams.</small></span></button>
+          <button class="choice" type="button" data-k="teams" data-v="externe"><span class="rond"></span><span><b>Sur un formulaire externe</b><small>« S'inscrire » mène au formulaire Microsoft. Le ePavillon ne connaît pas les inscrits.</small></span></button>
+        </div>
+        <div class="champ"><label for="tl">Lien de connexion Teams <small data-quand="teams=passerelle">obligatoire</small><small data-quand="teams=externe">facultatif, affiché le jour J</small></label><input id="tl" class="saisie mono" value="https://teams.microsoft.com/l/meetup-join/19%3ameeting_NjE2ZDk4…"></div>
+        <div class="champ" data-quand="teams=externe"><label for="te">Lien d'inscription externe</label><input id="te" class="saisie mono" value="https://forms.office.com/r/7KpQx2Lm"></div>
+        <p class="note attention"><svg class="icon"><use href="#i-file"/></svg><span><b>Teams ne transmet pas la présence.</b> Après chaque séance, importez son rapport de présence depuis la fiche de la séance.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>4. Titre</h2><span class="count">le reste se complète dans l'espace du webinaire</span></div>
+    <div class="panel-corps formulaire">
+      <div class="g2">
+        <div class="champ"><label for="tf">Titre en français</label><input id="tf" class="saisie" value="Webinaires PACO" data-quand="type=cycle"><input class="saisie" aria-label="Titre en français" value="Réunion des points focaux PACO" data-quand="type=ponctuel"></div>
+        <div class="champ"><label for="te2">Titre en anglais <small>facultatif</small></label><input id="te2" class="saisie" value="PACO webinars" data-quand="type=cycle"><input class="saisie" aria-label="Titre en anglais" value="" data-quand="type=ponctuel"></div>
+      </div>
+      <p class="petit muet">Après la création : contenu, panélistes, documents, formulaire d'inscription, replay et publication, dans les onglets du webinaire. Rien n'est public tant que vous ne publiez pas.</p>
+    </div>
+  </section>
+
+  <div class="barre-enreg"><span data-quand="plateforme=zoom">La réunion sera créée chez Zoom<span data-quand="type=cycle"> avec ses 6 séances</span>.</span><span data-quand="plateforme=teams">Brouillon créé ; rien n'est envoyé à Teams.</span><a class="btn btn-ghost btn-sm" href="#" data-aller="liste">Annuler</a><button class="btn btn-primary btn-sm" type="button" data-aller="cycle" data-type-suite>Créer le webinaire</button></div>
+</section>
+
+</div>
+    </main>
+  </div>
+</div>
+
+<!-- Dialogues, dessinés comme ceux de la régie. -->
+<div class="veil" data-quand="dialogue=deplacer" data-ferme-dialogue>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-depl">
+    <div class="dlg-head"><h2 id="dlg-depl">Déplacer la séance 4</h2><p>Après la COP31 : ce que les décisions changent pour les territoires. Prévue le jeu. 31 déc., veille du jour de l'an.</p></div>
+    <div class="dlg-body">
+      <div class="g2"><div class="champ"><label for="nd">Nouvelle date</label><input id="nd" class="saisie" value="jeu. 17/12/2026"></div><div class="champ"><label for="nh">Début <small>heure de Paris</small></label><input id="nh" class="saisie" value="10:00"></div></div>
+      <label class="check"><input type="checkbox" checked><span>Prévenir les <b>38 inscrits</b> par courriel. Leur lien Zoom personnel reste le même.</span></label>
+      <p class="petit muet">Zoom est mis à jour tout de suite ; la séance porte « Déplacée » sur sa page publique.</p>
+    </div>
+    <div class="dlg-foot"><button class="btn btn-ghost" type="button" data-ferme-dialogue>Garder le 31 déc.</button><button class="btn btn-primary" type="button" data-ferme-dialogue>Déplacer</button></div>
+  </div>
+</div>
+
+<div class="veil" data-quand="dialogue=panel" data-ferme-dialogue>
+  <div class="dlg large" role="dialog" aria-modal="true" aria-labelledby="dlg-pan">
+    <div class="dlg-head"><h2 id="dlg-pan">Ajouter un panéliste</h2><p>Séance du jeu. 26 nov., Financer l'adaptation à l'échelle locale.</p></div>
+    <div class="dlg-body">
+      <label class="choice"><input type="radio" name="qui" checked><span><b>Choisir une personne déjà invitée</b><small>Dans ce webinaire ou un autre : sa fiche, sa photo et sa biographie sont reprises.</small></span></label>
+      <div class="selecteur">
+        <label class="field"><svg class="icon"><use href="#i-search"/></svg><input type="search" value="nd" aria-label="Chercher une personne"></label>
+        <ul>
+          <li aria-selected="true"><img src="https://randomuser.me/api/portraits/women/68.jpg" alt=""><span><b>Aïssatou Ndiaye</b><small>Enda Énergie, Sénégal. Webinaires PACO, 29 oct.</small></span><svg class="icon"><use href="#i-check"/></svg></li>
+          <li><img src="https://randomuser.me/api/portraits/men/75.jpg" alt=""><span><b>Bertrand Ndong</b><small>Ministère de l'Environnement, Gabon. Webinaires PACO, 24 sept.</small></span></li>
+          <li><img src="https://randomuser.me/api/portraits/women/26.jpg" alt=""><span><b>Clémence Ndayishimiye</b><small>Université du Burundi. Restitution de l'étude, 8 oct.</small></span></li>
+        </ul>
+      </div>
+      <label class="choice"><input type="radio" name="qui"><span><b>Nouvelle personne</b><small>Photo, nom, fonction, organisation, pays, biographie en français et en anglais.</small></span></label>
+      <div class="champ"><span class="lab">Rôle dans cette séance</span><div class="segmented" role="group" aria-label="Rôle"><button type="button" aria-pressed="false">Modération</button><button type="button" aria-pressed="true">Intervention</button></div></div>
+      <label class="check"><input type="checkbox" checked><span>Lui envoyer son lien de panéliste Zoom</span></label>
+    </div>
+    <div class="dlg-foot"><button class="btn btn-ghost" type="button" data-ferme-dialogue>Annuler</button><button class="btn btn-primary" type="button" data-ferme-dialogue>Ajouter Aïssatou Ndiaye</button></div>
+  </div>
+</div>
+
+<div class="bulle" id="bulle" hidden></div>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+</svg>
+
+<script src="bo.maquette.js"></script>
+</body>
+</html>

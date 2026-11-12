@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webinaires : site public</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../journees-speciales/commun/jetons.css">
+<link rel="stylesheet" href="../direction-condensee/style.css">
+<style>
+  /* Webinaires du site public (12/11, repris après relecture) : cycles périodiques et réunions ponctuelles,
+     Zoom ou Teams. Inscription en fenêtre modale, replay YouTube ou fichier de la médiathèque dans le même
+     lecteur, une adresse par séance. Même langage que la page d'une activité (direction condensée). */
+  [hidden] { display: none !important; }
+  body { overflow-x: hidden; }
+  html:has(dialog[open]) { overflow: hidden; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* --- Barre de maquette (hors dessin) --- */
+  .mq { background: var(--ifdd-gris-150); border-bottom: 1px solid var(--color-border-subtle); font-size: 0.78rem; color: var(--color-text-muted); }
+  .mq-in { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; max-width: var(--wrap); margin: 0 auto; padding: 6px 32px; }
+  .mq-in > b { font-weight: 700; color: var(--color-text); }
+  .mq-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+  .mq-group > span { margin-right: 4px; }
+  .mq a { padding: 4px 8px; border-radius: var(--radius-sm); text-decoration: none; color: var(--color-text-secondary); }
+  .mq a:hover { background: var(--ifdd-gris-200); }
+  .mq a[aria-current] { background: var(--ifdd-bleu-900); color: #fff; }
+  .mq-url { font-family: var(--font-mono); color: var(--color-text); }
+  .mq select { display: none; min-height: 36px; flex: 1; min-width: 0; font: inherit; padding: 0 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; }
+  @media (max-width: 860px) { .mq-group { display: none; } .mq select { display: block; } .mq-in { padding: 6px 16px; flex-wrap: nowrap; } .mq-url { display: none; } }
+
+  /* --- Frise du cycle : où l'on est dans la série, en haut de chaque séance --- */
+  .cstrip { background: var(--color-surface-raised); border-bottom: 1px solid var(--color-border-subtle); }
+  .cstrip-in { display: flex; align-items: center; gap: 16px; }
+  .cstrip-name { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
+  .cstrip-name .icon { color: var(--day-ink); }
+  .cstrip-name:hover { color: var(--color-accent); }
+  .cstrip ol { display: flex; gap: 4px; margin: 0; padding: 8px 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; min-width: 0; }
+  .cstrip li { flex: none; scroll-snap-align: center; }
+  .cstrip .yr { display: flex; align-items: center; height: 48px; padding: 0 6px 0 10px; border-left: 1px solid var(--color-border-subtle); font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--color-text-muted); }
+  .cstrip .yr.first { border-left: 0; padding-left: 0; }
+  .cstrip .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 48px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); text-decoration: none; font-size: 0.7rem; line-height: 1.1; color: var(--color-text-muted); }
+  .cstrip .cell b { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; line-height: 1; color: var(--ink); }
+  .cstrip a.cell:hover { border-color: var(--color-accent-solid); background: var(--color-accent-surface); }
+  .cstrip .cell[aria-current] { background: var(--day-solid); border-color: var(--day-solid); color: var(--day-on); }
+  .cstrip .cell[aria-current] b { color: var(--day-on); }
+  .cstrip .cell.is-planned { border-style: dashed; background: transparent; }
+  @media (max-width: 640px) { .cstrip-in { gap: 10px; } .cstrip-name span { display: none; } }
+
+  /* --- Bandeau --- */
+  .hero-s { padding: 20px 0 112px; }
+  .hero-s::before {
+    background: linear-gradient(0deg,
+      color-mix(in srgb, var(--color-surface-inverse) 94%, transparent) 0%,
+      color-mix(in srgb, var(--color-surface-inverse) 66%, transparent) 60%,
+      color-mix(in srgb, var(--color-surface-inverse) 42%, transparent) 100%);
+  }
+  .hero-s .crumbs b { color: #fff; }
+  .hero-s .crumbs span[aria-current] { color: #fff; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; }
+  .tags a { text-decoration: none; }
+  .hero-s h1 { max-width: 28ch; font-size: clamp(2.1rem, 4.4vw, 3.6rem); font-weight: 600; line-height: 1.02; text-transform: none; letter-spacing: 0.005em; }
+  .hero-s .sub { margin: 12px 0 0; max-width: 60ch; font-size: 1.12rem; line-height: 1.5; color: rgb(255 255 255 / 0.86); }
+  .hero-s .meta { margin-top: 18px; }
+  .hosts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; }
+  .hosts small { width: 100%; font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(255 255 255 / 0.72); }
+  .tile { display: grid; place-items: center; flex: none; min-width: 64px; height: 56px; padding: 6px 10px; border-radius: var(--radius); background: #fff; font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em; color: var(--ifdd-bleu-900); }
+
+  /* --- Gabarit à deux colonnes : le contenu, le billet --- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; padding-bottom: 96px; }
+  .main { grid-column: 1; grid-row: 1; margin-top: -72px; position: relative; z-index: 1; min-width: 0; }
+  .aside { grid-column: 2; grid-row: 1; margin-top: -72px; position: sticky; top: 88px; z-index: 1; }
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 24px; }
+    .hero-s { padding-bottom: 36px; }
+    .aside, .main { grid-column: 1; grid-row: auto; margin-top: 0; }
+    .aside { position: static; }
+  }
+
+  /* --- Le panel : la photo de chaque personne avant tout le reste --- */
+  .lineup { border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-inverse); box-shadow: var(--shadow-xl); }
+  .lineup-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 14px 18px 12px; color: #fff; }
+  .lineup-head h2 { color: #fff; font-size: 1.45rem; }
+  .lineup-head span { font-size: 0.85rem; color: var(--color-text-on-inverse-muted); }
+  .lineup-grid { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 2px; }
+  .lineup-grid a { position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; color: #fff; text-decoration: none; background: var(--ifdd-bleu-800); }
+  .lineup-grid img { width: 100%; height: 100%; object-fit: cover; }
+  .lineup-grid.is-few a { aspect-ratio: 1 / 1; }
+  /* Voile du média (fondu bas) : le nom blanc reste lisible sur un portrait clair. */
+  .lineup-grid a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--color-scrim) 88%, transparent) 0%, transparent 58%); }
+  .lineup-grid span { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; }
+  .lineup-grid b { display: block; font-family: var(--font-heading); font-weight: 600; font-size: 1.1rem; line-height: 1.05; }
+  .lineup-grid small { display: block; margin-top: 3px; font-size: 0.72rem; line-height: 1.25; color: rgb(255 255 255 / 0.8); }
+  .lineup-grid a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .lineup-grid a:focus-visible { outline-offset: -3px; }
+  @media (max-width: 640px) { .lineup-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lineup-grid b { font-size: 0.98rem; } .lineup-grid small { display: none; } }
+
+  /* --- Direct : la séance se suit sur Zoom ou Teams, pas dans la page --- */
+  .live-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 32px; border-radius: var(--radius-lg); background: var(--color-surface-inverse); color: #fff; box-shadow: var(--shadow-xl); border-top: 4px solid var(--color-live); }
+  .live-panel h2 { color: #fff; font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .live-panel p { margin: 0; max-width: 56ch; color: rgb(255 255 255 / 0.84); }
+  .faces { display: flex; }
+  .faces img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); margin-left: -10px; background: var(--color-surface-sunken); }
+  .faces img:first-child { margin-left: 0; }
+  .faces .plus { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -10px; border-radius: 50%; border: 2px solid var(--card); background: var(--color-surface-sunken); font-size: 0.75rem; font-weight: 700; color: var(--color-text-secondary); }
+  .live-panel .faces img { width: 44px; height: 44px; border-color: var(--color-surface-inverse); }
+  .live-panel .btn { min-width: 240px; }
+  .live-panel .linkish { color: var(--color-accent-on-inverse); }
+  @media (max-width: 640px) { .live-panel { padding: 22px 18px; } .live-panel .btn { width: 100%; min-width: 0; } }
+
+  /* --- Lecteur de replay : YouTube en façade (l'iframe ne se charge qu'au clic) ou fichier en <video> --- */
+  .player { position: relative; isolation: isolate; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: var(--ifdd-bleu-900); box-shadow: var(--shadow-xl); }
+  .player iframe, .player video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ifdd-noir); }
+  .facade { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left; font: inherit; }
+  .facade img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  .facade::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--color-scrim) 38%, transparent); }
+  .facade .play { position: absolute; z-index: 2; left: 50%; top: 50%; display: grid; place-items: center; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: #fff; color: var(--ifdd-bleu-900); font-size: 1.9rem; box-shadow: var(--shadow-lg); transition: transform var(--duration-base) ease; }
+  .facade:hover .play { transform: scale(1.06); }
+  .facade .play .icon { fill: currentColor; margin-left: 4px; }
+  .facade .rbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; padding: 48px 18px 16px; background: linear-gradient(0deg, color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%, transparent 100%); }
+  .facade .rbar b { font-family: var(--font-heading); font-weight: 600; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .facade .rbar span { font-size: 0.85rem; color: rgb(255 255 255 / 0.85); }
+  .seek-note { position: absolute; left: 12px; top: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--radius); background: color-mix(in srgb, var(--color-scrim) 82%, transparent); color: #fff; font-size: 0.82rem; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity var(--duration-base) ease; }
+  .seek-note.is-shown { opacity: 1; }
+  .seek-note .icon { fill: currentColor; font-size: 0.8em; }
+  @media (max-width: 640px) { .facade .play { width: 60px; height: 60px; margin: -30px 0 0 -30px; font-size: 1.5rem; } .facade .rbar { padding: 32px 14px 14px; } .facade .rbar b { font-size: 1.1rem; } }
+
+  /* Séance précédente, séance suivante */
+  .pn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .pn > * { display: flex; flex-direction: column; gap: 4px; min-height: 88px; padding: 14px 16px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-subtle); background: var(--card); text-decoration: none; }
+  .pn a:hover { border-color: var(--color-accent-solid); }
+  .pn a:hover b { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  .pn small { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--day-ink); }
+  .pn b { font-family: var(--font-heading); font-weight: 600; font-size: 1.2rem; line-height: 1.12; color: var(--ink); }
+  .pn span { font-size: 0.82rem; color: var(--color-text-muted); }
+  .pn .next { text-align: right; align-items: flex-end; }
+  .pn .is-empty { border-style: dashed; background: transparent; }
+  @media (max-width: 640px) { .pn { grid-template-columns: minmax(0, 1fr); } .pn .next { text-align: left; align-items: flex-start; } }
+
+  /* --- Blocs de contenu --- */
+  .block { margin-top: 56px; }
+  .block > h2 { font-size: clamp(1.8rem, 3.4vw, 2.3rem); margin-bottom: 18px; }
+  .hint { margin: -10px 0 18px; font-size: 0.88rem; color: var(--color-text-muted); }
+  .lede { margin: 0; max-width: 68ch; font-size: 1.04rem; line-height: 1.75; }
+  .lede + .lede { margin-top: 14px; }
+  .goal { margin: 0 0 18px; padding: 4px 0 4px 18px; border-left: 4px solid var(--day-solid); max-width: 64ch; font-size: 1.12rem; line-height: 1.6; font-weight: 500; color: var(--color-text); }
+  .goal small { display: block; margin-bottom: 4px; font-family: var(--font-heading); font-weight: 600; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--day-ink); }
+  .ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 68ch; }
+  .ticks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; line-height: 1.55; }
+  .ticks .icon { margin-top: 4px; color: var(--day-ink); }
+  .audience { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .audience li { padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); background: var(--card); font-size: 0.88rem; line-height: 1.35; }
+
+  /* Déroulé ; une fois la séance tenue, chaque ligne est un bouton qui saute au bon moment du replay. */
+  .agenda { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border-subtle); }
+  .agenda li { position: relative; border-bottom: 1px solid var(--color-border-subtle); }
+  .agenda .row-in { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; align-items: start; width: 100%; padding: 16px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .agenda button.row-in { cursor: pointer; padding-left: 12px; padding-right: 12px; border-radius: var(--radius); }
+  .agenda button.row-in:hover { background: var(--color-accent-surface); }
+  .agenda button.row-in:hover h3 { color: var(--color-accent); }
+  .agenda button.row-in[aria-current] { background: var(--color-accent-surface); box-shadow: inset 4px 0 0 var(--color-accent-solid); }
+  .agenda .t b { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 1.7rem; line-height: 0.95; color: var(--ink); }
+  .agenda .t span { font-size: 0.8rem; color: var(--color-text-muted); }
+  .agenda h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; line-height: 1.4; text-transform: none; letter-spacing: 0; color: var(--color-text); }
+  .agenda p { margin: 4px 0 0; font-size: 0.88rem; color: var(--color-text-secondary); }
+  .agenda .tc { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-full); background: var(--color-surface-sunken); font-size: 0.8rem; font-weight: 600; color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .agenda .tc .icon { fill: currentColor; font-size: 0.75em; }
+  .agenda li.is-now .row-in { background: var(--color-warning-surface); padding-left: 14px; padding-right: 14px; box-shadow: inset 4px 0 0 var(--color-warning-solid); }
+  .agenda li.is-done .t b, .agenda li.is-done h3 { color: var(--color-text-muted); }
+  @media (max-width: 640px) {
+    .agenda .row-in { grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; }
+    .agenda .row-in > :nth-child(3) { grid-column: 2; justify-self: start; }
+    .agenda .t b { font-size: 1.35rem; }
+  }
+
+  /* Panélistes : la fiche complète, biographie dépliable. */
+  .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .person { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 16px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--color-border-subtle); scroll-margin-top: 96px; }
+  .person.is-hl { box-shadow: 0 0 0 2px var(--day-solid); }
+  .person img { width: 96px; height: 120px; border-radius: var(--radius); object-fit: cover; background: var(--color-surface-sunken); }
+  .person .role { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--day-ink); }
+  .person h3 { margin-top: 2px; font-size: 1.4rem; font-weight: 600; text-transform: none; letter-spacing: 0.005em; line-height: 1.08; }
+  .person .fn { margin: 4px 0 0; font-size: 0.88rem; line-height: 1.4; color: var(--color-text-secondary); }
+  .person .fn b { font-weight: 600; color: var(--color-text); }
+  .person .where { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.8rem; color: var(--color-text-muted); }
+  .person .foot-p { grid-column: 1 / -1; border-top: 1px solid var(--color-border-subtle); }
+  .person summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--target); font-size: 0.88rem; font-weight: 600; color: var(--color-accent); cursor: pointer; list-style: none; }
+  .person summary::-webkit-details-marker { display: none; }
+  .person summary .icon { transition: transform var(--duration-base) ease; }
+  .person details[open] summary .icon { transform: rotate(180deg); }
+  .person details p { margin: 0 0 4px; font-size: 0.9rem; line-height: 1.65; color: var(--color-text-secondary); }
+  .person .all { display: flex; align-items: center; gap: 8px; min-height: var(--target); border-top: 1px dashed var(--color-border-subtle); font-size: 0.86rem; font-weight: 600; color: var(--color-accent); text-decoration: none; }
+  .person .all:hover { text-decoration: underline; }
+  .person .all small { font-weight: 400; color: var(--color-text-muted); }
+  @media (max-width: 760px) { .people { grid-template-columns: minmax(0, 1fr); } .person { grid-template-columns: 80px minmax(0, 1fr); } .person img { width: 80px; height: 100px; } }
+
+  /* Documents */
+  .docs { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .doc { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--color-border-subtle); }
+  .doc > .icon { width: 44px; height: 44px; padding: 10px; border-radius: var(--radius); background: var(--color-accent-surface); color: var(--color-accent); }
+  .doc b { display: block; font-size: 0.95rem; line-height: 1.35; }
+  .doc small { font-size: 0.8rem; color: var(--color-text-muted); }
+  .doc.is-later > .icon { background: var(--color-surface-sunken); color: var(--color-text-muted); }
+  @media (max-width: 640px) { .doc { grid-template-columns: 44px minmax(0, 1fr); } .doc > :last-child { grid-column: 2; justify-self: start; } }
+
+  .partners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .partner { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: var(--card); border: 1px solid var(--color-border-subtle); }
+  .partner .tile { min-width: 72px; height: 52px; border: 1px solid var(--color-border-subtle); font-size: 1rem; }
+  .partner b { display: block; font-size: 0.92rem; line-height: 1.3; }
+  .partner small { font-size: 0.8rem; color: var(--color-text-muted); }
+  @media (max-width: 640px) { .partners { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Lignes de séances (à venir) */
+  .srows { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--day-solid); }
+  .srow { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .srow .d { font-family: var(--font-heading); text-transform: uppercase; line-height: 1; color: var(--ink); }
+  .srow .d b { display: block; font-size: 2.6rem; font-weight: 700; line-height: 0.85; }
+  .srow .d span { font-weight: 600; font-size: 1rem; letter-spacing: 0.04em; }
+  .srow h3 { font-size: 1.4rem; font-weight: 600; line-height: 1.1; text-transform: none; letter-spacing: 0.005em; }
+  .srow h3 a { text-decoration: none; }
+  .srow h3 a:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 4px; }
+  .srow p { margin: 6px 0 0; font-size: 0.86rem; color: var(--color-text-secondary); }
+  .srow .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 0.82rem; color: var(--color-text-muted); }
+  .srow .facts span { display: inline-flex; align-items: center; gap: 6px; }
+  .srow.is-pause { grid-template-columns: 92px minmax(0, 1fr); padding: 12px 0; border-bottom-style: dashed; font-size: 0.9rem; color: var(--color-text-secondary); }
+  .srow.is-pause .d { color: var(--color-text-muted); }
+  .srow.is-pause .d b { font-size: 1.4rem; }
+  @media (max-width: 760px) { .srow { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 14px; } .srow > :nth-child(3) { grid-column: 2; } .srow .d b { font-size: 2rem; } .srow h3 { font-size: 1.2rem; } }
+
+  /* --- Billet --- */
+  .ticket { display: flex; flex-direction: column; border-radius: var(--radius-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow-xl); }
+  .ticket-date { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: var(--day-solid); color: var(--day-on); }
+  .ticket-date b { font-family: var(--font-heading); font-size: 3.8rem; font-weight: 700; line-height: 0.8; }
+  .ticket-date span { font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ticket-date span small { display: block; font-size: 0.9rem; opacity: 0.85; }
+  .ticket-body { padding: 18px 24px 22px; }
+  .ticket-hours { font-family: var(--font-heading); font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--ink); }
+  .ticket-hours span { font-size: 1.1rem; font-weight: 600; color: var(--color-text-secondary); }
+  .ticket-body > p { margin: 6px 0 0; font-size: 0.88rem; color: var(--color-text-secondary); }
+  .ticket-body > p.local { color: var(--color-text); }
+  .platform { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--color-border-subtle); font-size: 0.88rem; color: var(--color-text-secondary); }
+  .platform .icon { font-size: 1.15rem; color: var(--color-text-muted); }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-border-subtle); }
+  .countdown h3 { grid-column: 1 / -1; margin-bottom: 8px; font-size: 1rem; letter-spacing: 0.05em; color: var(--color-text-secondary); }
+  .countdown div { text-align: center; border-left: 1px solid var(--color-border-subtle); }
+  .countdown div:first-of-type { border-left: 0; }
+  .countdown b { display: block; font-family: var(--font-heading); font-size: 2.3rem; font-weight: 700; line-height: 1; color: var(--day-ink); font-variant-numeric: tabular-nums; }
+  .countdown small { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
+  .cta { display: grid; gap: 8px; margin-top: 16px; }
+  .cta .btn { width: 100%; }
+  .note { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--color-text-muted); }
+  .ticket-live { margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--color-live-surface); border: 1px solid var(--color-live-border); }
+  .ticket-live p { margin: 8px 0 10px; font-size: 0.88rem; color: var(--color-text); }
+  .ticket-live .btn { width: 100%; }
+  .ticket-done { margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--color-neutral-surface); border: 1px solid var(--color-neutral-border); font-size: 0.88rem; }
+  .ticket-done p { margin: 8px 0 0; }
+  .ticket-done p b { font-family: var(--font-heading); font-size: 1.3rem; color: var(--ink); }
+  .ticket-ext { margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--color-info-surface); border: 1px solid var(--color-info-border); }
+  .ticket-ext p { margin: 0 0 10px; font-size: 0.86rem; line-height: 1.5; color: var(--color-text); }
+  .ticket-ext .btn { width: 100%; }
+  .ticket-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; align-items: start; }
+  .linkish { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); padding: 0; border: 0; background: none; font: inherit; font-weight: 600; font-size: 0.9rem; color: var(--color-accent); text-decoration: none; cursor: pointer; }
+  .linkish:hover { text-decoration: underline; }
+
+  /* Menus « Agenda » et « Partager » : ils s'ouvrent dans le flux, rien ne déborde du billet. */
+  .pop[open] { grid-column: 1 / -1; }
+  .pop summary { list-style: none; width: 100%; }
+  .pop summary::-webkit-details-marker { display: none; }
+  .pop-menu { display: grid; margin-top: 6px; padding: 4px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); background: var(--color-surface-raised); }
+  .pop-menu a, .pop-menu button { display: flex; align-items: center; gap: 10px; min-height: var(--target); padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 0.9rem; color: var(--color-text); text-decoration: none; text-align: left; cursor: pointer; }
+  .pop-menu a:hover, .pop-menu button:hover { background: var(--color-surface-selected); }
+  .pop-menu .icon { color: var(--color-text-muted); }
+
+  .next-card { display: grid; grid-template-columns: auto minmax(0, 1fr); border-radius: var(--radius-lg); overflow: hidden; background: var(--card); border: 1px solid var(--color-border-subtle); }
+  .next-card .ticket-date { flex-direction: column; justify-content: center; gap: 6px; padding: 18px 22px; text-align: center; }
+  .next-card .in { padding: 18px 20px; }
+  .next-card h3 { font-size: 1.5rem; font-weight: 600; text-transform: none; letter-spacing: 0.005em; line-height: 1.1; }
+  .next-card h3 a { text-decoration: none; }
+  .next-card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .next-card p { margin: 6px 0 12px; font-size: 0.88rem; color: var(--color-text-secondary); }
+  .next-card .acts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  @media (max-width: 560px) { .next-card { grid-template-columns: minmax(0, 1fr); } .next-card .ticket-date { flex-direction: row; justify-content: flex-start; text-align: left; padding: 12px 18px; } }
+
+  /* Barre d'action en bas d'écran, téléphone */
+  .cta-bar { display: none; }
+  @media (max-width: 1000px) {
+    .cta-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--color-border); box-shadow: 0 -4px 12px rgb(29 26 91 / 0.08); transform: translateY(110%); transition: transform var(--duration-base) ease; }
+    .cta-bar.is-shown { transform: none; }
+    .cta-bar b { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+    .cta-bar small { display: block; font-size: 0.75rem; color: var(--color-text-muted); }
+    .cta-bar .btn { flex: none; }
+  }
+
+  /* --- Page d'un cycle --- */
+  .hero-c { padding: 20px 0 120px; }
+  .hero-c h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 0.95; }
+  .rhythm-line { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; padding: 10px 14px; border-radius: var(--radius); background: var(--color-glass); border: 1px solid var(--color-glass-border); backdrop-filter: blur(var(--blur-glass)); font-size: 0.98rem; }
+  .rhythm-line .icon { color: var(--ifdd-cyan-300); font-size: 1.15rem; }
+  .figures { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid rgb(255 255 255 / 0.22); }
+  .figures div { display: flex; align-items: baseline; gap: 10px; }
+  .figures dt { order: 2; font-size: 0.9rem; color: rgb(255 255 255 / 0.8); }
+  .figures dd { order: 1; margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 2.2rem; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+
+  .feature { position: relative; z-index: 1; margin-top: -80px; display: grid; grid-template-columns: 200px minmax(0, 1fr) 300px; border-radius: var(--radius-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow-xl); }
+  .feature .ticket-date { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 22px 24px; }
+  .feature .ticket-date b { font-size: 5rem; }
+  .feature .ticket-date .lbl { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .feature .body { padding: 22px 26px; min-width: 0; }
+  .feature .body h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 600; text-transform: none; letter-spacing: 0.005em; line-height: 1.05; }
+  .feature .body h2 a { text-decoration: none; }
+  .feature .body h2 a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+  .feature .body .sub2 { margin: 8px 0 0; color: var(--color-text-secondary); }
+  .feature .when { margin: 14px 0 0; font-size: 0.92rem; }
+  .feature .when b { font-weight: 600; }
+  .feature .when span { display: block; font-size: 0.84rem; color: var(--color-text-muted); }
+  .faces-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 0.85rem; color: var(--color-text-secondary); }
+  .feature .side { padding: 22px 24px; border-left: 1px solid var(--color-border-subtle); display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .feature .side .countdown { margin-top: 0; padding-top: 0; border-top: 0; }
+  @media (max-width: 1000px) {
+    .feature { grid-template-columns: 160px minmax(0, 1fr); }
+    .feature .side { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--color-border-subtle); }
+  }
+  @media (max-width: 640px) {
+    .hero-c { padding-bottom: 96px; }
+    .feature { grid-template-columns: minmax(0, 1fr); }
+    .feature .ticket-date { flex-direction: row; align-items: center; justify-content: flex-start; padding: 14px 18px; }
+    .feature .ticket-date b { font-size: 3.4rem; }
+    .feature .body, .feature .side { padding: 18px; }
+  }
+
+  /* L'année du cycle : un mois, une case. La périodicité se lit d'un coup d'œil. */
+  .year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .year li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .year .m { font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+  .year .c { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; padding: 8px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); background: var(--card); font-size: 0.74rem; line-height: 1.25; text-decoration: none; color: var(--color-text-secondary); overflow: hidden; }
+  .year .c b { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--ink); }
+  .year .past .c { background: var(--color-surface-inverse); border-color: var(--color-surface-inverse); color: var(--color-text-on-inverse-muted); }
+  .year .past .c b { color: #fff; }
+  .year .past .c .icon { color: #fff; font-size: 1rem; fill: currentColor; }
+  .year .past a.c:hover { background: var(--color-surface-inverse-raised); }
+  .year .next .c { background: var(--day-solid); border-color: var(--day-solid); color: var(--day-on); }
+  .year .next .c b { color: var(--day-on); }
+  .year .next .m { color: var(--day-ink); }
+  .year .off .c { background: transparent; border-style: dashed; }
+  .year-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 0.82rem; color: var(--color-text-muted); }
+  .year-legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .year-legend i { width: 14px; height: 14px; border-radius: 3px; }
+  @media (max-width: 860px) { .year { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 14px; } }
+  @media (max-width: 420px) { .year .c { min-height: 64px; padding: 6px; } .year .c span { display: none; } .year .c b { font-size: 1.35rem; } }
+
+  /* Médiathèque du cycle : recherche, année, panéliste. */
+  .lib-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 14px; }
+  .lib-tools .field { max-width: 420px; }
+  .segmented button { min-height: 44px; }
+  .lib-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; margin-bottom: 18px; font-size: 0.88rem; color: var(--color-text-secondary); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; border-radius: var(--radius-full); background: var(--color-accent-surface); border: 1px solid var(--color-accent-border); color: var(--color-accent); font-weight: 600; font-size: 0.85rem; }
+  .chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .chip button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .chip button:hover { background: var(--color-surface-raised); }
+  .replays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; margin: 0; padding: 0; list-style: none; }
+  .rp a { display: block; text-decoration: none; }
+  .rp .th { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-sunken); }
+  .rp .th img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
+  .rp a:hover .th img { transform: scale(1.04); }
+  .rp .dur { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-scrim) 80%, transparent); color: #fff; font-size: 0.75rem; font-weight: 600; }
+  .rp .dur .icon { fill: currentColor; font-size: 0.8em; }
+  .rp small { display: block; margin-top: 10px; font-size: 0.8rem; color: var(--color-text-muted); }
+  .rp h3 { margin-top: 4px; font-size: 1.25rem; font-weight: 600; text-transform: none; letter-spacing: 0.005em; line-height: 1.12; }
+  .rp a:hover h3 { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  .rp .meta2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 0.8rem; color: var(--color-text-secondary); }
+  .rp .meta2 .faces img, .rp .meta2 .faces .plus { width: 30px; height: 30px; margin-left: -8px; font-size: 0.68rem; }
+  .rp .meta2 .faces img:first-child { margin-left: 0; }
+  .rp .meta2 .pres { display: inline-flex; align-items: center; gap: 6px; }
+  .rp .meta2 .pres .icon { color: var(--color-success); }
+  .empty { padding: 32px 20px; border-radius: var(--radius-lg); border: 1px dashed var(--color-border); text-align: center; }
+  .empty b { display: block; font-family: var(--font-heading); font-size: 1.4rem; color: var(--ink); }
+  .empty p { margin: 6px 0 12px; color: var(--color-text-secondary); }
+  @media (max-width: 1000px) { .replays { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .replays { grid-template-columns: minmax(0, 1fr); } .lib-tools .field { max-width: none; flex-basis: 100%; } }
+
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: start; }
+  @media (max-width: 1000px) { .about { grid-template-columns: minmax(0, 1fr); } }
+  .about .partners { grid-template-columns: minmax(0, 1fr); }
+
+  /* --- Liste /webinaires --- */
+  .page-head { padding: 40px 0 44px; background: var(--color-surface-inverse); color: #fff; }
+  .page-head h1 { color: #fff; font-size: clamp(2.6rem, 6vw, 4.2rem); }
+  .page-head p { margin: 10px 0 0; max-width: 62ch; font-size: 1.05rem; color: rgb(255 255 255 / 0.84); }
+  .cycles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .cycles .card-photo { min-height: 320px; }
+  .cycles .card-photo h3 { font-size: 2.1rem; }
+  .cycles .card-photo .tag { position: static; align-self: flex-start; margin-bottom: 12px; }
+  @media (max-width: 760px) { .cycles { grid-template-columns: minmax(0, 1fr); } }
+
+  /* --- Fenêtre modale d'inscription --- */
+  dialog.modal { width: min(880px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--card); color: var(--color-text); box-shadow: var(--shadow-lg); overflow: hidden; }
+  dialog.modal[open] { display: flex; flex-direction: column; animation: m-in var(--duration-base) ease-out; }
+  dialog.modal::backdrop { background: rgb(35 31 32 / 0.7); background: color-mix(in srgb, var(--color-scrim) 70%, transparent); }
+  @keyframes m-in { from { opacity: 0; transform: translateY(12px); } }
+  .m-head { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 18px 20px 16px 24px; border-bottom: 1px solid var(--color-border-subtle); border-top: 4px solid var(--day-solid); }
+  .m-head h2 { font-size: 1.8rem; }
+  .m-head .s-title { margin: 6px 0 0; font-weight: 600; line-height: 1.35; }
+  .m-head .s-when { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; font-size: 0.86rem; color: var(--color-text-secondary); }
+  .m-head .s-when span { display: inline-flex; align-items: center; gap: 6px; }
+  .m-close { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius); background: var(--card); color: var(--color-text); cursor: pointer; font-size: 1.2rem; }
+  .m-close:hover { background: var(--color-surface-hover); }
+  .m-body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px 28px; overscroll-behavior: contain; }
+  .m-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 24px; border-top: 1px solid var(--color-border-subtle); background: var(--color-surface-raised); }
+  .m-foot .note { max-width: 46ch; }
+  .m-foot .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-left: auto; }
+  /* Téléphone : feuille plein écran qui monte du bas, bouton d'envoi collé en bas. */
+  @media (max-width: 640px) {
+    dialog.modal { width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+    dialog.modal[open] { animation: m-up 260ms cubic-bezier(.2, .8, .2, 1); }
+    .m-head { padding: 12px 12px 12px 16px; }
+    .m-head h2 { font-size: 1.5rem; }
+    .m-body { padding: 18px 16px 24px; }
+    .m-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+    .m-foot .note { display: none; }
+    .m-foot .acts, .m-foot .acts > * { width: 100%; margin: 0; }
+  }
+  @keyframes m-up { from { transform: translateY(100%); } }
+  @media (prefers-reduced-motion: reduce) { dialog.modal[open] { animation: none; } }
+
+  .fs + .fs { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--color-border-subtle); }
+  .fs legend { float: left; width: 100%; padding: 0; font-family: var(--font-heading); font-weight: 700; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); }
+  .fs { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .fs legend + * { clear: both; }
+  .why { margin: 6px 0 0; max-width: 64ch; font-size: 0.86rem; line-height: 1.55; color: var(--color-text-secondary); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+  .grid2 .wide { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+  .fld label, .fld .lbl { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--color-text); }
+  .fld .opt { font-weight: 400; color: var(--color-text-muted); }
+  .fld input[type="text"], .fld input[type="email"], .fld select {
+    width: 100%; min-height: var(--target); padding: 0 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); color: var(--color-text); font: inherit; font-size: 0.95rem;
+  }
+  .fld input:focus, .fld select:focus { outline: none; border-color: transparent; box-shadow: 0 0 0 2px var(--color-accent-solid); }
+  .fld .help { margin: 6px 0 0; font-size: 0.8rem; color: var(--color-text-muted); }
+  .fld .err { display: none; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--color-danger); }
+  .fld.is-invalid .err { display: flex; }
+  .fld.is-invalid input, .fld.is-invalid select { border: 2px solid var(--color-danger); }
+  .fld.is-invalid .choices label { border-color: var(--color-danger); }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices label { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); margin: 0; padding: 0 14px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-raised); font-weight: 500; font-size: 0.92rem; cursor: pointer; }
+  .choices label:has(input:checked) { border-color: var(--color-accent-solid); background: var(--color-accent-surface); color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent-solid); }
+  .choices input { accent-color: var(--color-accent-solid); width: 18px; height: 18px; margin: 0; }
+  .consent { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 14px; padding: 14px; border-radius: var(--radius); background: var(--color-surface); cursor: pointer; font-size: 0.92rem; line-height: 1.55; }
+  .consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--color-accent-solid); }
+  .fld.is-invalid .consent { box-shadow: inset 0 0 0 2px var(--color-danger); }
+  .alert { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; margin-bottom: 20px; padding: 12px 14px; border-radius: var(--radius); font-size: 0.9rem; line-height: 1.5; background: var(--color-danger-surface); border: 1px solid var(--color-danger-border); }
+  .alert .icon { margin-top: 2px; font-size: 1.15rem; color: var(--color-danger); }
+  .signin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 22px; padding: 4px 14px; border-radius: var(--radius); background: var(--color-surface); font-size: 0.9rem; }
+  .mock-fill { padding: 2px 8px; border: 1px dashed var(--color-border); border-radius: var(--radius-sm); background: transparent; font: inherit; font-size: 0.75rem; color: var(--color-text-muted); cursor: pointer; }
+
+  /* Confirmation, dans la même fenêtre */
+  .ok-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--color-success); color: var(--color-success-contrast); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .confirm h3 { margin-top: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+  .confirm h3:focus { outline: none; }
+  .confirm .lead { margin: 10px 0 0; max-width: 60ch; line-height: 1.6; }
+  .steps { counter-reset: s; margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border-subtle); }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--day-solid); font-family: var(--font-heading); font-weight: 700; font-size: 1.3rem; color: var(--day-ink); }
+  .steps b { display: block; font-size: 1rem; }
+  .steps p { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.55; color: var(--color-text-secondary); }
+  .gate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 20px; border-radius: var(--radius-lg); border: 1px solid var(--color-border-subtle); background: var(--card); overflow: hidden; }
+  .gate div { padding: 14px 16px; border-left: 1px solid var(--color-border-subtle); font-size: 0.85rem; color: var(--color-text-secondary); }
+  .gate div:first-child { border-left: 0; }
+  .gate b { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-family: var(--font-heading); font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); }
+  .gate .icon { color: var(--color-accent); }
+  @media (max-width: 640px) { .gate { grid-template-columns: minmax(0, 1fr); } .gate div { border-left: 0; border-top: 1px solid var(--color-border-subtle); } .gate div:first-child { border-top: 0; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-calendar-plus" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v5M9.5 16.5h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<nav class="mq" aria-label="Écrans de la maquette">
+  <div class="mq-in" id="mq"></div>
+</nav>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="bar-logo" href="#liste"><img src="../../../frontend/public/logos/svg/epavillon-symbole-inverse.svg" alt=""> ePavillon</a>
+    <nav class="bar-links" aria-label="Navigation principale">
+      <a href="#">Programmations</a>
+      <a href="#liste" aria-current="page">Webinaires</a>
+      <a href="#">Communauté</a>
+      <a href="#">Négociations</a>
+    </nav>
+  </div>
+  <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+</header>
+
+<main id="screen"></main>
+
+<footer class="foot">
+  <div class="wrap"><b>ePavillon</b> &nbsp; Institut de la Francophonie pour le développement durable</div>
+</footer>
+
+<dialog class="modal" id="modal" aria-labelledby="m-title"></dialog>
+
+<script>
+/* ---------- Outils ---------- */
+const IMG = "../../../frontend/public/mocks/covers/"
+const SAMPLE_VIDEO = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+const face = (g, n) => `https://randomuser.me/api/portraits/${g}/${n}.jpg`
+const ic = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`
+const slug = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+const TODAY = new Date("2026-11-12T10:00:00Z")
+
+/* ---------- Personnes (fictives ; portraits d'illustration) ---------- */
+const PEOPLE = {
+  toure: { name: "Mariam Touré", g: "f", photo: face("women", 44), fn: "Spécialiste de programme, adaptation", org: "IFDD", country: "Canada (Québec)", bio: "Mariam Touré suit à l'IFDD les actions de renforcement des capacités sur l'adaptation et l'accès aux financements climatiques. Elle a auparavant coordonné un programme de gestion intégrée des zones côtières en Afrique de l'Ouest." },
+  mensah: { name: "Élodie Mensah", g: "f", photo: face("women", 90), fn: "Chargée de projet, finance climat", org: "IFDD", country: "Bénin", bio: "Élodie Mensah accompagne les pays francophones dans la préparation de leurs dossiers auprès des fonds climatiques et anime plusieurs séances du cycle." },
+  amegan: { name: "Koffi Amégan", g: "m", photo: face("men", 32), fn: "Conseiller technique", org: "Programme régional PACO, GIZ", country: "Togo", bio: "Koffi Amégan accompagne les pays partenaires du programme PACO dans la planification de l'adaptation, en lien avec les plans nationaux d'adaptation et les contributions déterminées au niveau national." },
+  ndiaye: { name: "Aïssatou Ndiaye", g: "f", photo: face("women", 68), fn: "Spécialiste des aires protégées", org: "Commission mondiale des aires protégées, UICN", country: "Sénégal", bio: "Écologue de formation, Aïssatou Ndiaye travaille depuis quinze ans sur la gestion des aires marines protégées du littoral sénégalais et sur leur rôle face à l'érosion côtière." },
+  rakotomalala: { name: "Hervé Rakotomalala", g: "m", photo: face("men", 52), fn: "Chargé d'investissement, Afrique francophone", org: "Fonds vert pour le climat", country: "Madagascar", bio: "Hervé Rakotomalala instruit des projets d'adaptation fondée sur les écosystèmes et accompagne les entités accréditées dans la préparation de leurs propositions." },
+  ouedraogo: { name: "Clarisse Ouédraogo", g: "f", photo: face("women", 12), fn: "Professeure d'écologie végétale", org: "Université Joseph Ki-Zerbo", country: "Burkina Faso", bio: "Clarisse Ouédraogo dirige un laboratoire consacré à la restauration des terres dégradées au Sahel et au suivi de la régénération naturelle assistée." },
+  kalala: { name: "Jean-Baptiste Kalala", g: "m", photo: face("men", 75), fn: "Coordonnateur", org: "Coopérative de restauration des mangroves de Muanda", country: "République démocratique du Congo", bio: "Jean-Baptiste Kalala fédère une centaine de familles de pêcheurs autour de la replantation de mangroves dans l'estuaire du fleuve Congo." },
+  mbida: { name: "Albertine Mbida", g: "f", photo: face("women", 79), fn: "Maire et présidente de réseau", org: "Réseau des maires pour la cohésion sociale", country: "Cameroun", bio: "Maire d'une commune rurale du Centre, Albertine Mbida a conduit le premier plan communal d'adaptation de sa région." },
+  sy: { name: "Ousmane Sy", g: "m", photo: face("men", 41), fn: "Délégué aux politiques territoriales", org: "Association internationale des maires francophones", country: "Mali", bio: "Ousmane Sy accompagne les villes membres dans l'accès aux fonds climatiques et le montage de projets intercommunaux." },
+  diagne: { name: "Fatou Diagne", g: "f", photo: face("women", 26), fn: "Cheffe d'unité finance climat", org: "Centre de suivi écologique", country: "Sénégal", bio: "Fatou Diagne dirige l'unité qui accompagne les collectivités sénégalaises vers le Fonds pour l'adaptation." },
+  benali: { name: "Yasmine Benali", g: "f", photo: face("women", 21), fn: "Chercheuse en santé environnementale", org: "Institut national de santé publique", country: "Tunisie", bio: "Yasmine Benali étudie les effets des vagues de chaleur sur la santé en milieu urbain et conçoit des systèmes d'alerte précoce." },
+  nguema: { name: "Brice Nguema", g: "m", photo: face("men", 85), fn: "Président", org: "Réseau des jeunes pour le climat", country: "Gabon", bio: "Brice Nguema anime un réseau de jeunes engagés dans la sensibilisation et le suivi des politiques climatiques nationales." },
+  traore: { name: "Salimata Traoré", g: "f", photo: face("women", 50), fn: "Juriste, droits des communautés", org: "Réseau ouest-africain pour la justice climatique", country: "Mali", bio: "Salimata Traoré accompagne des communautés rurales dans la défense de leurs droits fonciers face aux projets d'adaptation." },
+  haidara: { name: "Moussa Haïdara", g: "m", photo: face("men", 15), fn: "Ingénieur en données climatiques", org: "Direction de la météorologie nationale", country: "Niger", bio: "Moussa Haïdara conçoit des services climatiques pour les agriculteurs à partir des données satellitaires et des stations au sol." },
+  lambert: { name: "Claire Lambert", g: "f", photo: face("women", 63), fn: "Économiste du développement", org: "Institut de recherche pour le développement", country: "France", bio: "Claire Lambert évalue l'effet réel des programmes d'adaptation par des méthodes expérimentales." },
+  kouassi: { name: "Serge Kouassi", g: "m", photo: face("men", 9), fn: "Consultant en comptabilité carbone", org: "Cabinet indépendant", country: "Côte d'Ivoire", bio: "Serge Kouassi forme les organisations publiques et privées au calcul de leur bilan carbone." },
+  rabe: { name: "Fanja Rabe", g: "f", photo: face("women", 39), fn: "Coordonnatrice, savoirs autochtones", org: "Plateforme nationale des communautés locales", country: "Madagascar", bio: "Fanja Rabe documente les savoirs locaux de gestion des ressources naturelles et leur place dans les plans d'adaptation." },
+  dossou: { name: "Rodrigue Dossou", g: "m", photo: face("men", 60), fn: "Ingénieur, innovation climatique", org: "Laboratoire d'innovation de Cotonou", country: "Bénin", bio: "Rodrigue Dossou développe des outils numériques d'aide à la décision pour les collectivités exposées aux inondations." },
+}
+// Rôle affiché : le premier anime, Koffi Amégan ouvre, les autres interviennent.
+const panelOf = ids => ids.map((id, i) => ({ id, ...PEOPLE[id], role: i === 0 ? "Modération" : id === "amegan" ? "Ouverture" : PEOPLE[id].g === "f" ? "Intervenante" : "Intervenant" }))
+
+/* ---------- Le cycle PACO ---------- */
+// Séances 2026 : titres et textes repris de la v1. Séances 2025 : inventées pour la maquette (filtre par année).
+const V1 = [{"date": "2026-01-29", "yt": "dzwBS5nry-w", "title": "Jeunesse et changement climatique", "subtitle": "Éducation et sensibilisation citoyenne à l'adaptation", "theme": "Sociétés et communautés", "context": ["Dans les pays d'Afrique francophone, les jeunes représentent une part majeure de la population et jouent un rôle déterminant dans la transformation des sociétés. Ils·elles demeurent parmi les groupes les plus exposés aux effets du changement climatique, en raison de leur forte vulnérabilité socio-économique et de leur accès limité aux opportunités de formation, de coopération et de financement.", "Face à l'accélération des risques climatiques tels que les sécheresses, inondations, dégradation des terres, et l'insécurité alimentaire, le renforcement des capacités des jeunes devient un levier essentiel pour soutenir l'adaptation, encourager l'innovation locale et favoriser l'émergence de solutions durables et inclusives. L'éducation climatique, la sensibilisation citoyenne et l'engagement communautaire constituent des piliers fondamentaux pour renforcer la résilience des sociétés et promouvoir une participation active des jeunes dans les processus de décision à divers niveaux."], "goal": "Renforcer les connaissances, compétences et l'engagement des jeunes et des acteur·rice·s communautaires sur les enjeux de l'adaptation aux effets du changement climatique, en mettant l'accent sur l'éducation, la sensibilisation citoyenne et les initiatives locales portées par la jeunesse.", "objectives": ["Présenter les principaux défis et opportunités liés à l'implication des jeunes dans l'adaptation aux effets du changement climatique.", "Mettre en lumière des initiatives innovantes de sensibilisation, d'éducation climatique et de mobilisation citoyenne dans les pays d'Afrique francophone.", "Favoriser le partage d'expériences entre jeunes leaders, organisations de la société civile, institutions éducatives et collectivités locales.", "Encourager le développement de réseaux et de collaborations régionales pour renforcer l'action climatique portée par la jeunesse francophone."], "themes": [["Éducation climatique comme outil de résilience", "Intégration de l'adaptation dans les programmes éducatifs, outils pédagogiques, approches participatives."], ["Mobilisation citoyenne des jeunes", "Campagnes de sensibilisation, actions communautaires, leadership climatique, rôle des médias et des réseaux sociaux."], ["Initiatives locales portées par les jeunes", "Agriculture durable, gestion intégrée de l'eau, solutions fondées sur la nature, innovation sociale, économie verte, enjeu du genre."], ["Financement et accompagnement", "Opportunités de financement climatique pour les projets initiés et menés par les jeunes."]], "audience": ["Jeunes leaders, associations et mouvements de jeunesse", "Organisations de la société civile", "Enseignant·e·s, formateur·rice·s et institutions éducatives", "Collectivités locales et municipalités", "Institutions publiques impliquées dans l'adaptation climatique", "Médias, influenceur·euse·s et acteur·rice·s de la communication citoyenne"]}, {"date": "2026-02-26", "yt": "Wq1o8GnLKl0", "title": "Communautés autochtones et savoirs endogènes", "subtitle": "Vers des stratégies d'adaptation équitables", "theme": "Sociétés et communautés", "context": ["Les communautés autochtones et locales détiennent des savoirs endogènes qui ont permis, depuis des générations, de gérer durablement les ressources naturelles, de préserver les écosystèmes et de s'adapter aux variations environnementales. Ces connaissances, ancrées dans l'observation fine des milieux et dans des pratiques éprouvées, constituent aujourd'hui des leviers essentiels pour renforcer la résilience face aux impacts croissants du changement climatique.", "Pourtant, dans de nombreux pays francophones, ces savoirs restent encore insuffisamment documentés, reconnus ou intégrés dans les stratégies d'adaptation. Les transformations socioculturelles, la pression sur les ressources, la perte de biodiversité et l'érosion des pratiques traditionnelles menacent leur transmission et leur valorisation."], "goal": "Renforcer la compréhension, la valorisation et l'intégration des savoirs endogènes et autochtones dans les stratégies d'adaptation aux effets du changement climatique, en mettant l'accent sur les enseignements tirés d'expériences locales et autochtones.", "objectives": ["Présenter le rôle des communautés autochtones et locales dans l'adaptation aux effets du changement climatique.", "Mettre en lumière des expériences concrètes illustrant l'utilisation des savoirs endogènes dans différents contextes francophones.", "Identifier les leçons apprises, les bonnes pratiques et les facteurs de réussite observés sur le terrain.", "Favoriser le dialogue entre chercheur·euse·s, institutions, organisations autochtones et acteur·rice·s de l'adaptation."], "themes": [["Savoirs endogènes et résilience climatique", "Pratiques traditionnelles de gestion des terres, forêts, eau et biodiversité, agroécologie, transmission intergénérationnelle."], ["Leçons apprises d'expériences locales", "Études de cas issues d'Afrique centrale et de l'Ouest, enseignements de projets pilotes, facteurs de réussite et limites."], ["Articulation savoirs traditionnels / scientifiques", "Mécanismes de dialogue et de co-construction, documentation, capitalisation et synergies avec les innovations modernes."], ["Intégration dans les stratégies d'adaptation", "Conditions favorables, rôle des institutions et collectivités, opportunités de financement pour les initiatives fondées sur les savoirs locaux."]], "audience": ["Organisations et représentant·e·s des communautés autochtones", "Chercheur·euse·s, universitaires et étudiant·e·s", "Institutions publiques et collectivités locales", "Organisations de la société civile", "Acteur·rice·s de la conservation et de la gestion des ressources naturelles", "Bailleurs de fonds, ONG et partenaires techniques et financiers"]}, {"date": "2026-03-26", "yt": "482HTq49tlQ", "title": "Collectivités locales face au changement climatique", "subtitle": "Gouvernance, planification et financements pour l'adaptation", "theme": "Sociétés et communautés", "context": ["Dans les pays francophones, les collectivités décentralisées jouent un rôle stratégique dans la mise en œuvre concrète des politiques d'adaptation au changement climatique. Situées au plus près des populations, elles sont responsables de la planification locale, de l'aménagement du territoire et de la coordination des services essentiels. Pourtant, malgré leur position centrale, les collectivités font face à plusieurs défis : ressources financières limitées, capacités techniques insuffisantes, faible accès aux données climatiques et manque d'intégration des savoirs locaux dans les plans territoriaux."], "goal": "Renforcer les capacités des collectivités locales pour planifier, financer et mettre en œuvre des actions d'adaptation au changement climatique.", "objectives": ["Présenter les rôles, responsabilités et leviers d'action des collectivités locales dans l'adaptation climatique.", "Mettre en lumière des expériences réussies de planification et de financement territorial de l'adaptation.", "Identifier les besoins en renforcement de capacités, en financement et en outils de gouvernance locale", "Présenter des démarches innovantes de financement de l'adaptation à l'échelle locale"], "themes": [["Gouvernance locale", "Contribution des collectivités à la mise en œuvre des CDN, PNA et politiques sectorielles"], ["Planification territoriale", "Diagnostics territoriaux, gestion des risques climatiques et infrastructures résilientes"], ["Financement local", "Accès aux fonds internationaux, budgets verts, fiscalité locale et partenariats public-privé"], ["Études de cas", "Expériences de communes rurales et urbaines : gestion de l'eau, agriculture résiliente, solutions fondées sur la nature"]], "audience": []}, {"date": "2026-04-30", "yt": "P6Xan4gdI9M", "title": "Justice climatique et inclusion sociale dans l'adaptation", "subtitle": "Webinaires sur le climat, Sociétés et communautés", "theme": "Sociétés et communautés", "context": ["Le changement climatique accentue les inégalités sociales et territoriales, touchant de manière disproportionnée les communautés vulnérables, les femmes, les jeunes, les populations rurales et les groupes marginalisés. L'adaptation ne peut être efficace et durable que si elle intègre les principes de justice climatique et d'inclusion sociale, garantissant que les bénéfices des politiques et financements atteignent réellement celles et ceux qui en ont le plus besoin.", "Dans l'espace francophone, de nombreuses initiatives locales et régionales démontrent que l'intégration des droits humains, de l'équité et de la participation inclusive renforce la résilience collective."], "goal": "Promouvoir une approche inclusive et équitable de l'adaptation au changement climatique, en mettant en avant la justice climatique comme levier de résilience et de cohésion sociale.", "objectives": ["Mettre en lumière les inégalités sociales et territoriales liées aux impacts climatiques.", "Présenter des initiatives intégrant l'équité, le genre et l'inclusion dans les projets d'adaptation.", "Favoriser le dialogue entre institutions, société civile et communautés vulnérables sur la justice climatique.", "Identifier des mécanismes de financement et de gouvernance favorisant l'inclusion sociale."], "themes": [["Justice climatique et droits humains", "Principes, enjeux et intégration dans les politiques publiques."], ["Inclusion sociale dans l'adaptation", "Genre, jeunesse, populations rurales et marginalisées."], ["Études de cas", "Initiatives locales et régionales favorisant l'équité et la participation citoyenne."], ["Financements et partenariats", "Mécanismes pour soutenir des projets inclusifs et socialement justes."]], "audience": ["Organisations de la société civile et mouvements citoyens", "Collectivités locales et institutions publiques", "Jeunes leaders et associations de femmes", "Chercheurs·euses et universitaires", "Bailleurs de fonds et partenaires techniques", "Médias et acteurs de la communication sociale"]}, {"date": "2026-05-28", "yt": "XnWqbWZ94wc", "title": "Santé publique et adaptation aux impacts climatiques", "subtitle": "Canicules, maladies vectorielles et systèmes de prévention", "theme": "Sociétés et communautés", "context": ["Les impacts du changement climatique sur la santé publique constituent aujourd'hui l'un des défis les plus pressants pour les pays francophones, en particulier en Afrique centrale et de l'Ouest. L'augmentation de la fréquence et de l'intensité des vagues de chaleur, la recrudescence des maladies vectorielles (paludisme, dengue, chikungunya, fièvre jaune), la dégradation de la qualité de l'air, ainsi que les risques accrus de malnutrition et de maladies hydriques affectent de manière disproportionnée les populations vulnérables.", "Comme le rappellent les notes conceptuelles précédentes, les communautés locales, les jeunes, les collectivités territoriales et les groupes marginalisés sont souvent les plus exposés aux effets climatiques. De même, les systèmes de santé de nombreux pays francophones font face à des contraintes structurelles : ressources limitées, infrastructures insuffisamment résilientes, manque de données climatiques intégrées aux systèmes d'alerte, et faible coordination intersectorielle."], "goal": "Renforcer les capacités des acteurs de la santé publique, des collectivités locales et des organisations communautaires pour anticiper, prévenir et gérer les impacts sanitaires du changement climatique, notamment les canicules et les maladies vectorielles.", "objectives": ["Présenter les principaux risques sanitaires liés aux vagues de chaleur, aux maladies vectorielles et aux changements environnementaux.", "Mettre en lumière des initiatives innovantes de surveillance épidémiologique, d'alerte précoce et de prévention communautaire.", "Favoriser le dialogue entre institutions de santé, climatologues, collectivités locales et organisations de la société civile.", "Identifier les besoins en renforcement de capacités, en financement et en outils d'aide à la décision pour la santé climatique."], "themes": [["Canicules et santé publique", "Impacts physiologiques, groupes à risque, plans de prévention, systèmes d'alerte et communication de crise."], ["Maladies vectorielles et climat", "Évolution des zones à risque, surveillance entomologique, stratégies de prévention communautaire, innovations technologiques."], ["Systèmes de santé résilients", "Infrastructures adaptées, gestion des urgences climatiques, intégration des données climatiques dans les systèmes d'information sanitaire."], ["Approches communautaires et inclusion", "Rôle des jeunes, des femmes, des agents de santé communautaires et des collectivités locales dans la prévention."]], "audience": ["Professionnel·le·s de la santé publique et de la surveillance épidémiologique", "Collectivités locales et autorités sanitaires", "Organisations de la société civile et mouvements citoyens", "Jeunes leaders et associations communautaires", "Chercheurs·euses, universitaires et étudiant·e·s", "Bailleurs de fonds, ONG et partenaires techniques"]}, {"date": "2026-06-25", "yt": "_jGfS68rOcc", "title": "Les défis et l'utilisation des données pour l'adaptation climatique", "subtitle": "Science, recherche et innovation au service de l'adaptation", "theme": "Science, recherche et innovation", "context": ["L'adaptation climatique repose de plus en plus sur la disponibilité, la qualité et l'utilisation stratégique des données. Pourtant, dans de nombreux pays francophones, les systèmes d'information climatique restent fragmentés, incomplets ou difficilement accessibles. Les données issues de la météorologie, de l'hydrologie, de la télédétection, des inventaires socio-économiques ou encore des savoirs locaux sont souvent sous-exploitées, faute de capacités techniques, d'outils adaptés ou de mécanismes de partage efficaces.", "Les défis sont multiples : insuffisance des infrastructures d'observation, manque d'interopérabilité entre institutions, faible valorisation des données locales, difficultés d'accès aux données ouvertes, ou encore absence de cadres de gouvernance clairs. Pourtant, lorsque les données sont mobilisées de manière cohérente, elles permettent d'améliorer la planification, d'anticiper les risques, de cibler les populations vulnérables et de renforcer la pertinence des projets d'adaptation."], "goal": "Renforcer la compréhension et les capacités des acteurs francophones sur les défis, opportunités et bonnes pratiques liés à la production, la gestion et l'utilisation des données pour l'adaptation climatique.", "objectives": ["Mettre en lumière les principaux défis liés à la disponibilité, la qualité et l'accessibilité des données climatiques et socio-économiques.", "Présenter des initiatives innovantes de collecte, d'analyse et de visualisation des données au service de l'adaptation.", "Favoriser le dialogue entre institutions publiques, centres de recherche, organisations communautaires et partenaires techniques sur la gouvernance des données.", "Identifier des outils, plateformes et approches permettant d'améliorer la prise de décision fondée sur les données."], "themes": [["Défis structurels des systèmes de données climatiques", "Infrastructures d'observation, lacunes, fragmentation institutionnelle, accès aux données."], ["Données pour la planification de l'adaptation", "Analyses de vulnérabilité, cartographie des risques, scénarios climatiques, données socio-économiques."], ["Outils et plateformes numériques", "Systèmes d'information géographique (SIG), télédétection, données ouvertes, tableaux de bord décisionnels."], ["Valorisation des données locales et savoirs communautaires", "Intégration des observations citoyennes, données participatives, savoirs endogènes."]], "audience": ["Institutions publiques et collectivités locales", "Services météorologiques et hydrologiques", "Chercheurs·euses, universitaires et étudiant·e·s", "Organisations de la société civile", "Jeunes leaders et innovateurs numériques", "Bailleurs de fonds et partenaires techniques"]}, {"date": "2026-07-30", "yt": "to2RTSWCdCI", "title": "Intelligence artificielle et adaptation climatique", "subtitle": "Science, recherche et innovation au service de l'adaptation", "theme": "Science, recherche et innovation", "context": ["L'intelligence artificielle (IA) transforme profondément la manière dont les sociétés anticipent, analysent et gèrent les impacts du changement climatique. Grâce à ses capacités de traitement massif des données, de modélisation avancée et d'automatisation, l'IA ouvre de nouvelles perspectives pour renforcer l'efficacité, la précision et la rapidité des actions d'adaptation.", "Dans les pays francophones, ces opportunités demeurent toutefois inégalement exploitées. Les défis sont multiples : accès limité aux données nécessaires à l'entraînement des modèles, faible disponibilité d'outils adaptés aux contextes locaux, manque de compétences techniques, risques éthiques liés à l'usage de l'IA, ou encore absence de cadres de gouvernance clairs. Pourtant, des initiatives émergent : systèmes d'alerte précoce basés sur l'IA, cartographie automatisée des risques, optimisation des infrastructures, intégration des savoirs locaux dans des modèles hybrides, ou encore outils d'aide à la décision pour les collectivités."], "goal": "Renforcer les connaissances et les capacités des acteurs francophones sur les applications, opportunités, défis et bonnes pratiques liés à l'utilisation de l'intelligence artificielle pour l'adaptation climatique.", "objectives": ["Mettre en lumière les principaux usages de l'IA pour l'analyse climatique, la gestion des risques et la planification de l'adaptation.", "Présenter des initiatives innovantes mobilisant l'IA dans des contextes francophones (systèmes d'alerte, modélisation, agriculture intelligente, gestion des ressources naturelles).", "Favoriser le dialogue entre institutions publiques, centres de recherche, acteurs communautaires, innovateurs numériques et partenaires techniques.", "Identifier des outils, plateformes et approches permettant d'intégrer l'IA dans les politiques et projets d'adaptation."], "themes": [["Données et IA", "Besoins en données, qualité, accès, interopérabilité, intégration des données locales et participatives."], ["Applications de l'IA pour l'adaptation", "Prévision climatique, analyse de vulnérabilité, modélisation des risques, agriculture intelligente, gestion de l'eau."], ["Outils et plateformes", "Systèmes d'alerte précoce, SIG augmentés par IA, tableaux de bord intelligents, solutions open source."], ["Gouvernance et éthique", "Transparence des algorithmes, biais, souveraineté numérique, protection des données."]], "audience": ["Institutions publiques et collectivités locales", "Services météorologiques et hydrologiques", "Chercheur·euse·s, universitaires et étudiant·e·s", "Organisations de la société civile", "Jeunes innovateurs numériques et développeurs IA", "Bailleurs de fonds et partenaires techniques"]}, {"date": "2026-08-27", "yt": "cmZ8l15SDEk", "title": "Initiation au calcul du bilan carbone", "subtitle": "Mesurer ses émissions pour agir : méthodes, outils et premiers pas", "theme": "Science, recherche et innovation", "context": ["Face à l'accélération des impacts climatiques, la réduction des émissions de gaz à effet de serre (GES) constitue un pilier essentiel des stratégies nationales et locales de lutte contre le changement climatique. Le bilan carbone est un outil méthodologique permettant de mesurer, analyser et comprendre les émissions directes et indirectes d'une organisation, d'un territoire, d'un projet ou d'une activité. Il constitue une base indispensable pour planifier des actions d'atténuation, suivre les progrès réalisés et mobiliser les acteurs autour d'objectifs mesurables.", "Dans l'espace francophone, de nombreux acteurs publics, privés et communautaires expriment un besoin croissant de renforcer leurs capacités en matière de comptabilisation carbone. Toutefois, les méthodes, référentiels et outils restent parfois complexes, et les compétences techniques limitées. Une initiation structurée au calcul du bilan carbone permet de démocratiser l'accès à ces outils, de favoriser une compréhension commune et de soutenir la mise en œuvre de stratégies climatiques cohérentes et alignées sur les standards internationaux."], "goal": "Renforcer les connaissances de base des acteurs francophones sur les principes, méthodes et étapes du calcul du bilan carbone, afin de faciliter son utilisation dans les stratégies climatiques.", "objectives": ["Présenter les fondements du bilan carbone et son rôle dans les politiques climatiques.", "Expliquer les principales méthodologies (scopes, facteurs d'émission, périmètres).", "Illustrer les étapes clés du calcul à travers des exemples simples et accessibles.", "Introduire des outils et ressources permettant de réaliser un premier bilan carbone."], "themes": [["Principes du bilan carbone", "Définitions, objectifs, périmètres organisationnels et opérationnels."], ["Méthodologies reconnues", "Scopes 1, 2 et 3, facteurs d'émission, données d'activité."], ["Étapes du calcul", "Collecte des données, conversion en émissions, analyse et interprétation."], ["Outils pratiques", "Tableurs, plateformes en ligne, bases de données d'émission."]], "audience": ["Institutions publiques et collectivités locales", "Organisations de la société civile", "Jeunes professionnels et étudiant·e·s", "Entreprises et coopératives", "Centres de recherche et universités", "Bailleurs de fonds et partenaires techniques"]}, {"date": "2026-09-24", "yt": "yYRaiUYifZQ", "title": "Innovations scientifiques et stratégies d'adaptation", "subtitle": "Technologies, outils et méthodes émergentes au service de la résilience", "theme": "Science, recherche et innovation", "context": ["L'intensification des impacts climatiques, vagues de chaleur, inondations, sécheresses, érosion côtière, perte de biodiversité, impose aux pays francophones de renforcer leurs capacités d'adaptation. Face à des risques de plus en plus complexes, les approches traditionnelles ne suffisent plus : les institutions, collectivités et organisations doivent désormais s'appuyer sur des innovations scientifiques, des outils technologiques avancés et des méthodes d'analyse intégrées pour anticiper, planifier et mettre en œuvre des stratégies d'adaptation efficaces.", "Les progrès récents en modélisation climatique, télédétection, intelligence artificielle, sciences participatives, ingénierie écologique ou encore gestion des données environnementales ouvrent de nouvelles perspectives. Ils permettent d'améliorer la compréhension des risques, d'affiner les diagnostics de vulnérabilité, d'optimiser les décisions et de renforcer la résilience des communautés. Toutefois, ces innovations restent souvent peu accessibles, mal comprises ou insuffisamment intégrées dans les politiques publiques et les pratiques opérationnelles."], "goal": "Renforcer la compréhension des acteurs francophones sur les innovations scientifiques et technologiques qui soutiennent la planification et la mise en œuvre des stratégies d'adaptation climatique.", "objectives": ["Présenter les principales innovations scientifiques pertinentes pour l'adaptation.", "Expliquer comment ces innovations améliorent l'analyse des risques et la prise de décision.", "Illustrer des applications concrètes dans différents secteurs (agriculture, eau, santé, infrastructures, biodiversité).", "Introduire des outils numériques, plateformes et méthodes émergentes."], "themes": [["Panorama des innovations scientifiques", "Modélisation climatique, scénarios, analyses multi-risques au service de l'adaptation."], ["Technologies émergentes", "Télédétection, drones, intelligence artificielle, systèmes d'alerte précoce, capteurs environnementaux."], ["Ingénierie écologique et solutions fondées sur la nature", "Restauration des écosystèmes, agroécologie, infrastructures vertes."], ["Sciences participatives et données communautaires", "Implication des populations dans la collecte et l'analyse des données."]], "audience": ["Institutions publiques et collectivités locales", "Organisations de la société civile", "Jeunes professionnels et étudiant·e·s", "Entreprises et coopératives", "Centres de recherche et universités", "Bailleurs de fonds et partenaires techniques"]}, {"date": "2026-10-29", "yt": "7ficSjDRVc0", "title": "Évaluation d'impact des programmes d'adaptation climatique", "subtitle": "Les essais contrôlés randomisés pour mesurer l'effet réel des programmes", "theme": "Science, recherche et innovation", "context": ["Face au changement climatique, de nombreux agriculteurs peinent à adapter leurs pratiques agricoles, tant par manque de connaissances que par manque de ressources. Les programmes d'adaptation visent à combler ce déficit et à former les agriculteurs aux techniques d'adaptation. À l'issue de ces programmes, les responsables constatent souvent avec satisfaction que les participants ont adopté les techniques proposées, et le projet est alors étendu à plus grande échelle.", "Mais cela signifie-t-il pour autant que le programme a réellement entraîné une augmentation de l'adaptation ? Pas nécessairement : les participants ont tout intérêt à surestimer l'adoption des techniques auprès des responsables du programme. Comparer les taux d'adoption et les rendements avant et après la mise en œuvre ne suffit pas non plus, car d'autres chocs ou d'autres programmes ont pu les influencer. Quant à la comparaison entre participants et non-participants, elle est faussée par des caractéristiques qui peuvent être très différentes dès le départ."], "goal": "Renforcer les connaissances et les capacités des acteurs francophones sur les opportunités et les défis liés à l'évaluation d'impact des programmes d'adaptation climatique.", "objectives": ["Expliquer pourquoi les évaluations d'impact sont nécessaires, en mettant l'accent sur les risques liés aux comparaisons simplistes, afin d'aborder de manière critique les publications consacrées aux programmes d'impact.", "Expliquer les éléments clés d'un essai contrôlé randomisé (ECR) et leur importance.", "Aborder les défis et les avantages liés à la mise en œuvre des ECR afin que les décideurs politiques puissent mieux en apprécier les applications possibles.", "Favoriser le dialogue entre institutions publiques, centres de recherche, acteurs communautaires, innovateurs numériques et partenaires techniques."], "themes": [["Programmes d'adaptation", "Contexte typique."], ["Le risque des comparaisons simplistes", "Avant et après, participants et non-participants."], ["Évaluation d'impact par ECR", "Concepts clés, défis (éthique, mise en œuvre, etc.) et avantages."], ["Étude de cas au Bénin", "Conception du programme et de la recherche, indicateurs de résultats, calendrier."]], "audience": ["Institutions publiques et collectivités locales", "Chercheur·euse·s, universitaires et étudiant·e·s", "Organisations de la société civile", "Bailleurs de fonds et partenaires techniques", "Décideurs politiques et responsables de la mise en œuvre des programmes", "Médias spécialisés et acteurs de la communication scientifique"]}]
+const META = {
+  "2025-09-25": { panel: ["toure", "amegan", "diagne", "haidara"], dur: "1 h 24 min", img: "pastoralisme-sahel.jpg", docs: false, stats: [96, 14] },
+  "2025-10-30": { panel: ["mensah", "amegan", "rakotomalala", "sy"], dur: "1 h 28 min", img: "finance-climatique.jpg", docs: false, stats: [131, 17] },
+  "2025-11-27": { panel: ["toure", "ouedraogo", "haidara", "dossou"], dur: "1 h 26 min", img: "pastoralisme-sahel.jpg", docs: true, stats: [154, 18] },
+  "2026-01-29": { panel: ["mensah", "amegan", "nguema", "traore", "kouassi"], dur: "1 h 25 min", img: "jeunesse-francophone.jpg", docs: true, stats: [188, 22] },
+  "2026-02-26": { panel: ["toure", "amegan", "rabe", "traore", "kalala"], dur: "1 h 22 min", img: "pastoralisme-sahel.jpg", docs: true, stats: [203, 21] },
+  "2026-03-26": { panel: ["toure", "amegan", "mbida", "sy", "diagne"], dur: "1 h 27 min", img: "adaptation-cotiere.jpg", docs: true, stats: [212, 19] },
+  "2026-04-30": { panel: ["mensah", "amegan", "traore", "nguema", "mbida"], dur: "1 h 26 min", img: "mangroves.jpg", docs: true, stats: [241, 24], subtitle: "Équité, genre et participation dans les politiques d'adaptation" },
+  "2026-05-28": { panel: ["toure", "amegan", "benali", "lambert", "haidara"], dur: "1 h 30 min", img: "jeunesse-francophone.jpg", docs: true, stats: [266, 27] },
+  "2026-06-25": { panel: ["mensah", "haidara", "lambert", "dossou"], dur: "1 h 27 min", img: "article-six.jpg", docs: false, stats: [198, 23] },
+  "2026-07-30": { panel: ["toure", "dossou", "haidara", "nguema"], dur: "1 h 29 min", img: "cycle-paco-16-9.jpg", docs: true, stats: [287, 29] },
+  "2026-08-27": { panel: ["mensah", "kouassi", "lambert"], dur: "1 h 24 min", img: "article-six.jpg", docs: true, stats: [305, 31] },
+  "2026-09-24": { panel: ["toure", "dossou", "ouedraogo", "haidara", "kouassi"], dur: "1 h 31 min", img: "adaptation-cotiere.jpg", docs: true, stats: [276, 28] },
+  "2026-10-29": { panel: ["mensah", "lambert", "rakotomalala", "sy"], dur: "1 h 28 min", img: "finance-climatique.jpg", docs: true, stats: [259, 26] },
+}
+const PILOTS = [
+  { date: "2025-09-25", yt: null, title: "Où en sont les plans nationaux d'adaptation ?", subtitle: "Séance pilote : état des lieux dans l'espace francophone", theme: "Politiques publiques", context: ["Première séance du cycle : un tour d'horizon des plans nationaux d'adaptation en cours d'élaboration ou de révision dans les pays francophones, et des difficultés rencontrées par les équipes nationales."], goal: "Partager un état des lieux des plans nationaux d'adaptation dans l'espace francophone.", objectives: ["Présenter l'avancement des plans nationaux d'adaptation.", "Identifier les besoins d'accompagnement des équipes nationales."], themes: [["Plans nationaux d'adaptation", ""]], audience: ["Points focaux CCNUCC", "Ministères de l'environnement"] },
+  { date: "2025-10-30", yt: null, title: "Accéder aux fonds climatiques : premiers pas", subtitle: "Comprendre les guichets et leurs exigences", theme: "Financement", context: ["Les fonds climatiques multilatéraux restent difficiles d'accès pour beaucoup de pays francophones. Cette séance présente les principaux guichets, leurs critères et les étapes d'un premier dossier."], goal: "Donner aux participants une carte claire des guichets de financement de l'adaptation.", objectives: ["Présenter les principaux fonds et leurs critères.", "Partager l'expérience d'une entité accréditée."], themes: [["Financement de l'adaptation", ""]], audience: ["Ministères des finances", "Agences d'exécution"] },
+  { date: "2025-11-27", yt: null, title: "Eau et adaptation au Sahel", subtitle: "Gérer une ressource rare face à la variabilité des pluies", theme: "Eau", context: ["Au Sahel, la variabilité des pluies met sous tension l'eau potable, l'agriculture et l'élevage. Des chercheurs et des praticiens présentent des solutions éprouvées de gestion de la ressource."], goal: "Partager des solutions de gestion de l'eau adaptées au climat sahélien.", objectives: ["Présenter les tendances climatiques et hydrologiques récentes.", "Valoriser des solutions locales de gestion de l'eau."], themes: [["Gestion de l'eau", ""]], audience: ["Services de l'hydraulique", "Collectivités", "Organisations paysannes"] },
+]
+const COMMON_ORGS = [["IFDD", "Institut de la Francophonie pour le développement durable", "Organisateur"], ["GIZ", "Programme régional PACO", "Mise en œuvre"], ["BMUKN", "Ministère fédéral allemand de l'Environnement", "Financement, au titre de l'IKI"]]
+
+const toSession = d => {
+  const m = META[d.date], panel = panelOf(m.panel), mod = panel[0]
+  const opener = panel.find(p => p.id === "amegan") || mod
+  const speakers = panel.filter(p => p !== mod && p !== opener).map(p => p.name).join(", ")
+  return {
+    key: d.date, slug: slug(d.title), cycle: true, kind: "past", theme: d.theme,
+    title: d.title, subtitle: m.subtitle || d.subtitle,
+    start: `${d.date}T14:00:00Z`, end: `${d.date}T15:30:00Z`, tz: "UTC", platform: "zoom",
+    img: m.img, hosts: ["IFDD", "GIZ"], yt: d.yt, replay: m.dur, stats: m.stats,
+    context: d.context, goal: d.goal, objectives: d.objectives, audience: d.audience,
+    agenda: [
+      ["14:00", "14:10", "Ouverture et présentation du programme PACO", opener.name, 0],
+      ["14:10", "14:25", "Cadrage de la séance", mod.name, 600],
+      ["14:25", "15:05", "Table ronde", speakers + (d.themes.length ? `. Thèmes : ${d.themes.map(t => t[0].toLowerCase()).join(", ")}.` : ""), 1500],
+      ["15:05", "15:25", "Questions du public", `Animées par ${mod.name}`, 3900],
+      ["15:25", "15:30", "Synthèse et clôture", "IFDD", 5100],
+    ],
+    panel,
+    docs: m.docs ? [["Note conceptuelle", "PDF, 390 Ko", true], ["Présentations des intervenants", "PDF, 6,8 Mo", true], ["Synthèse de la séance", "PDF, 240 Ko", true]] : [["Note conceptuelle", "PDF, 390 Ko", true]],
+    hasSlides: m.docs, orgs: COMMON_ORGS,
+  }
+}
+const PAST = [...PILOTS, ...V1].map(toSession)
+
+const BIO = {
+  key: "bio", slug: "biodiversite-et-resilience-face-aux-changements-climatiques", cycle: true, kind: "next", theme: "Nature et écosystèmes",
+  title: "Biodiversité et résilience face aux changements climatiques",
+  subtitle: "Le rôle de la biodiversité dans l'adaptation et la construction de territoires résilients",
+  start: "2026-11-26T14:00:00Z", end: "2026-11-26T15:30:00Z", tz: "UTC", platform: "zoom",
+  img: "mangroves.jpg", hosts: ["IFDD", "GIZ"],
+  context: [
+    "Les changements climatiques comptent parmi les principales menaces pour la biodiversité : hausse des températures, extrêmes météorologiques, régimes de pluies modifiés, acidification des océans. Espèces, habitats et services écosystémiques dont dépendent les populations en sont profondément affectés.",
+    "La biodiversité est aussi l'un des leviers les plus puissants de la résilience. Forêts, mangroves, zones humides, savanes et systèmes agroécologiques régulent le climat, protègent des catastrophes, sécurisent l'eau et l'alimentation. Les solutions fondées sur la nature montrent qu'on peut renforcer à la fois la résilience, la conservation et le développement.",
+  ],
+  goal: "Renforcer les connaissances et les capacités des acteurs francophones sur le rôle de la biodiversité dans l'adaptation et la construction de territoires résilients.",
+  objectives: [
+    "Expliquer les liens entre biodiversité, services écosystémiques et résilience climatique.",
+    "Mettre en lumière ce que la biodiversité apporte à la réduction de la vulnérabilité des populations.",
+    "Valoriser des expériences francophones de conservation et de restauration des écosystèmes.",
+    "Encourager l'intégration de la biodiversité dans les politiques, stratégies et projets climatiques.",
+  ],
+  audience: ["Ministères de l'environnement, du climat et de la biodiversité", "Collectivités territoriales", "Organisations de la société civile", "Gestionnaires d'aires protégées", "Universités et centres de recherche", "Jeunes professionnels", "Organisations paysannes et coopératives", "Médias"],
+  agenda: [
+    ["14:00", "14:10", "Ouverture et présentation du programme PACO", "Koffi Amégan"],
+    ["14:10", "14:25", "Cadrage de la séance", "Mariam Touré"],
+    ["14:25", "15:05", "Table ronde : biodiversité, restauration et résilience des territoires", "Aïssatou Ndiaye, Hervé Rakotomalala, Clarisse Ouédraogo, Jean-Baptiste Kalala"],
+    ["15:05", "15:25", "Questions du public", "Animées par Mariam Touré"],
+    ["15:25", "15:30", "Synthèse et clôture", "IFDD"],
+  ],
+  panel: panelOf(["toure", "amegan", "ndiaye", "rakotomalala", "ouedraogo", "kalala"]),
+  docs: [["Note conceptuelle", "PDF, 420 Ko", true], ["Programme détaillé", "PDF, 180 Ko", true], ["Présentations des intervenants", "Disponibles après la séance", false]],
+  orgs: COMMON_ORGS,
+}
+
+const PLANNED = [
+  { key: "p1", kind: "planned", start: "2027-01-28T14:00:00Z", end: "2027-01-28T15:30:00Z", tz: "UTC", title: "Accéder aux financements de l'adaptation", subtitle: "Fonds vert pour le climat, Fonds pour l'adaptation : monter un dossier recevable" },
+  { key: "p2", kind: "planned", start: "2027-02-25T14:00:00Z", end: "2027-02-25T15:30:00Z", tz: "UTC", title: "Agriculture résiliente et sécurité alimentaire", subtitle: "Semences, eau et pratiques agroécologiques face à la variabilité des pluies" },
+]
+const SERIES = [...PAST, BIO, ...PLANNED]
+const hrefOf = s => s.kind === "next" ? "#seance-avenir" : s.kind === "past" ? `#seance/${s.slug}` : null
+
+const COP = {
+  key: "cop", slug: "bilan-de-la-cdp31", cycle: false, kind: "single",
+  title: "Bilan de la CdP31 : ce que les décisions d'Antalya changent pour les pays francophones",
+  subtitle: "Réunion de restitution avec des négociatrices et négociateurs de l'espace francophone",
+  start: "2026-12-10T14:00:00Z", end: "2026-12-10T15:30:00Z", tz: "Europe/Paris", platform: "teams",
+  img: "pavillon-cop31-16-9.jpg", hosts: ["IFDD", "OIF"],
+  context: [
+    "Trois semaines après la clôture de la CdP31, des négociatrices et négociateurs de pays francophones reviennent sur les décisions adoptées : objectif mondial d'adaptation, nouvel objectif de financement, article 6, pertes et préjudices.",
+    "La réunion s'adresse aux points focaux nationaux, aux équipes ministérielles et aux organisations qui préparent la mise en œuvre en 2027.",
+  ],
+  goal: "Donner aux équipes nationales une lecture partagée des décisions de la CdP31 et de leurs conséquences concrètes pour 2027.",
+  objectives: ["Présenter les principales décisions et ce qui reste ouvert pour les sessions de Bonn.", "Identifier les échéances nationales qui en découlent.", "Recueillir les besoins d'accompagnement des délégations francophones."],
+  audience: ["Points focaux CCNUCC", "Négociatrices et négociateurs", "Ministères de l'environnement et des finances", "Société civile accréditée"],
+  agenda: [["15:00", "15:10", "Ouverture", "IFDD"], ["15:10", "15:50", "Les décisions clés, thème par thème", "Panel des négociateurs"], ["15:50", "16:20", "Échanges avec les délégations", ""], ["16:20", "16:30", "Prochaines étapes", "IFDD"]],
+  panel: [
+    { id: "lefort", role: "Modération", name: "Nathalie Lefort", photo: face("women", 57), fn: "Responsable du programme Négociations", org: "IFDD", country: "Canada (Québec)", bio: "Nathalie Lefort coordonne l'appui de l'IFDD aux délégations francophones avant et pendant les conférences des Parties." },
+    { id: "kabore", role: "Intervenant", name: "Issouf Kaboré", photo: face("men", 22), fn: "Négociateur principal, adaptation", org: "Ministère de l'Environnement", country: "Burkina Faso", bio: "Issouf Kaboré suit depuis 2019 les négociations sur l'objectif mondial d'adaptation pour le groupe des pays les moins avancés." },
+    { id: "rahim", role: "Intervenante", name: "Leïla Rahim", photo: face("women", 33), fn: "Négociatrice, financement climatique", org: "Ministère de l'Économie", country: "Maroc", bio: "Leïla Rahim a co-facilité les consultations sur le nouvel objectif collectif quantifié de financement." },
+    { id: "bertin", role: "Intervenant", name: "Paul Bertin", photo: face("men", 64), fn: "Expert des marchés carbone", org: "Groupe des négociateurs d'Afrique", country: "Côte d'Ivoire", bio: "Paul Bertin conseille plusieurs délégations sur la mise en œuvre de l'article 6." },
+  ],
+  docs: [["Note de décryptage de la CdP31", "PDF, 1,1 Mo", true], ["Présentation", "Disponible après la réunion", false]],
+  orgs: [["IFDD", "Institut de la Francophonie pour le développement durable", "Organisateur"], ["OIF", "Organisation internationale de la Francophonie", "Soutien"]],
+  externalForm: "https://forms.office.com/",
+}
+const SESSIONS = { bio: BIO, cop: COP }
+
+/* ---------- Heures et fuseaux ---------- */
+const VISITOR_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+const fmt = (d, tz, o) => new Intl.DateTimeFormat("fr-FR", { timeZone: tz, ...o }).format(d)
+const hm = (iso, tz) => fmt(new Date(iso), tz, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+const longDate = (iso, tz) => fmt(new Date(iso), tz, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+const offset = (iso, tz) => {
+  const p = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(new Date(iso)).find(x => x.type === "timeZoneName")
+  const v = p ? p.value.replace("GMT", "UTC") : "UTC"
+  return v === "UTC" ? "UTC+0" : v
+}
+const city = tz => tz === "UTC" ? "temps universel" : tz.split("/").pop().replace(/_/g, " ")
+const tzName = s => s.tz === "UTC" ? "GMT" : `heure de ${city(s.tz)}`
+const hours = s => s.tz === "UTC" ? `${hm(s.start, s.tz)} à ${hm(s.end, s.tz)} GMT` : `${hm(s.start, s.tz)} à ${hm(s.end, s.tz)}, ${tzName(s)}`
+const duration = s => { const m = (new Date(s.end) - new Date(s.start)) / 60000; return m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h` }
+const localLine = s => offset(s.start, VISITOR_TZ) === offset(s.start, s.tz)
+  ? `C'est aussi votre heure, à ${city(VISITOR_TZ)}.`
+  : `Chez vous, à ${city(VISITOR_TZ)} (${offset(s.start, VISITOR_TZ)}) : ${hm(s.start, VISITOR_TZ)} à ${hm(s.end, VISITOR_TZ)}`
+const dayNum = (iso, tz) => fmt(new Date(iso), tz, { day: "numeric" })
+const weekday = (iso, tz) => fmt(new Date(iso), tz, { weekday: "long" })
+const monthYear = (iso, tz) => fmt(new Date(iso), tz, { month: "long", year: "numeric" })
+const monthShort = (iso, tz) => fmt(new Date(iso), tz, { month: "short" })
+const shortDate = (iso, tz) => fmt(new Date(iso), tz, { day: "numeric", month: "long", year: "numeric" })
+const platformName = p => p === "zoom" ? "Zoom" : "Microsoft Teams"
+const tc = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(s).padStart(2, "0")}` }
+
+/* ---------- Morceaux communs ---------- */
+const facesHtml = (panel, max = 3) => {
+  const shown = panel.slice(0, max), rest = panel.length - shown.length
+  return `<span class="faces">${shown.map(p => `<img src="${p.photo}" alt="">`).join("")}${rest > 0 ? `<span class="plus">+${rest}</span>` : ""}</span><span class="vh">Avec ${panel.map(p => p.name).join(", ")}</span>`
+}
+
+const countdownHtml = (label = "Commence dans") => `
+  <div class="countdown" data-countdown>
+    <h3>${label}</h3>
+    <div><b data-u="d">00</b><small>jours</small></div>
+    <div><b data-u="h">00</b><small>heures</small></div>
+    <div><b data-u="m">00</b><small>min</small></div>
+    <div><b data-u="s">00</b><small>sec</small></div>
+  </div>`
+
+const calendarMenu = (cls = "btn btn-outline btn-sm") => `
+  <details class="pop">
+    <summary class="${cls}">${ic("calendar-plus")}Agenda</summary>
+    <div class="pop-menu">
+      <a href="#" data-noop>${ic("calendar")}Google Agenda</a>
+      <a href="#" data-noop>${ic("calendar")}Outlook</a>
+      <a href="#" data-noop>${ic("download")}Fichier .ics (Apple, autres)</a>
+    </div>
+  </details>`
+const shareMenu = () => `
+  <details class="pop">
+    <summary class="btn btn-outline btn-sm">${ic("share")}Partager</summary>
+    <div class="pop-menu">
+      <button type="button" data-copy>${ic("link")}<span>Copier le lien</span></button>
+      <a href="#" data-noop>${ic("external")}LinkedIn</a>
+      <a href="#" data-noop>${ic("external")}WhatsApp</a>
+      <a href="#" data-noop>${ic("mail")}Courriel</a>
+    </div>
+  </details>`
+
+// Le bouton d'inscription : une modale, sauf inscription externe (formulaire Microsoft, nouvel onglet).
+const registerBtn = (s, cls = "btn btn-primary", label = "S'inscrire", external = false) => external
+  ? `<a class="${cls}" href="${s.externalForm}" target="_blank" rel="noopener">${ic("external")}${label}<span class="vh"> (formulaire Microsoft, nouvel onglet)</span></a>`
+  : `<button class="${cls}" type="button" data-register="${s.key}">${ic("calendar-plus")}${label}</button>`
+
+const ticket = (s, state, external) => {
+  const ref = s.tz === "UTC" ? "Heure GMT (UTC+0), celle du cycle" : `Heure de ${city(s.tz)} (${offset(s.start, s.tz)})`
+  let body = ""
+  if (state === "upcoming" && external) body = `
+      ${countdownHtml()}
+      <div class="ticket-ext" id="cta">
+        <p>L'inscription se fait sur un formulaire Microsoft, dans un nouvel onglet. Le lien de connexion vous est ensuite envoyé par Microsoft, pas par le ePavillon.</p>
+        ${registerBtn(s, "btn btn-primary", "S'inscrire sur Microsoft Forms", true)}
+      </div>`
+  else if (state === "upcoming") body = `
+      ${countdownHtml()}
+      <div class="cta" id="cta">
+        ${registerBtn(s)}
+        <p class="note">Gratuit. Votre lien personnel de connexion arrive par courriel dès l'inscription.</p>
+      </div>`
+  else if (state === "live") body = `
+      <div class="ticket-live" id="cta">
+        <span class="tag tag-live">En direct depuis ${hm(s.start, s.tz)} ${s.tz === "UTC" ? "GMT" : ""}</span>
+        <p>Fin prévue à ${hm(s.end, s.tz)} ${s.tz === "UTC" ? "GMT" : ""}. La séance se suit sur ${platformName(s.platform)}.</p>
+        <a class="btn btn-live" href="#" data-noop>${ic("video")}Rejoindre la séance</a>
+      </div>
+      <p class="note" style="margin-top:10px">Pas encore inscrit ? L'inscription reste ouverte : votre lien arrive aussitôt.</p>`
+  else body = `
+      <div class="ticket-done">
+        <span class="tag tag-done">Terminée</span>
+        <p><b>${s.stats[0]}</b> participants, <b>${s.stats[1]}</b> pays</p>
+      </div>`
+  const actions = state === "ended"
+    ? `<div class="ticket-actions">${shareMenu()}<a class="btn btn-outline btn-sm" href="#" data-scroll="documents">${ic("download")}Documents</a></div>`
+    : `<div class="ticket-actions">${calendarMenu()}${shareMenu()}</div>`
+  return `
+  <div class="ticket">
+    <div class="ticket-date">
+      <b>${dayNum(s.start, s.tz)}</b><span>${weekday(s.start, s.tz)}<br>${monthYear(s.start, s.tz)}<small>${s.cycle ? "Webinaires PACO" : "Réunion en ligne"}</small></span>
+    </div>
+    <div class="ticket-body">
+      <div class="ticket-hours">${hm(s.start, s.tz)} à ${hm(s.end, s.tz)} <span>${duration(s)}</span></div>
+      <p>${ref}</p>
+      <p class="local">${localLine(s)}</p>
+      <div class="platform">${ic("video")}<span>En ligne, sur ${platformName(s.platform)}</span></div>
+      ${body}
+      ${actions}
+    </div>
+  </div>`
+}
+
+const lineup = s => `
+  <section class="lineup" aria-labelledby="lu">
+    <div class="lineup-head"><h2 id="lu">Le panel</h2><span>${s.panel.length} personnes, ${new Set(s.panel.map(p => p.country)).size} pays</span></div>
+    <div class="lineup-grid${s.panel.length <= 4 ? " is-few" : ""}" style="--n:${s.panel.length}">
+      ${s.panel.map(p => `<a href="#" data-person="p-${p.id}"><img src="${p.photo}" alt=""><span><b>${p.name}</b><small>${p.role}</small></span></a>`).join("")}
+    </div>
+  </section>`
+
+const livePanel = s => `
+  <section class="live-panel">
+    <span class="tag tag-live">En direct</span>
+    <h2>La séance a commencé</h2>
+    <p>Elle se déroule sur ${platformName(s.platform)}. Votre lien personnel vous fait entrer directement, sans saisir de code. La réunion accueille 300 personnes ; au-delà, une liste d'attente vous fait entrer dès qu'une place se libère.</p>
+    <div class="faces">${s.panel.map(p => `<img src="${p.photo}" alt="${p.name}">`).join("")}</div>
+    <a class="btn btn-live" href="#" data-noop>${ic("video")}Rejoindre la séance</a>
+    <button class="linkish" type="button" data-register="${s.key}">Pas encore inscrit : s'inscrire et entrer</button>
+  </section>`
+
+// Même lecteur pour les deux sources ; seul le contenu change.
+const player = (s, src) => src === "fichier"
+  ? `<div class="player" data-player="file">
+      <video controls preload="none" playsinline poster="${IMG}${s.img}" aria-label="Replay : ${s.title}"><source src="${SAMPLE_VIDEO}" type="video/mp4"></video>
+      <span class="seek-note" aria-live="polite"></span>
+    </div>`
+  : `<div class="player" data-player="yt" data-yt="${s.yt || "482HTq49tlQ"}" data-title="${s.title}">
+      <button class="facade" type="button" aria-label="Lire le replay : ${s.title}">
+        <img src="${IMG}${s.img}" alt="">
+        <span class="play">${ic("play")}</span>
+        <span class="rbar"><b>Replay</b><span>${s.replay}, enregistré le ${longDate(s.start, s.tz)}</span></span>
+      </button>
+      <span class="seek-note" aria-live="polite"></span>
+    </div>`
+
+const prevNext = s => {
+  const i = SERIES.indexOf(s), prev = SERIES[i - 1], next = SERIES[i + 1]
+  const card = (x, dir) => {
+    if (!x) return `<div class="is-empty ${dir}"><small>${dir === "prev" ? "Séance précédente" : "Séance suivante"}</small><span>${dir === "prev" ? "Première séance du cycle" : "Aucune séance programmée"}</span></div>`
+    const label = dir === "prev" ? `${ic("back")}Séance précédente` : `Séance suivante${ic("arrow")}`
+    const href = hrefOf(x)
+    const inner = `<small>${label}</small><b>${x.title}</b><span>${longDate(x.start, "UTC")}${x.kind === "next" ? ", inscription ouverte" : ""}</span>`
+    return href ? `<a class="${dir}" href="${href}${x.kind === "past" && SRC === "fichier" ? "/fichier" : ""}">${inner}</a>` : `<div class="${dir} is-empty">${inner}</div>`
+  }
+  return `<nav class="pn" aria-label="Séances voisines">${card(prev, "prev")}${card(next, "next")}</nav>`
+}
+
+const agenda = (s, state) => {
+  const nowIdx = state === "live" ? 2 : -1
+  return `
+  <ol class="agenda">
+    ${s.agenda.map((a, i) => {
+      const cls = i === nowIdx ? "is-now" : (state === "live" && i < nowIdx ? "is-done" : "")
+      const inner = `<div class="t"><b>${a[0]}</b><span>à ${a[1]}</span></div><div><h3>${a[2]}</h3>${a[3] ? `<p>${a[3]}</p>` : ""}</div>`
+      if (state === "ended") return `<li><button class="row-in" type="button" data-seek="${a[4]}" data-label="${a[0]} ${a[2]}">${inner}<span class="tc">${ic("play")}${tc(a[4])}</span></button></li>`
+      return `<li class="${cls}"><div class="row-in">${inner}${i === nowIdx ? `<span class="tag tag-now">En ce moment</span>` : ""}</div></li>`
+    }).join("")}
+  </ol>`
+}
+
+const countIn = id => PAST.filter(x => x.panel.some(p => p.id === id)).length
+const people = s => `
+  <div class="people">
+    ${s.panel.map(p => {
+      const n = s.cycle ? countIn(p.id) : 0
+      return `
+    <article class="person" id="p-${p.id}">
+      <img src="${p.photo}" alt="Portrait de ${p.name}">
+      <div>
+        <span class="role">${p.role}</span>
+        <h3>${p.name}</h3>
+        <p class="fn">${p.fn}, <b>${p.org}</b></p>
+        <span class="where">${ic("pin")}${p.country}</span>
+      </div>
+      <div class="foot-p">
+        <details><summary>Biographie ${ic("chevron")}</summary><p>${p.bio}</p></details>
+        ${n > 1 ? `<a class="all" href="#cycle/avec/${p.id}">${ic("video")}Toutes les séances avec ${p.name} <small>(${n})</small></a>` : ""}
+      </div>
+    </article>`}).join("")}
+  </div>`
+
+const docs = s => `
+  <ul class="docs">
+    ${s.docs.map(d => d[2]
+      ? `<li class="doc">${ic("file")}<div><b>${d[0]}</b><small>${d[1]}</small></div><a class="btn btn-outline btn-sm" href="#" data-noop>${ic("download")}Télécharger</a></li>`
+      : `<li class="doc is-later">${ic("file")}<div><b>${d[0]}</b><small>${d[1]}</small></div><span></span></li>`).join("")}
+  </ul>`
+
+const partners = list => `<div class="partners">${list.map(o => `<div class="partner"><span class="tile">${o[0]}</span><div><b>${o[1]}</b><small>${o[2]}</small></div></div>`).join("")}</div>`
+
+const srow = (u, side) => `
+  <li class="srow">
+    <div class="d"><b>${dayNum(u.start, u.tz || "UTC")}</b><span>${monthShort(u.start, u.tz || "UTC")} ${fmt(new Date(u.start), u.tz || "UTC", { year: "numeric" })}</span></div>
+    <div>
+      <h3>${u.href ? `<a href="${u.href}">${u.title}</a>` : u.title}</h3>
+      <p>${u.sub || u.subtitle}</p>
+      <div class="facts"><span>${ic("clock")}${hours({ ...u, tz: u.tz || "UTC" })}</span>${u.kind === "planned" ? `<span>${ic("users")}Panel en cours de constitution</span>` : ""}</div>
+    </div>
+    <div>${side || `<span class="tag tag-soon">Programmée</span>`}</div>
+  </li>`
+
+// Frise du cycle, en haut de chaque séance : la position courante est marquée.
+const cycleStrip = current => {
+  let year = ""
+  return `
+  <nav class="cstrip day-finance" aria-label="Séances du cycle Webinaires PACO">
+    <div class="wrap cstrip-in">
+      <a class="cstrip-name" href="#cycle">${ic("repeat")}<span>Webinaires PACO</span></a>
+      <ol>
+        ${SERIES.map(x => {
+          const y = x.start.slice(0, 4), sep = y !== year ? `<li class="yr${year ? "" : " first"}" aria-hidden="true">${y}</li>` : ""
+          year = y
+          const inner = `${monthShort(x.start, "UTC")}<b>${dayNum(x.start, "UTC")}</b>`
+          const label = `${x.title}, ${shortDate(x.start, "UTC")}`
+          const href = hrefOf(x)
+          const cur = x === current ? ` aria-current="page"` : ""
+          return sep + (href ? `<li><a class="cell" href="${href}" title="${label}" aria-label="${label}"${cur}>${inner}</a></li>`
+            : `<li><span class="cell is-planned" title="${label}, programmée">${inner}</span></li>`)
+        }).join("")}
+      </ol>
+    </div>
+  </nav>`
+}
+
+/* ---------- Écran : page d'une séance ---------- */
+function sessionScreen(s, state, opts = {}) {
+  const tagState = { upcoming: `<span class="tag tag-soon">À venir</span>`, live: `<span class="tag tag-live">En direct</span>`, ended: `<span class="tag tag-done">Terminée</span>` }[state]
+  const media = state === "ended" ? player(s, SRC) + prevNext(s) : state === "live" ? livePanel(s) : lineup(s)
+  const crumbs = s.cycle
+    ? `<a href="#cycle">${ic("back")}<b>Webinaires PACO</b></a><span>Webinaires / Webinaires PACO / <span aria-current="page">${s.title}</span></span>`
+    : `<a href="#liste">${ic("back")}<b>Webinaires</b></a><span>Webinaires / <span aria-current="page">Bilan de la CdP31</span></span>`
+  const after = s.cycle
+    ? (state === "ended" ? "" : `<section class="block"><h2>Ensuite dans le cycle</h2><ul class="srows">${PLANNED.map(u => srow(u)).join("")}</ul><a class="linkish" href="#cycle" style="margin-top:8px">Toutes les séances et les replays</a></section>`)
+    : `<section class="block"><h2>Autres webinaires à venir</h2><ul class="srows">${srow({ ...BIO, sub: "Webinaires PACO", href: "#seance-avenir" })}</ul></section>`
+  const mobileCta = state === "upcoming" ? registerBtn(s, "btn btn-primary btn-sm", "S'inscrire", opts.external)
+    : state === "live" ? `<a class="btn btn-live btn-sm" href="#" data-noop>${ic("video")}Rejoindre</a>` : ""
+
+  return `
+  <div class="${s.cycle ? "day-finance" : "day-plain"}">
+  ${s.cycle ? cycleStrip(s) : ""}
+  <section class="hero hero-s">
+    <img src="${IMG}${s.img}" alt="">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Fil d'Ariane">${crumbs}</nav>
+      <div class="tags">
+        ${tagState}
+        <span class="tag tag-glass">${ic("video")}En ligne, ${platformName(s.platform)}</span>
+        ${s.cycle ? `<a class="tag tag-day" href="#cycle">${ic("repeat")}Webinaires PACO</a>` : ""}
+      </div>
+      <h1>${s.title}</h1>
+      <p class="sub">${s.subtitle}</p>
+      <div class="meta">
+        <span>${ic("calendar")}${longDate(s.start, s.tz)}</span>
+        <span>${ic("clock")}${hours(s)}</span>
+      </div>
+      <div class="hosts"><small>Organisé par</small>${s.hosts.map(h => `<span class="tile">${h}</span>`).join("")}</div>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <aside class="aside" aria-label="Infos pratiques">${ticket(s, state, opts.external)}</aside>
+    <div class="main">
+      ${media}
+      <section class="block"><h2>${state === "ended" ? "Sommaire" : "Déroulé"}</h2>
+        <p class="hint">${state === "ended" ? "Choisissez un moment : le replay s'y place. Heures GMT." : `Horaires en ${s.tz === "UTC" ? "heure GMT" : tzName(s)}.`}</p>
+        ${agenda(s, state)}
+      </section>
+      <section class="block"><h2>Contexte</h2>${s.context.map(p => `<p class="lede">${p}</p>`).join("")}</section>
+      <section class="block"><h2>Objectifs</h2>
+        <p class="goal"><small>Objectif général</small>${s.goal}</p>
+        <ul class="ticks">${s.objectives.map(o => `<li>${ic("check")}<span>${o}</span></li>`).join("")}</ul>
+      </section>
+      ${s.audience && s.audience.length ? `<section class="block"><h2>Pour qui</h2><ul class="audience">${s.audience.map(a => `<li>${a}</li>`).join("")}</ul></section>` : ""}
+      <section class="block"><h2>Intervenantes et intervenants</h2>${people(s)}</section>
+      <section class="block" id="documents"><h2>Documents</h2>${docs(s)}</section>
+      <section class="block"><h2>Organisé par</h2>${partners(s.orgs)}</section>
+      ${after}
+    </div>
+  </div>
+  <div class="cta-bar" id="cta-bar">
+    <div><b>${hm(s.start, s.tz)} à ${hm(s.end, s.tz)}</b><small>${fmt(new Date(s.start), s.tz, { weekday: "long", day: "numeric", month: "long" })}, ${tzName(s)}</small></div>
+    ${mobileCta}
+  </div>
+  </div>`
+}
+
+/* ---------- Écran : page du cycle ---------- */
+function cycleScreen(withId) {
+  const s = BIO
+  const years = [...new Set(PAST.map(p => p.start.slice(0, 4)))].sort().reverse()
+  return `
+  <div class="day-finance">
+  <section class="hero hero-s hero-c">
+    <img src="${IMG}cycle-paco-32-9.jpg" alt="">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Fil d'Ariane"><a href="#liste">${ic("back")}<b>Webinaires</b></a><span>Webinaires / <span aria-current="page">Webinaires PACO</span></span></nav>
+      <div class="tags"><span class="tag tag-glass">${ic("repeat")}Cycle de webinaires</span><span class="tag tag-glass">${ic("video")}En ligne, Zoom</span></div>
+      <h1>Webinaires PACO</h1>
+      <p class="sub">Un cycle mensuel sur l'adaptation au changement climatique dans l'espace francophone : décideurs, chercheurs, collectivités et société civile partagent ce qui fonctionne sur le terrain.</p>
+      <div class="rhythm-line">${ic("calendar")}<span>Un jeudi par mois, 14:00 à 15:30 GMT</span></div>
+      <dl class="figures"><div><dt>séances depuis septembre 2025</dt><dd>${PAST.length}</dd></div><div><dt>participants cumulés</dt><dd>${PAST.reduce((a, p) => a + p.stats[0], 0).toLocaleString("fr-FR")}</dd></div><div><dt>pays</dt><dd>41</dd></div></dl>
+    </div>
+  </section>
+
+  <div class="wrap" style="padding-bottom:96px">
+    <section class="feature" aria-labelledby="next-t">
+      <div class="ticket-date"><span class="lbl">Prochaine séance</span><div style="display:flex;align-items:center;gap:14px"><b>${dayNum(s.start, s.tz)}</b><span>${weekday(s.start, s.tz)}<br>${monthYear(s.start, s.tz)}</span></div></div>
+      <div class="body">
+        <h2 id="next-t"><a href="#seance-avenir">${s.title}</a></h2>
+        <p class="sub2">${s.subtitle}</p>
+        <p class="when"><b>${hours(s)}</b><span>${localLine(s)}</span></p>
+        <div class="faces-row">${facesHtml(s.panel, 6)}<span>${s.panel.length} intervenantes et intervenants, de ${new Set(s.panel.map(p => p.country)).size} pays</span></div>
+      </div>
+      <div class="side">
+        ${countdownHtml()}
+        <div class="cta">${registerBtn(s)}<a class="linkish" href="#seance-avenir" style="justify-content:center">Programme et panel de la séance</a></div>
+      </div>
+    </section>
+
+    <section class="block" style="margin-top:64px" id="mediatheque">
+      <h2>Médiathèque</h2>
+      <p class="hint">Tous les replays du cycle, avec leurs présentations. Cherchez un thème ou une personne.</p>
+      <div class="lib-tools">
+        <div class="field">${ic("search")}<input type="search" id="q" placeholder="Titre ou panéliste" aria-label="Chercher un replay par titre ou panéliste" autocomplete="off"></div>
+        <div class="segmented" role="group" aria-label="Année">
+          <button type="button" data-year="" aria-pressed="true">Toutes</button>
+          ${years.map(y => `<button type="button" data-year="${y}" aria-pressed="false">${y}</button>`).join("")}
+        </div>
+      </div>
+      <div class="lib-status"><span id="lib-count" aria-live="polite"></span><span id="lib-chip"></span></div>
+      <ul class="replays" id="replays">
+        ${[...PAST].reverse().map(r => `
+        <li class="rp" data-year="${r.start.slice(0, 4)}" data-q="${(r.title + " " + r.panel.map(p => p.name).join(" ")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")}" data-people="${r.panel.map(p => p.id).join(" ")}">
+          <a href="#seance/${r.slug}">
+            <div class="th"><img src="${IMG}${r.img}" alt="" loading="lazy"><span class="dur">${ic("play")}${r.replay.replace(" min", "")}</span></div>
+            <small>${longDate(r.start, "UTC")}</small><h3>${r.title}</h3>
+          </a>
+          <div class="meta2">${facesHtml(r.panel)}${r.hasSlides ? `<span class="pres">${ic("file")}Présentations disponibles</span>` : ""}</div>
+        </li>`).join("")}
+      </ul>
+      <div class="empty" id="lib-empty" hidden><b>Aucun replay ne correspond</b><p id="lib-empty-t"></p><button class="btn btn-outline btn-sm" type="button" id="lib-reset">Tout afficher</button></div>
+    </section>
+
+    <section class="block">
+      <h2>L'année 2026</h2>
+      <p class="hint">Chaque séance passée renvoie à son replay.</p>
+      <ol class="year">
+        ${["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."].map((m, i) => {
+          const x = SERIES.find(z => z.start.startsWith(`2026-${String(i + 1).padStart(2, "0")}`))
+          if (!x) return `<li class="off"><span class="m">${m}</span><span class="c"><b>&nbsp;</b><span>Pause de fin d'année</span></span></li>`
+          const cls = x.kind === "next" ? "next" : "past"
+          return `<li class="${cls}"><span class="m">${m}</span><a class="c" href="${hrefOf(x)}"><b>${dayNum(x.start, "UTC")}</b><span>${x.title.split(" ").slice(0, 3).join(" ")}</span>${cls === "past" ? ic("play") : ""}</a></li>`
+        }).join("")}
+      </ol>
+      <div class="year-legend">
+        <span><i style="background:var(--color-surface-inverse)"></i>Tenue, replay disponible</span>
+        <span><i style="background:var(--day-solid)"></i>Prochaine séance</span>
+        <span><i style="border:1px dashed var(--color-border)"></i>Pas de séance</span>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>À venir</h2>
+      <ul class="srows">
+        ${srow({ ...BIO, href: "#seance-avenir" }, registerBtn(BIO, "btn btn-primary btn-sm"))}
+        <li class="srow is-pause"><div class="d"><b>déc.</b></div><div>Pas de séance en décembre : le cycle reprend le jeudi 28 janvier 2027.</div></li>
+        ${PLANNED.map(u => srow(u)).join("")}
+      </ul>
+    </section>
+
+    <section class="block about">
+      <div>
+        <h2 style="font-size:clamp(1.8rem,3.4vw,2.3rem);margin-bottom:18px">À propos du cycle</h2>
+        <p class="lede">Les webinaires PACO réunissent chaque mois des actrices et acteurs de l'adaptation de toute la Francophonie autour d'un thème : collectivités, santé, données, financement, biodiversité. Chaque séance fait intervenir une institution, une ou un chercheur et une expérience de terrain.</p>
+        <p class="lede">Le cycle s'inscrit dans l'action « Renforcement des capacités et de la collaboration des pays francophones sur l'adaptation au changement climatique et l'accès au financement », mise en œuvre par l'IFDD avec l'appui du programme régional PACO, financé par le BMUKN au titre de l'Initiative internationale pour le climat (IKI) et mis en œuvre par la GIZ.</p>
+      </div>
+      <div>
+        <h2 style="font-size:1.6rem;margin-bottom:14px">Partenaires</h2>
+        ${partners([["IFDD", "Institut de la Francophonie pour le développement durable", "Organise le cycle"], ["GIZ", "Programme régional PACO", "Met en œuvre le programme"], ["BMUKN", "Ministère fédéral allemand de l'Environnement", "Finance le programme"], ["IKI", "Initiative internationale pour le climat", "Cadre du financement"]])}
+      </div>
+    </section>
+  </div>
+  </div>`
+}
+
+/* ---------- Écran : liste /webinaires ---------- */
+function listScreen() {
+  return `
+  <section class="page-head"><div class="wrap">
+    <h1>Webinaires</h1>
+    <p>Cycles de webinaires et réunions en ligne de l'IFDD, hors conférences des Parties. Gratuits, en français, avec replay.</p>
+  </div></section>
+  <div class="wrap day-finance" style="padding-top:56px;padding-bottom:96px">
+    <section>
+      <div class="section-head" style="margin-bottom:18px"><h2>Prochaines séances</h2></div>
+      <ul class="srows">
+        ${srow({ ...BIO, href: "#seance-avenir", sub: "Webinaires PACO" }, registerBtn(BIO, "btn btn-primary btn-sm"))}
+        ${srow({ ...COP, href: "#ponctuelle", sub: "Réunion en ligne, Microsoft Teams" }, registerBtn(COP, "btn btn-outline btn-sm"))}
+        ${PLANNED.map(u => srow({ ...u, sub: "Webinaires PACO" })).join("")}
+      </ul>
+    </section>
+    <section class="block" style="margin-top:72px">
+      <div class="section-head" style="margin-bottom:18px"><h2>Cycles</h2></div>
+      <div class="cycles">
+        <a class="card-photo day-finance" href="#cycle">
+          <img src="${IMG}cycle-paco-16-9.jpg" alt="">
+          <span class="tag tag-glass">${ic("repeat")}Un jeudi par mois</span>
+          <h3>Webinaires PACO</h3>
+          <p>Adaptation au changement climatique dans l'espace francophone.</p>
+          <div class="card-bottom"><span>Prochaine séance le jeudi 26 novembre</span><span>${PAST.length} replays</span></div>
+        </a>
+        <a class="card-photo day-plain" href="#" data-noop>
+          <img src="${IMG}finance-climatique.jpg" alt="">
+          <span class="tag tag-glass">${ic("repeat")}Un mardi par trimestre</span>
+          <h3>Finance climat en pratique</h3>
+          <p>Monter, déposer et suivre un projet auprès des fonds climatiques.</p>
+          <div class="card-bottom"><span>Prochaine séance le mardi 19 janvier 2027</span><span>3 replays</span></div>
+        </a>
+      </div>
+    </section>
+  </div>`
+}
+
+/* ---------- Fenêtre modale : inscription puis confirmation ---------- */
+const COUNTRIES = ["Bénin", "Burkina Faso", "Burundi", "Cameroun", "Canada", "Comores", "Congo", "Côte d'Ivoire", "Djibouti", "France", "Gabon", "Guinée", "Haïti", "Madagascar", "Mali", "Maroc", "Mauritanie", "Niger", "République centrafricaine", "République démocratique du Congo", "Rwanda", "Sénégal", "Tchad", "Togo", "Tunisie", "Viet Nam", "Autre pays"]
+const STATUSES = ["Administration publique", "Collectivité territoriale", "Organisation internationale", "Société civile, ONG", "Recherche, enseignement", "Étudiante ou étudiant", "Secteur privé", "Média", "Sans emploi", "Autre"]
+
+const modalHead = (s, title) => `
+  <header class="m-head">
+    <div>
+      <h2 id="m-title" tabindex="-1">${title}</h2>
+      <p class="s-title">${s.title}</p>
+      <p class="s-when"><span>${ic("calendar")}${longDate(s.start, s.tz)}, ${hours(s)}</span><span>${ic("video")}${platformName(s.platform)}</span></p>
+    </div>
+    <button class="m-close" type="button" data-close aria-label="Fermer">${ic("x")}</button>
+  </header>`
+
+const modalForm = s => `
+  ${modalHead(s, "S'inscrire")}
+  <form class="m-body" id="reg-form" novalidate>
+    <div class="signin"><span>Vous avez un compte ePavillon ? Vos informations se remplissent seules.</span><a class="linkish" href="#" data-noop>Se connecter</a></div>
+    <div class="alert" id="form-error" hidden>${ic("alert")}<div><b></b> Ils sont signalés en rouge ci-dessous.</div></div>
+    <fieldset class="fs">
+      <legend>Vous</legend>
+      <div class="grid2">
+        <div class="fld" data-req><label for="fn">Prénom</label><input id="fn" type="text" autocomplete="given-name"><p class="err">${ic("alert")}Indiquez votre prénom.</p></div>
+        <div class="fld" data-req><label for="ln">Nom</label><input id="ln" type="text" autocomplete="family-name"><p class="err">${ic("alert")}Indiquez votre nom.</p></div>
+        <div class="fld wide" data-req="email"><label for="em">Adresse électronique</label><input id="em" type="email" autocomplete="email"><p class="help">Votre lien personnel de connexion y sera envoyé.</p><p class="err">${ic("alert")}Indiquez une adresse valide, par exemple nom@organisation.org.</p></div>
+      </div>
+    </fieldset>
+    <fieldset class="fs">
+      <legend>Votre profil</legend>
+      <p class="why">Ces réponses servent au bilan du cycle remis aux partenaires du programme. Elles sont comptées, jamais publiées avec votre nom.</p>
+      <div class="grid2">
+        <div class="fld wide" data-req="radio" data-name="g"><span class="lbl" id="g-l">Genre</span>
+          <div class="choices" role="radiogroup" aria-labelledby="g-l">
+            <label><input type="radio" name="g" value="f">Femme</label><label><input type="radio" name="g" value="h">Homme</label><label><input type="radio" name="g" value="n">Je préfère ne pas répondre</label>
+          </div><p class="err">${ic("alert")}Choisissez une réponse.</p>
+        </div>
+        <div class="fld wide" data-req="radio" data-name="a"><span class="lbl" id="a-l">Tranche d'âge</span>
+          <div class="choices" role="radiogroup" aria-labelledby="a-l">
+            <label><input type="radio" name="a" value="1">Moins de 25 ans</label><label><input type="radio" name="a" value="2">25 à 34 ans</label><label><input type="radio" name="a" value="3">35 à 49 ans</label><label><input type="radio" name="a" value="4">50 ans et plus</label>
+          </div><p class="err">${ic("alert")}Choisissez une tranche d'âge.</p>
+        </div>
+        <div class="fld" data-req><label for="ci">Ville</label><input id="ci" type="text" autocomplete="address-level2"><p class="err">${ic("alert")}Indiquez votre ville.</p></div>
+        <div class="fld" data-req><label for="co">Pays</label><select id="co"><option value="">Choisir un pays</option>${COUNTRIES.map(c => `<option>${c}</option>`).join("")}</select><p class="err">${ic("alert")}Choisissez un pays.</p></div>
+        <div class="fld" data-req><label for="st">Statut professionnel</label><select id="st"><option value="">Choisir</option>${STATUSES.map(c => `<option>${c}</option>`).join("")}</select><p class="err">${ic("alert")}Choisissez un statut.</p></div>
+        <div class="fld"><label for="or">Organisation <span class="opt">(facultatif)</span></label><input id="or" type="text" autocomplete="organization"></div>
+      </div>
+    </fieldset>
+    <fieldset class="fs">
+      <legend>Enregistrement</legend>
+      <div class="fld" data-req="check">
+        <label class="consent"><input type="checkbox" id="rc"><span>Je sais que la séance est enregistrée et diffusée en replay, et j'accepte d'y figurer si je prends la parole ou active ma caméra.</span></label>
+        <p class="err">${ic("alert")}Votre accord est nécessaire pour participer.</p>
+      </div>
+    </fieldset>
+    <p style="margin:18px 0 0"><button class="mock-fill" type="button" id="fill">Maquette : remplir le formulaire</button></p>
+  </form>
+  <footer class="m-foot">
+    <p class="note">Vos données sont traitées par l'IFDD pour cette inscription. <a href="#" data-noop>Protection des données</a></p>
+    <div class="acts"><button class="btn btn-primary" type="submit" form="reg-form">${ic("check")}Confirmer mon inscription</button></div>
+  </footer>`
+
+const modalConfirm = s => {
+  const zoom = s.platform === "zoom"
+  const day = fmt(new Date(s.start), s.tz, { day: "numeric", month: "long" })
+  const steps = zoom ? `
+    <li><div><b>Ouvrez le courriel « Votre lien pour la séance du ${day} »</b><p>Envoyé à a.kone@exemple.org à l'instant. Pensez à vérifier les indésirables.</p></div></li>
+    <li><div><b>Le jour venu, cliquez sur votre lien</b><p>La salle ouvre 15 minutes avant, à ${hm(new Date(new Date(s.start) - 15 * 60000).toISOString(), s.tz)} GMT. Un rappel vous est envoyé la veille et une heure avant.</p></div></li>
+    <li><div><b>Zoom vous fait entrer sans code</b><p>Le lien vous est propre : ne le transférez pas. Une collègue intéressée s'inscrit de son côté.</p></div></li>`
+  : `
+    <li><div><b>Ouvrez le courriel « Votre lien pour la réunion du ${day} »</b><p>Envoyé à a.kone@exemple.org à l'instant. Pensez à vérifier les indésirables.</p></div></li>
+    <li><div><b>Le jour venu, cliquez sur votre lien</b><p>Il ouvre d'abord une page du ePavillon, qui vérifie votre inscription.</p></div></li>
+    <li><div><b>Le ePavillon vous fait entrer dans Teams</b><p>Teams s'ouvre dans l'application ou le navigateur. Le lien de la réunion n'est jamais affiché : il ne peut pas circuler hors des inscrits.</p></div></li>`
+  return `
+  ${modalHead(s, `<span class="ok-tag">${ic("check")}Inscription confirmée</span>`)}
+  <div class="m-body confirm">
+    <h3 tabindex="-1" id="ok-title">Votre lien personnel arrive par courriel</h3>
+    <p class="lead">Vous êtes inscrit à « ${s.title} », le ${longDate(s.start, s.tz)}, ${hours(s)}. ${localLine(s)}</p>
+    <ol class="steps">${steps}</ol>
+    ${zoom ? "" : `
+    <div class="gate" aria-label="Le chemin de votre lien">
+      <div><b>${ic("mail")}Courriel</b>Votre lien personnel, à votre nom.</div>
+      <div><b>${ic("shield")}ePavillon</b>Vérifie que l'inscription est la vôtre.</div>
+      <div><b>${ic("video")}Teams</b>Vous entrez dans la réunion.</div>
+    </div>`}
+    <p style="margin:18px 0 0"><a class="linkish" href="#" data-noop>Courriel non reçu : renvoyer le lien</a></p>
+  </div>
+  <footer class="m-foot">
+    <div class="acts">${calendarMenu("btn btn-primary")}<button class="btn btn-outline" type="button" data-close>Fermer</button></div>
+  </footer>`
+}
+
+const modal = document.getElementById("modal")
+let opener = null
+function openModal(key, mode = "form", from = document.activeElement) {
+  const s = SESSIONS[key]
+  opener = from
+  modal.className = `modal ${s.cycle ? "day-finance" : "day-plain"}`
+  modal.innerHTML = mode === "form" ? modalForm(s) : modalConfirm(s)
+  if (!modal.open) modal.showModal()
+  wireModal(s)
+  const first = mode === "form" ? modal.querySelector("#fn") : modal.querySelector("#ok-title")
+  first.focus()
+}
+function closeModal() { if (modal.open) modal.close() }
+modal.addEventListener("close", () => {
+  modal.innerHTML = ""
+  const h = location.hash.split("/")
+  if (["inscription", "confirmee"].includes(h[h.length - 1])) history.replaceState(null, "", h.slice(0, -1).join("/"))
+  if (opener && document.contains(opener)) opener.focus()
+})
+modal.addEventListener("click", e => { if (e.target === modal) closeModal() }) // clic sur le voile
+modal.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return
+  const f = [...modal.querySelectorAll('button, [href], input, select, summary, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.offsetParent !== null)
+  if (!f.length) return
+  const first = f[0], last = f[f.length - 1]
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+})
+
+function wireModal(s) {
+  modal.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModal))
+  const form = modal.querySelector("#reg-form")
+  if (!form) return
+  const check = f => {
+    const t = f.dataset.req
+    if (t === "radio") return !!form.querySelector(`input[name="${f.dataset.name}"]:checked`)
+    if (t === "check") return f.querySelector("input").checked
+    const v = f.querySelector("input, select").value.trim()
+    return t === "email" ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) : v !== ""
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault()
+    const bad = [...form.querySelectorAll("[data-req]")].filter(f => !check(f))
+    form.querySelectorAll("[data-req]").forEach(f => f.classList.toggle("is-invalid", bad.includes(f)))
+    const alert = form.querySelector("#form-error")
+    if (bad.length) {
+      alert.hidden = false
+      alert.querySelector("b").textContent = bad.length === 1 ? "Un champ à compléter." : `${bad.length} champs à compléter.`
+      form.scrollTo({ top: 0, behavior: "smooth" })
+      const firstBad = bad[0].querySelector("input, select"); if (firstBad) firstBad.focus({ preventScroll: true })
+      return
+    }
+    openModal(s.key, "confirm", opener)
+  })
+  const clear = e => { const f = e.target.closest("[data-req]"); if (f && f.classList.contains("is-invalid") && check(f)) f.classList.remove("is-invalid") }
+  form.addEventListener("input", clear); form.addEventListener("change", clear)
+  modal.querySelector("#fill").addEventListener("click", () => {
+    form.querySelector("#fn").value = "Awa"; form.querySelector("#ln").value = "Koné"; form.querySelector("#em").value = "a.kone@exemple.org"
+    form.querySelector('input[name="g"][value="f"]').checked = true; form.querySelector('input[name="a"][value="2"]').checked = true
+    form.querySelector("#ci").value = "Bouaké"; form.querySelector("#co").value = "Côte d'Ivoire"; form.querySelector("#st").value = "Collectivité territoriale"
+    form.querySelector("#rc").checked = true; form.querySelectorAll(".is-invalid").forEach(f => f.classList.remove("is-invalid")); form.querySelector("#form-error").hidden = true
+  })
+}
+
+/* ---------- Routage de la maquette ---------- */
+let SRC = "yt"
+const JUSTICE = PAST.find(p => p.key === "2026-04-30")
+const SCREENS = [
+  ["Liste", [["liste", "/webinaires"]]],
+  ["Cycle", [["cycle", "Webinaires PACO"], ["cycle/avec/toure", "Archive filtrée sur une panéliste"]]],
+  ["Séance", [["seance-avenir", "À venir"], ["seance-direct", "En direct"], [`seance/${JUSTICE.slug}`, "Terminée"]]],
+  ["Replay", [[`seance/${JUSTICE.slug}`, "YouTube", "yt"], [`seance/${JUSTICE.slug}/fichier`, "Fichier de la médiathèque", "fichier"]]],
+  ["Inscription", [["seance-avenir/inscription", "Modale"], ["seance-avenir/confirmee", "Confirmée, Zoom"], ["ponctuelle/confirmee", "Confirmée, Teams"], ["teams-externe", "Teams, formulaire externe"]]],
+  ["Hors cycle", [["ponctuelle", "Réunion ponctuelle"]]],
+]
+
+function route() {
+  const parts = (location.hash.slice(1) || "seance-avenir").split("/")
+  let modalMode = null
+  if (["inscription", "confirmee"].includes(parts[parts.length - 1])) modalMode = parts.pop() === "inscription" ? "form" : "confirm"
+  const [k, a, b] = parts
+  SRC = "yt"
+  if (k === "liste") return { html: listScreen(), url: "/webinaires" }
+  if (k === "cycle") return { html: cycleScreen(), url: a === "avec" ? `/webinaires/paco?avec=${slug(PEOPLE[b].name)}#mediatheque` : "/webinaires/paco", withId: a === "avec" ? b : null }
+  if (k === "seance-avenir") return { html: sessionScreen(BIO, "upcoming"), url: `/webinaires/paco/${BIO.slug}`, modal: modalMode && ["bio", modalMode] }
+  if (k === "seance-direct") return { html: sessionScreen(BIO, "live"), url: `/webinaires/paco/${BIO.slug}` }
+  if (k === "seance") {
+    const s = PAST.find(p => p.slug === a) || JUSTICE
+    if (b === "fichier") SRC = "fichier"
+    return { html: sessionScreen(s, "ended"), url: `/webinaires/paco/${s.slug}` }
+  }
+  if (k === "ponctuelle") return { html: sessionScreen(COP, "upcoming"), url: `/webinaires/${COP.slug}`, modal: modalMode && ["cop", modalMode] }
+  if (k === "teams-externe") return { html: sessionScreen(COP, "upcoming", { external: true }), url: `/webinaires/${COP.slug}` }
+  location.hash = "seance-avenir"
+}
+
+function drawMq(key, url) {
+  const isCurrent = (k, src) => src ? key.startsWith("seance/") && SRC === src : k === key || (k.startsWith("seance/") && key.startsWith("seance/"))
+  document.getElementById("mq").innerHTML = `<b>Maquette</b>` +
+    SCREENS.map(([g, items]) => `<div class="mq-group"><span>${g}</span>${items.map(([k, l, src]) => `<a href="#${k}"${isCurrent(k, src) ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</div>`).join("") +
+    `<span>Adresse <span class="mq-url">${url}</span></span>` +
+    `<select aria-label="Écran de la maquette">${SCREENS.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${g} : ${l}</option>`).join("")}</optgroup>`).join("")}</select>`
+  document.querySelector(".mq select").addEventListener("change", e => { location.hash = e.target.value })
+}
+
+let timers = []
+function render() {
+  timers.forEach(clearInterval); timers = []
+  if (modal.open) { opener = null; modal.close() }
+  const r = route(); if (!r) return
+  const screen = document.getElementById("screen")
+  screen.innerHTML = r.html
+  drawMq(location.hash.slice(1) || "seance-avenir", r.url)
+  window.scrollTo(0, 0)
+  wire(screen, r)
+  if (r.modal) openModal(r.modal[0], r.modal[1], screen.querySelector(`[data-register="${r.modal[0]}"]`))
+}
+
+function wire(root, r) {
+  // Compte à rebours vers le 26/11 14:00 GMT ; hors de la fenêtre de démonstration, il part d'une valeur fixe.
+  const cds = root.querySelectorAll("[data-countdown]")
+  if (cds.length) {
+    let remaining = new Date(BIO.start) - Date.now()
+    if (remaining <= 0 || remaining > 60 * 86400000) remaining = new Date(BIO.start) - TODAY
+    const t0 = Date.now()
+    const tick = () => {
+      const x = Math.max(0, remaining - (Date.now() - t0)) / 1000
+      const v = { d: Math.floor(x / 86400), h: Math.floor(x % 86400 / 3600), m: Math.floor(x % 3600 / 60), s: Math.floor(x % 60) }
+      cds.forEach(cd => Object.entries(v).forEach(([k, n]) => { const el = cd.querySelector(`[data-u="${k}"]`); if (el) el.textContent = String(n).padStart(2, "0") }))
+    }
+    tick(); timers.push(setInterval(tick, 1000))
+  }
+
+  root.querySelectorAll("[data-register]").forEach(b => b.addEventListener("click", () => openModal(b.dataset.register, "form", b)))
+  root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => { b.querySelector("span").textContent = "Lien copié" }))
+  root.querySelectorAll("[data-scroll]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.dataset.scroll).scrollIntoView({ behavior: "smooth" }) }))
+  root.querySelectorAll("[data-person]").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault()
+    const el = document.getElementById(a.dataset.person)
+    root.querySelectorAll(".person").forEach(p => p.classList.remove("is-hl")); el.classList.add("is-hl")
+    el.querySelector("details").open = true
+    el.scrollIntoView({ behavior: "smooth", block: "center" })
+  }))
+
+  // Frise : la séance courante au centre de la bande.
+  const cur = root.querySelector(".cstrip [aria-current]")
+  if (cur) { const ol = cur.closest("ol"); ol.scrollLeft = cur.offsetLeft - ol.clientWidth / 2 + cur.clientWidth / 2 }
+
+  // Lecteur : façade YouTube (iframe au clic) ou <video>. Le sommaire place la lecture au bon moment.
+  const pl = root.querySelector("[data-player]")
+  if (pl) {
+    const note = pl.querySelector(".seek-note")
+    const say = (txt, keep) => { note.innerHTML = `${ic("play")}${txt}`; note.classList.add("is-shown"); clearTimeout(note._t); if (!keep) note._t = setTimeout(() => note.classList.remove("is-shown"), 2600) }
+    const ytLoad = start => {
+      // Ouverte depuis le disque, la page n'envoie pas d'origine et YouTube refuse de lire (erreur 153) : on simule.
+      if (location.protocol === "file:") { pl.querySelector(".play")?.remove(); say(`Lecture YouTube à ${tc(start)} (lecteur réel une fois la page en ligne)`, true); return }
+      pl.querySelector("iframe, .facade")?.remove()
+      const f = document.createElement("iframe")
+      f.src = `https://www.youtube-nocookie.com/embed/${pl.dataset.yt}?autoplay=1&rel=0&start=${start}`
+      f.title = `Replay : ${pl.dataset.title}`
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"
+      f.allowFullscreen = true
+      f.referrerPolicy = "strict-origin-when-cross-origin"
+      pl.prepend(f)
+    }
+    if (pl.dataset.player === "yt") pl.querySelector(".facade").addEventListener("click", () => ytLoad(0))
+    root.querySelectorAll("[data-seek]").forEach(b => b.addEventListener("click", () => {
+      const t = +b.dataset.seek
+      root.querySelectorAll("[data-seek]").forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true")
+      if (pl.dataset.player === "yt") ytLoad(t)
+      else { const v = pl.querySelector("video"); try { v.currentTime = isFinite(v.duration) ? Math.min(t, v.duration - 0.2) : 0; v.play() } catch (e) {} }
+      if (pl.dataset.player !== "yt" || location.protocol !== "file:") say(`${b.dataset.label}, à ${tc(t)} du replay`)
+      pl.scrollIntoView({ behavior: "smooth", block: "center" })
+    }))
+  }
+
+  // Médiathèque : recherche (titre, panéliste), année, panéliste.
+  const lib = root.querySelector("#replays")
+  if (lib) {
+    const q = root.querySelector("#q"), chip = root.querySelector("#lib-chip"), count = root.querySelector("#lib-count")
+    let year = "", person = r.withId || null
+    const norm = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim()
+    const apply = () => {
+      const t = norm(q.value)
+      let n = 0
+      lib.querySelectorAll(".rp").forEach(li => {
+        const ok = (!t || li.dataset.q.includes(t)) && (!year || li.dataset.year === year) && (!person || li.dataset.people.split(" ").includes(person))
+        li.hidden = !ok; if (ok) n++
+      })
+      count.textContent = `${n} replay${n > 1 ? "s" : ""}`
+      chip.innerHTML = person ? `<span class="chip"><img src="${PEOPLE[person].photo}" alt="">Avec ${PEOPLE[person].name}<button type="button" aria-label="Retirer le filtre ${PEOPLE[person].name}">${ic("x")}</button></span>` : ""
+      if (person) chip.querySelector("button").addEventListener("click", () => { person = null; history.replaceState(null, "", "#cycle"); apply() })
+      const empty = root.querySelector("#lib-empty")
+      empty.hidden = n > 0
+      root.querySelector("#lib-empty-t").textContent = t ? `Aucun titre ni panéliste ne contient « ${q.value.trim()} »${year ? ` en ${year}` : ""}.` : `Aucun replay pour ces filtres.`
+    }
+    q.addEventListener("input", apply)
+    root.querySelectorAll("[data-year]").forEach(b => b.addEventListener("click", () => {
+      year = b.dataset.year; root.querySelectorAll("button[data-year]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply()
+    }))
+    root.querySelector("#lib-reset").addEventListener("click", () => {
+      q.value = ""; year = ""; person = null; root.querySelectorAll("button[data-year]").forEach((x, i) => x.setAttribute("aria-pressed", String(i === 0))); apply()
+    })
+    apply()
+    if (person) setTimeout(() => root.querySelector("#mediatheque").scrollIntoView(), 0)
+  }
+
+  const bar = root.querySelector("#cta-bar"), cta = root.querySelector("#cta")
+  if (bar && cta && bar.querySelector(".btn")) {
+    new IntersectionObserver(([en]) => bar.classList.toggle("is-shown", !en.isIntersecting && en.boundingClientRect.top < 0)).observe(cta)
+  }
+}
+
+document.addEventListener("click", e => { if (e.target.closest("[data-noop]")) e.preventDefault() })
+window.addEventListener("hashchange", render)
+render()
+</script>
+</body>
+</html>

@@ -2,7 +2,8 @@
 **Ce fichier est la mémoire du projet entre deux sessions Claude Code.** Toute session commence par le lire et se termine par le mettre à jour.
 Il ne porte que ce qui se lit **en arrivant** : les derniers faits, l'état général, l'avancement par prompt, ce qui bloque. Le détail vit dans [`progression/`](progression/) — **on n'en ouvre que le fichier utile à la tâche du jour.**
 
-## Dernière mise à jour : 11 novembre 2026
+## Dernière mise à jour : 12 novembre 2026
+- 12/11 : **webinaires** (cycles périodiques type PACO et réunions ponctuelles, Zoom ou Teams) : maquettes publique et back-office dans `docs/maquettes/webinaires/`, en attente d'accord ; rôle proposé « Responsable des webinaires ». Voir [journal](progression/journal/2026-11-12.md).
 - 11/11 : **demande d'adhésion sans courriel** : les référents la voient dans la pastille « à voir » de « Mon espace ». Voir [journal](progression/journal/2026-11-11.md).
 - 11/11 : **marque-page du direct** dans « À venir au pavillon » : rouge, « Direct », durée écoulée et jauge du créneau (il restait blanc, heure invisible) ; maquette `docs/maquettes/direct-post-it/`. Voir [journal](progression/journal/2026-11-11.md).
 - 11/11 : **courriel de mobilisation** envoyé aux déposants des 57 activités à venir (58 envois, lien de l'activité en clair) ; **Issa retiré des copies** automatiques (migration `2026-11-11-copies-sans-issa` jouée). Voir [journal](progression/journal/2026-11-11.md).
