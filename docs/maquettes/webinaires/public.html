@@ -31,41 +31,35 @@
   @media (max-width: 860px) { .mq-group { display: none; } .mq select { display: block; } .mq-in { padding: 6px 16px; flex-wrap: nowrap; } .mq-url, .mq-addr { display: none; } }
 
   /* --- Frise du cycle : où l'on est dans la série, en haut de chaque séance --- */
-  /* Frise du cycle : une barre de 48 px, titres courts sur une ligne, défilement dans son cadre. */
+  /* Frise du cycle : une barre de 52 px, un titre court par carte, défilement dans son cadre. */
   .cstrip { background: var(--color-surface); border-bottom: 1px solid var(--color-border-subtle); }
-  .cstrip-in { display: flex; align-items: stretch; gap: 8px; height: 48px; }
+  .cstrip-in { display: flex; align-items: stretch; gap: 8px; height: 51px; }
   .cstrip-name { flex: none; display: inline-flex; align-items: center; gap: 8px; padding-right: 14px; border-right: 1px solid var(--color-border-subtle); font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; }
   .cstrip-name .icon { color: var(--day-ink); }
   .cstrip-name:hover { color: var(--color-accent); }
-  .cstrip ol { flex: 1; min-width: 0; display: flex; align-items: stretch; margin: 0; padding: 0; list-style: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: none; }
+  /* Le retrait intérieur évite qu'un glyphe isolé reste collé au bord : seule une carte entière peut être coupée. */
+  .cstrip ol { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 4px; list-style: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-inline: 4px; scroll-behavior: smooth; scrollbar-width: none; }
   .cstrip ol::-webkit-scrollbar { display: none; }
   .cstrip li { flex: none; display: flex; scroll-snap-align: center; }
-  .cstrip .yr { align-items: center; padding: 0 10px 0 14px; font-family: var(--font-heading); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.05em; color: var(--color-text-muted); }
-  .cstrip .yr::before { content: ""; width: 1px; height: 16px; margin-right: 12px; background: var(--color-border); }
-  .cstrip .yr:first-child { padding-left: 4px; }
+  .cstrip .yr { align-items: center; padding: 0 4px 0 8px; font-family: var(--font-heading); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.05em; color: var(--color-text-muted); }
+  .cstrip .yr::before { content: ""; width: 1px; height: 16px; margin-right: 10px; background: var(--color-border); }
+  .cstrip .yr:first-child { padding-left: 0; }
   .cstrip .yr:first-child::before { display: none; }
-  .cstrip li > a, .cstrip li > span { position: relative; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+  .cstrip li > a, .cstrip li > span { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-surface-raised); font-size: 0.9rem; font-weight: 500; color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+  /* Cible tactile de 44 px : la zone cliquable déborde de 4 px en haut et en bas. */
+  .cstrip li > a::before { content: ""; position: absolute; inset: -5px 0; }
   .cstrip .t { max-width: 26ch; overflow: hidden; text-overflow: ellipsis; }
   .cstrip .icon { flex: none; width: 12px; height: 12px; fill: currentColor; color: var(--day-ink); }
-  .cstrip a:hover .t { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-  .cstrip .is-future { color: var(--color-text-muted); font-weight: 400; }
-  .cstrip .is-cur { color: var(--color-heading); font-weight: 700; }
-  /* Onglets de revue : la séance courante est soulignée d'une barre collée au filet bas. */
-  .cstrip.is-onglets .is-cur::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; background: var(--color-accent-solid); }
-  .cstrip.is-onglets ol { padding-bottom: 1px; margin-bottom: -1px; }
-  /* Rail : une ligne fine, un point par séance, le titre au-dessus. */
-  .cstrip.is-rail li > a, .cstrip.is-rail li > span { flex-direction: column; justify-content: center; gap: 5px; padding: 0 14px; font-size: 0.74rem; }
-  .cstrip.is-rail li:not(.yr) { position: relative; }
-  .cstrip.is-rail li:not(.yr)::before { content: ""; position: absolute; left: 0; right: 0; top: 34px; height: 1px; background: var(--color-border); }
-  .cstrip.is-rail .dot { position: relative; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-secondary); }
-  .cstrip.is-rail .is-future .dot { background: var(--color-surface); box-shadow: inset 0 0 0 1.5px var(--color-text-muted); }
-  .cstrip.is-rail .is-cur .dot { width: 14px; height: 14px; margin: -3px 0; background: var(--color-accent-solid); box-shadow: 0 0 0 3px var(--color-surface); }
-  .cstrip.is-rail .yr { padding-top: 0; }
+  .cstrip li > a:hover { border-color: var(--color-border-strong); background: var(--color-accent-surface); color: var(--color-text); }
+  .cstrip .is-future { border-style: dashed; color: var(--color-text-muted); font-weight: 400; }
+  .cstrip li > .is-cur { border-color: var(--color-accent-solid); background: var(--color-accent-solid); color: #fff; font-weight: 700; }
+  .cstrip li > .is-cur .icon { color: #fff; }
+  .cstrip li > a.is-cur:hover { background: var(--color-accent-solid-hover); color: #fff; }
   .cs-arrow { flex: none; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius); background: none; color: var(--color-text-secondary); cursor: pointer; }
   .cs-arrow:hover { background: var(--color-surface-hover); color: var(--color-text); }
   .cs-arrow:disabled { opacity: 0.3; cursor: default; background: none; }
   @media (max-width: 860px) { .cs-arrow { display: none !important; } }
-  @media (max-width: 640px) { .cstrip-name { padding-right: 10px; } .cstrip-name span { display: none; } .cstrip li > a, .cstrip li > span { padding: 0 10px; } }
+  @media (max-width: 640px) { .cstrip-name { padding-right: 10px; } .cstrip-name span { display: none; } }
 
   /* --- Bandeau --- */
   .hero-s { padding: 20px 0 112px; }
@@ -923,12 +917,11 @@ const srow = (u, side) => `
   </li>`
 
 // Frise du cycle, en haut de chaque séance : la position courante est marquée.
-// Frise du cycle : une ligne de titres courts (« onglets de revue ») ou un rail à points, au choix de la maquette.
-let FRISE = "onglets"
+// Frise du cycle : une ligne de titres courts, chacun dans sa petite carte.
 const cycleStrip = current => {
   let year = ""
   return `
-  <nav class="cstrip day-finance is-${FRISE}" aria-label="Séances du cycle Webinaires PACO">
+  <nav class="cstrip day-finance" aria-label="Séances du cycle Webinaires PACO">
     <div class="wrap cstrip-in">
       <a class="cstrip-name" href="#cycle">${ic("repeat")}<span>Webinaires PACO</span></a>
       <button class="cs-arrow" type="button" data-cs="-1" aria-label="Séances précédentes" hidden>${ic("back")}</button>
@@ -939,9 +932,7 @@ const cycleStrip = current => {
           const href = hrefOf(x), isCur = x === current, future = x.kind === "planned" || x.kind === "next"
           const cls = `${isCur ? "is-cur" : future ? "is-future" : "is-past"}`
           const title = `${x.title}, ${shortDate(x.start, "UTC")}${future && !isCur ? ", à venir" : ""}`
-          const inner = FRISE === "rail"
-            ? `<span class="t">${x.short}</span><span class="dot"></span>`
-            : `${x.kind === "past" && !x.replayPending ? ic("play") : ""}<span class="t">${x.short}</span>`
+          const inner = `${x.kind === "past" && !x.replayPending ? ic("play") : ""}<span class="t">${x.short}</span>`
           return sep + (href ? `<li><a class="${cls}" href="${href}" title="${title}"${isCur ? ` aria-current="page"` : ""}>${inner}</a></li>`
             : `<li><span class="${cls}" title="${title}">${inner}</span></li>`)
         }).join("")}
@@ -1432,14 +1423,12 @@ function drawMq(key, url) {
   document.getElementById("mq").innerHTML = `<b>Maquette</b>` +
     SCREENS.map(([g, items]) => `<div class="mq-group"><span>${g}</span>${items.map(([k, l, src]) => `<a href="#${k}"${isCurrent(k, src) ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</div>`).join("") +
     [["Contenu", "cv", CV], ["Public cible", "av", AV]].map(([g, k, v]) => `<div class="mq-group"><span>${g}</span>${["A", "B", "C"].map(x => `<button class="v" type="button" data-${k}="${x}" aria-pressed="${x === v}">${x}</button>`).join("")}</div>`).join("") +
-    `<div class="mq-group"><span>Frise</span>${[["onglets", "Onglets"], ["rail", "Rail"]].map(([x, l]) => `<button class="v" type="button" data-fv="${x}" aria-pressed="${x === FRISE}">${l}</button>`).join("")}</div>` +
     `<span class="mq-addr">Adresse <span class="mq-url">${url}</span></span>` +
     [["Contenu", "cv", CV], ["Public", "av", AV]].map(([g, k, v]) => `<select class="v" data-sel="${k}" aria-label="${g}">${["A", "B", "C"].map(x => `<option value="${x}"${x === v ? " selected" : ""}>${g} ${x}</option>`).join("")}</select>`).join("") +
-    `<select class="v" data-sel="fv" aria-label="Frise"><option value="onglets"${FRISE === "onglets" ? " selected" : ""}>Onglets</option><option value="rail"${FRISE === "rail" ? " selected" : ""}>Rail</option></select>` +
     `<select class="scr" aria-label="Écran de la maquette">${SCREENS.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${g} : ${l}</option>`).join("")}</optgroup>`).join("")}</select>`
   document.querySelector(".mq select.scr").addEventListener("change", e => { location.hash = e.target.value })
-  const setV = (k, v) => { if (k === "cv") CV = v; else if (k === "av") AV = v; else FRISE = v; render(true) }
-  document.querySelectorAll(".mq [data-cv], .mq [data-av], .mq [data-fv]").forEach(b => b.addEventListener("click", () => setV(b.dataset.cv ? "cv" : b.dataset.av ? "av" : "fv", b.dataset.cv || b.dataset.av || b.dataset.fv)))
+  const setV = (k, v) => { if (k === "cv") CV = v; else AV = v; render(true) }
+  document.querySelectorAll(".mq [data-cv], .mq [data-av]").forEach(b => b.addEventListener("click", () => setV(b.dataset.cv ? "cv" : "av", b.dataset.cv || b.dataset.av)))
   document.querySelectorAll(".mq select.v").forEach(sel => sel.addEventListener("change", () => setV(sel.dataset.sel, sel.value)))
 }
 
