@@ -28,25 +28,38 @@
   .mq a[aria-current] { background: var(--ifdd-bleu-900); color: #fff; }
   .mq-url { font-family: var(--font-mono); color: var(--color-text); }
   .mq select { display: none; min-height: 36px; flex: 1; min-width: 0; font: inherit; padding: 0 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: #fff; }
-  @media (max-width: 860px) { .mq-group { display: none; } .mq select { display: block; } .mq-in { padding: 6px 16px; flex-wrap: nowrap; } .mq-url { display: none; } }
+  @media (max-width: 860px) { .mq-group { display: none; } .mq select { display: block; } .mq-in { padding: 6px 16px; flex-wrap: nowrap; } .mq-url, .mq-addr { display: none; } }
 
   /* --- Frise du cycle : où l'on est dans la série, en haut de chaque séance --- */
   .cstrip { background: var(--color-surface-raised); border-bottom: 1px solid var(--color-border-subtle); }
-  .cstrip-in { display: flex; align-items: center; gap: 16px; }
+  .cstrip-in { display: flex; align-items: center; gap: 12px; }
   .cstrip-name { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: var(--target); font-family: var(--font-heading); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
   .cstrip-name .icon { color: var(--day-ink); }
   .cstrip-name:hover { color: var(--color-accent); }
-  .cstrip ol { display: flex; gap: 4px; margin: 0; padding: 8px 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; min-width: 0; }
-  .cstrip li { flex: none; scroll-snap-align: center; }
-  .cstrip .yr { display: flex; align-items: center; height: 48px; padding: 0 6px 0 10px; border-left: 1px solid var(--color-border-subtle); font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; color: var(--color-text-muted); }
-  .cstrip .yr.first { border-left: 0; padding-left: 0; }
-  .cstrip .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 48px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); text-decoration: none; font-size: 0.7rem; line-height: 1.1; color: var(--color-text-muted); }
-  .cstrip .cell b { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; line-height: 1; color: var(--ink); }
-  .cstrip a.cell:hover { border-color: var(--color-accent-solid); background: var(--color-accent-surface); }
-  .cstrip .cell[aria-current] { background: var(--day-solid); border-color: var(--day-solid); color: var(--day-on); }
-  .cstrip .cell[aria-current] b { color: var(--day-on); }
-  .cstrip .cell.is-planned { border-style: dashed; background: transparent; }
-  @media (max-width: 640px) { .cstrip-in { gap: 10px; } .cstrip-name span { display: none; } }
+  /* La frise défile dans son cadre ; un filet la sépare des flèches, pas de fondu (le dégradé est réservé aux médias). */
+  .cstrip ol { position: relative; flex: 1; min-width: 0; display: flex; align-items: stretch; gap: 8px; margin: 0; padding: 10px 2px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: thin; border-inline: 1px solid var(--color-border-subtle); }
+  .cstrip li { flex: none; display: flex; scroll-snap-align: center; }
+  .cstrip .yr { align-items: center; padding: 0 4px; }
+  .cstrip .yr span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--font-heading); font-weight: 700; font-size: 1rem; letter-spacing: 0.06em; color: var(--color-text-muted); }
+  .card-s { display: flex; flex-direction: column; gap: 4px; width: 196px; min-height: 92px; padding: 9px 12px 8px; border-radius: var(--radius); border: 1px solid var(--color-border-subtle); background: var(--card); color: var(--color-text-secondary); text-decoration: none; }
+  .card-s .cs-date { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; color: var(--color-text-muted); }
+  .card-s .cs-date .icon { font-size: 0.8rem; fill: currentColor; color: var(--day-ink); }
+  .card-s b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-heading); font-weight: 700; font-size: 1.12rem; line-height: 1.12; color: var(--ink); }
+  .card-s small { margin-top: auto; font-size: 0.7rem; color: var(--color-text-muted); }
+  .card-s small i { font-style: normal; font-weight: 600; color: var(--day-ink); }
+  a.card-s:hover { border-color: var(--color-accent-solid); background: var(--color-accent-surface); }
+  a.card-s:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  /* Séance courante : aplat cyan foncé, texte blanc (le cyan de marque n'atteint pas le contraste AA avec du blanc). */
+  .card-s[aria-current] { background: var(--color-accent-solid); border-color: var(--color-accent-solid); }
+  .card-s[aria-current] b, .card-s[aria-current] .cs-date, .card-s[aria-current] small, .card-s[aria-current] small i, .card-s[aria-current] .icon { color: #fff; }
+  a.card-s[aria-current]:hover { background: var(--color-accent-solid-hover); }
+  .card-s.is-planned { border-style: dashed; background: transparent; }
+  .card-s.is-pending small i { color: var(--color-text-muted); }
+  .cs-arrow { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius); background: var(--card); color: var(--color-text); cursor: pointer; }
+  .cs-arrow:hover { background: var(--color-accent-surface); border-color: var(--color-accent-solid); }
+  .cs-arrow:disabled { opacity: 0.4; cursor: default; }
+  @media (max-width: 860px) { .cs-arrow { display: none; } .cstrip ol { border-inline: 0; } }
+  @media (max-width: 640px) { .cstrip-in { gap: 8px; } .cstrip-name span { display: none; } .card-s { width: 164px; min-height: 88px; padding: 8px 10px; } .card-s b { font-size: 1.05rem; } }
 
   /* --- Bandeau --- */
   .hero-s { padding: 20px 0 112px; }
@@ -692,7 +705,16 @@ const PLANNED = [
   { key: "p1", kind: "planned", start: "2027-01-28T14:00:00Z", end: "2027-01-28T15:30:00Z", tz: "UTC", title: "Accéder aux financements de l'adaptation", subtitle: "Fonds vert pour le climat, Fonds pour l'adaptation : monter un dossier recevable" },
   { key: "p2", kind: "planned", start: "2027-02-25T14:00:00Z", end: "2027-02-25T15:30:00Z", tz: "UTC", title: "Agriculture résiliente et sécurité alimentaire", subtitle: "Semences, eau et pratiques agroécologiques face à la variabilité des pluies" },
 ]
+// Titres courts de la frise : « shortTitle » de la v1 pour 2026, inventés pour 2025 et 2027.
+const SHORT = {
+  "2025-09-25": "Plans nationaux d'adaptation", "2025-10-30": "Fonds climatiques", "2025-11-27": "Eau et adaptation au Sahel",
+  "2026-01-29": "Jeunesse & climat", "2026-02-26": "Savoirs autochtones", "2026-03-26": "Collectivités locales", "2026-04-30": "Justice climatique",
+  "2026-05-28": "Santé publique", "2026-06-25": "Données climatiques", "2026-07-30": "IA & adaptation", "2026-08-27": "Bilan carbone",
+  "2026-09-24": "Innovations scientifiques", "2026-10-29": "Évaluation d'impact", "2026-11-26": "Biodiversité et résilience",
+  "2027-01-28": "Financer l'adaptation", "2027-02-25": "Agriculture résiliente",
+}
 const SERIES = [...PAST, BIO, ...PLANNED]
+SERIES.forEach((x, i) => { x.short = SHORT[x.start.slice(0, 10)] || x.title; if (x.num == null && x.kind === "planned") x.num = 11 + PLANNED.indexOf(x) + 1 })
 const hrefOf = s => s.kind === "next" ? "#seance-avenir" : s.kind === "past" ? `#seance/${s.slug}` : null
 
 const COP = {
@@ -897,22 +919,27 @@ const srow = (u, side) => `
 // Frise du cycle, en haut de chaque séance : la position courante est marquée.
 const cycleStrip = current => {
   let year = ""
+  const fmtShort = iso => fmt(new Date(iso), "UTC", { day: "numeric", month: "short", year: "numeric" })
   return `
   <nav class="cstrip day-finance" aria-label="Séances du cycle Webinaires PACO">
     <div class="wrap cstrip-in">
       <a class="cstrip-name" href="#cycle">${ic("repeat")}<span>Webinaires PACO</span></a>
+      <button class="cs-arrow" type="button" data-cs="-1" aria-label="Séances précédentes">${ic("back")}</button>
       <ol>
         ${SERIES.map(x => {
-          const y = x.start.slice(0, 4), sep = y !== year ? `<li class="yr${year ? "" : " first"}" aria-hidden="true">${y}</li>` : ""
+          const y = x.start.slice(0, 4), sep = y !== year ? `<li class="yr" aria-hidden="true"><span>${y}</span></li>` : ""
           year = y
-          const inner = `${monthShort(x.start, "UTC")}<b>${dayNum(x.start, "UTC")}</b>`
+          const href = hrefOf(x), isCur = x === current, planned = x.kind === "planned" || x.kind === "next"
+          const state = isCur ? "Vous êtes ici" : planned ? "À venir" : x.replayPending ? "Replay bientôt en ligne" : ""
+          const foot = `<small>${x.num ? `Série n° ${x.num}` : "Séance pilote"}${state ? ` <i>${state}</i>` : ""}</small>`
+          const inner = `<span class="cs-date">${fmtShort(x.start)}${x.kind === "past" && !x.replayPending ? ic("play") : ""}</span><b>${x.short}</b>${foot}`
           const label = `${x.title}, ${shortDate(x.start, "UTC")}`
-          const href = hrefOf(x)
-          const cur = x === current ? ` aria-current="page"` : ""
-          return sep + (href ? `<li><a class="cell" href="${href}" title="${label}" aria-label="${label}"${cur}>${inner}</a></li>`
-            : `<li><span class="cell is-planned" title="${label}, programmée">${inner}</span></li>`)
+          const cls = `card-s${planned && !isCur ? " is-planned" : ""}${x.replayPending ? " is-pending" : ""}`
+          return sep + (href ? `<li><a class="${cls}" href="${href}" title="${label}"${isCur ? ` aria-current="page"` : ""}>${inner}</a></li>`
+            : `<li><span class="${cls}" title="${label}, programmée">${inner}</span></li>`)
         }).join("")}
       </ol>
+      <button class="cs-arrow" type="button" data-cs="1" aria-label="Séances suivantes">${ic("arrow")}</button>
     </div>
   </nav>`
 }
@@ -1398,7 +1425,7 @@ function drawMq(key, url) {
   document.getElementById("mq").innerHTML = `<b>Maquette</b>` +
     SCREENS.map(([g, items]) => `<div class="mq-group"><span>${g}</span>${items.map(([k, l, src]) => `<a href="#${k}"${isCurrent(k, src) ? ` aria-current="page"` : ""}>${l}</a>`).join("")}</div>`).join("") +
     [["Contenu", "cv", CV], ["Public cible", "av", AV]].map(([g, k, v]) => `<div class="mq-group"><span>${g}</span>${["A", "B", "C"].map(x => `<button class="v" type="button" data-${k}="${x}" aria-pressed="${x === v}">${x}</button>`).join("")}</div>`).join("") +
-    `<span>Adresse <span class="mq-url">${url}</span></span>` +
+    `<span class="mq-addr">Adresse <span class="mq-url">${url}</span></span>` +
     [["Contenu", "cv", CV], ["Public", "av", AV]].map(([g, k, v]) => `<select class="v" data-sel="${k}" aria-label="${g}">${["A", "B", "C"].map(x => `<option value="${x}"${x === v ? " selected" : ""}>${g} ${x}</option>`).join("")}</select>`).join("") +
     `<select class="scr" aria-label="Écran de la maquette">${SCREENS.map(([g, items]) => `<optgroup label="${g}">${items.map(([k, l]) => `<option value="${k}"${k === key ? " selected" : ""}>${g} : ${l}</option>`).join("")}</optgroup>`).join("")}</select>`
   document.querySelector(".mq select.scr").addEventListener("change", e => { location.hash = e.target.value })
@@ -1467,8 +1494,14 @@ function wire(root, r) {
   }))
 
   // Frise : la séance courante au centre de la bande.
-  const cur = root.querySelector(".cstrip [aria-current]")
-  if (cur) { const ol = cur.closest("ol"); ol.scrollLeft = cur.offsetLeft - ol.clientWidth / 2 + cur.clientWidth / 2 }
+  const strip = root.querySelector(".cstrip ol")
+  if (strip) {
+    const cur = strip.querySelector("[aria-current]"), arrows = root.querySelectorAll(".cs-arrow")
+    const sync = () => { arrows[0].disabled = strip.scrollLeft <= 2; arrows[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2 }
+    if (cur) { strip.style.scrollBehavior = "auto"; strip.scrollLeft = cur.parentElement.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2; strip.style.scrollBehavior = "" }
+    arrows.forEach(a => a.addEventListener("click", () => strip.scrollBy({ left: +a.dataset.cs * strip.clientWidth * 0.8 })))
+    strip.addEventListener("scroll", sync, { passive: true }); sync()
+  }
 
   // Lecteur : façade YouTube (iframe au clic) ou <video>. Le sommaire place la lecture au bon moment.
   const pl = root.querySelector("[data-player]")
