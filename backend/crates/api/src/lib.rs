@@ -241,6 +241,43 @@ pub fn build_app(
         }));
     }
 
+    // **Les webinaires (13/11) : quatre préfixes composés ici, une fois chacun.**
+    // `/admin/webinars` reçoit trois modules : `event` (règle, réglages,
+    // occurrences), `programme` (séances, panélistes, inscrits), `analytics`
+    // (bilan) ; `/admin/webinar-sessions` en reçoit deux. `event` passe en tête :
+    // son chemin littéral `/preview` précède les chemins paramétrés.
+    let bilans = etat.modules.is_mounted("analytics");
+    if evenements || propositions || bilans {
+        portee = portee.service(web::scope("/admin/webinars").configure(move |cfg| {
+            if evenements {
+                event::webinar_routes(cfg);
+            }
+            if propositions {
+                programme::webinar_routes(cfg);
+            }
+            if bilans {
+                analytics::webinar_routes(cfg);
+            }
+        }));
+    }
+    if propositions || bilans {
+        portee = portee.service(web::scope("/admin/webinar-sessions").configure(move |cfg| {
+            if propositions {
+                programme::webinar_session_routes(cfg);
+            }
+            if bilans {
+                analytics::webinar_session_routes(cfg);
+            }
+        }));
+    }
+    if propositions {
+        portee = portee
+            .service(
+                web::scope("/admin/webinar-speakers").configure(programme::webinar_speaker_routes),
+            )
+            .service(web::scope("/webinars").configure(programme::webinar_public_routes));
+    }
+
     let mut app = App::new();
     if let Some(journal) = &etat.ops_log {
         app = app.app_data(web::Data::new(journal.clone()));

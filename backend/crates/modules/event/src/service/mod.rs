@@ -16,6 +16,7 @@ pub mod tabs;
 pub mod track_page;
 pub mod tracks;
 pub mod venues;
+pub mod webinars;
 
 use kernel::auth::{Perimeter, Scope};
 use kernel::error::{ApiError, ErrorCode, Result};

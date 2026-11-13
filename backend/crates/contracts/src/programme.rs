@@ -208,3 +208,25 @@ pub struct RegieNotice {
 /// puis `.<état>`, émis par `tg_track_registrations_emit_events()`. Comme pour
 /// une activité, le statut de la charge utile décide, pas le nom.
 pub const TRACK_REGISTRATION_PREFIX: &str = "programme.track_registration.";
+
+// -----------------------------------------------------------------------------
+// Webinaires (13/11/2026)
+// -----------------------------------------------------------------------------
+
+/// Une séance de webinaire née de la règle a été déplacée ou retirée depuis son
+/// écran. La séance bouge tout de suite ; le module `event` consigne l'exception
+/// de date (`event.webinar_date_exceptions`) pour que le prochain recalage du
+/// cycle la respecte.
+pub const WEBINAR_SESSION_RESCHEDULED: &str = "programme.webinar_session.rescheduled";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WebinarSessionRescheduled {
+    pub event_id: Uuid,
+    pub session_id: Uuid,
+    /// Date que la règle produit, clé de l'exception.
+    pub original_date: time::Date,
+    /// Nulle : séance retirée.
+    pub new_date: Option<time::Date>,
+    /// Heure locale « HH:MM » ; nulle : celle du cycle.
+    pub new_start_time: Option<String>,
+}

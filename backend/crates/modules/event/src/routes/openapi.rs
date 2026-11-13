@@ -70,12 +70,20 @@ pub struct ApiErrorBody {
         crate::routes::public::canaux,
         crate::routes::public::appel,
         crate::routes::public::images,
+        crate::routes::admin_webinars::lister,
+        crate::routes::admin_webinars::creer,
+        crate::routes::admin_webinars::apercu,
+        crate::routes::admin_webinars::detail,
+        crate::routes::admin_webinars::modifier,
+        crate::routes::admin_webinars::occurrences,
+        crate::routes::admin_webinars::restaurer,
     ),
     components(schemas(ApiErrorBody)),
     tags(
         (name = "Événements", description = "Lectures publiques : éditions annoncées, séries, page d'une édition. Aucune session requise."),
         (name = "Back-office — événements", description = "Permission de gestion des événements ET périmètre d'administration non vide. Un objet enfant remonte à son édition AVANT que le périmètre soit vérifié."),
         (name = "Back-office — appel à propositions", description = "Permission de gestion des appels, distincte de celle des événements : un compte peut tenir le décor d'une édition sans ouvrir sa campagne."),
+        (name = "Back-office : webinaires", description = "Cycles et réunions ponctuelles. Créer : `event.webinar.manage` en portée `webinars` ; le reste : la même permission sur l'édition, refusée pour une COP. Un événement qui n'est pas un webinaire rend 404."),
         (name = "Planificateur", description = "Contrôle préalable et publication de la programmation. Gardés par la permission de PLANIFIER, celle que le modèle attribue au rôle chargé de publier le programme."),
     )
 )]

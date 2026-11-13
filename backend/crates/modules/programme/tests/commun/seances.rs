@@ -758,6 +758,7 @@ pub fn reponses_valides() -> registration::SessionRegisterPayload {
         guest: None,
         sensitive_data_consent: false,
         organization_id: None,
+        via: None,
     }
 }
 

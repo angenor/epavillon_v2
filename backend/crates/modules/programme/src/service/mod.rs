@@ -31,4 +31,6 @@ pub mod submit;
 pub mod track_page;
 pub mod track_registration;
 pub mod transition;
+pub mod webinaires;
+pub mod webinaires_pages;
 pub mod workspace;

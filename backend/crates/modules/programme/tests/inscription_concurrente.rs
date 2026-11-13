@@ -84,6 +84,7 @@ async fn cent_inscriptions_simultanees_sur_dix_places() {
                     guest: None,
                     sensitive_data_consent: false,
                     organization_id: None,
+                    via: None,
                 },
             )
             .await

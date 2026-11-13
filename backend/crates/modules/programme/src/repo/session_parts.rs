@@ -230,6 +230,7 @@ pub async fn intervenants_publics_de<'e>(
                       'display_name', COALESCE(p.display_name,
                                                btrim(s.first_name || ' ' || s.last_name)),
                       'avatar', COALESCE(
+                                    media.attached_image('programme', 'session_speakers', s.id, 'avatar'),
                                     (SELECT media.attached_image('programme', 'proposal_speakers', d.id, 'avatar')
                                        FROM programme.sessions se
                                        JOIN programme.proposal_speakers d

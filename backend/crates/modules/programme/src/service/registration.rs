@@ -72,6 +72,9 @@ pub struct SessionRegisterPayload {
     /// Organisation déclarée par l'inscrit, quand il y en a une.
     #[serde(default)]
     pub organization_id: Option<Uuid>,
+    /// Lien de partage suivi (`?via=linkedin`), lu dans l'adresse par le site.
+    #[serde(default)]
+    pub via: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, ToSchema)]
@@ -113,6 +116,8 @@ pub async fn sinscrire(
     let reponses = payload.answers.as_object().cloned().unwrap_or_default();
 
     answers::valider(&champs, &reponses)?;
+    exiger_laccord_denregistrement(&champs, &reponses)?;
+    let via = via_normalise(payload.via.as_deref())?;
 
     // Le consentement se décide sur les champs sensibles **auxquels une réponse
     // est donnée** : refuser d'office ferait cocher une case pour une question
@@ -186,6 +191,7 @@ pub async fn sinscrire(
         payload.organization_id,
         &payload.answers,
         &locale,
+        via.as_deref(),
     )
     .await;
 
@@ -205,6 +211,42 @@ pub async fn sinscrire(
 
     tx.commit().await?;
     Ok(issue)
+}
+
+/// `recording_consent` est un booléen obligatoire du formulaire des webinaires :
+/// la validation commune n'exige que sa présence, l'accord doit valoir `true`.
+fn exiger_laccord_denregistrement(
+    champs: &[answers::ChampResolu],
+    reponses: &serde_json::Map<String, serde_json::Value>,
+) -> Result<()> {
+    let porte = champs.iter().any(|c| c.code == "recording_consent");
+    if porte && reponses.get("recording_consent") != Some(&serde_json::Value::Bool(true)) {
+        return Err(ApiError::validation(
+            "L'accord pour l'enregistrement de la séance est nécessaire pour s'inscrire.",
+            "recording_consent",
+        ));
+    }
+    Ok(())
+}
+
+/// Même forme que `ck_registrations_acquisition_via` : un lien mal formé est
+/// ignoré plutôt que de faire échouer l'inscription de qui l'a suivi.
+fn via_normalise(via: Option<&str>) -> Result<Option<String>> {
+    let Some(brut) = via
+        .map(|v| v.trim().to_lowercase())
+        .filter(|v| !v.is_empty())
+    else {
+        return Ok(None);
+    };
+    let valide = brut.len() <= 40
+        && brut
+            .chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_alphanumeric())
+        && brut
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-');
+    Ok(valide.then_some(brut))
 }
 
 /// Sans compte, la salle ne reconnaît personne : le courriel porte un lien

@@ -1,5 +1,6 @@
 pub mod admin;
 pub mod openapi;
+pub mod webinars;
 
 use actix_web::{HttpMessage, HttpRequest};
 use kernel::context::RequestContext;

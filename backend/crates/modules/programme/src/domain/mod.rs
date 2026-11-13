@@ -31,3 +31,4 @@ pub mod slug;
 pub mod track_page;
 pub mod track_registration;
 pub mod transitions;
+pub mod webinaires;

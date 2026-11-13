@@ -40,3 +40,5 @@ kernel = { workspace = true, features = ["testing"] }
 # Une autorisation de sujet factice, pour éprouver le filtre d'audience du flux.
 async-trait.workspace = true
 tracing-subscriber.workspace = true
+# La charge d'une annonce de webinaire, relue par le test du parcours.
+contracts.workspace = true

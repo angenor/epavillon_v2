@@ -151,6 +151,27 @@ pub fn speaker_link_routes(cfg: &mut ServiceConfig) {
     routes::online_speakers::publics(cfg);
 }
 
+/// Ce que ce module dépose sous `/admin/webinars`, **sans le préfixe** : il
+/// est partagé avec `event` et `analytics`, l'API le compose une fois.
+pub fn webinar_routes(cfg: &mut ServiceConfig) {
+    routes::webinaires_admin::sous_webinars(cfg);
+}
+
+/// Sous `/admin/webinar-sessions`, sans le préfixe (partagé avec `analytics`).
+pub fn webinar_session_routes(cfg: &mut ServiceConfig) {
+    routes::webinaires_admin::sous_webinar_sessions(cfg);
+}
+
+/// Sous `/admin/webinar-speakers`, sans le préfixe.
+pub fn webinar_speaker_routes(cfg: &mut ServiceConfig) {
+    routes::webinaires_admin::sous_webinar_speakers(cfg);
+}
+
+/// Les pages publiques, sous `/webinars`, sans le préfixe. Aucune session exigée.
+pub fn webinar_public_routes(cfg: &mut ServiceConfig) {
+    routes::webinaires_public::configurer(cfg);
+}
+
 pub fn public_schedule_routes(cfg: &mut ServiceConfig) {
     routes::public_schedule::configurer(cfg);
 }
@@ -165,6 +186,7 @@ pub fn event_consumers() -> Vec<std::sync::Arc<dyn kernel::events::EventConsumer
     vec![
         std::sync::Arc::new(consumers::publication::PublicationConsumer),
         std::sync::Arc::new(consumers::direct::DirectConsumer),
+        std::sync::Arc::new(consumers::webinaires::WebinairesConsumer),
     ]
 }
 

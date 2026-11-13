@@ -57,6 +57,17 @@ pub fn routes(cfg: &mut ServiceConfig) {
     routes::admin::configurer(cfg);
 }
 
+/// Bilan d'un cycle : `/{event_id}/stats`, monté par `api` sous `/admin/webinars`.
+pub fn webinar_routes(cfg: &mut ServiceConfig) {
+    routes::webinars::configurer_cycle(cfg);
+}
+
+/// Bilan d'une séance : `/{session_id}/stats`, monté par `api` sous
+/// `/admin/webinar-sessions`.
+pub fn webinar_session_routes(cfg: &mut ServiceConfig) {
+    routes::webinars::configurer_seance(cfg);
+}
+
 /// **C'est ce seul geste qui fait écouter la file « analytics ».**
 ///
 /// `JobRegistry::queues()` est construite à partir des files que les

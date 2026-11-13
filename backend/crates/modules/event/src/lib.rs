@@ -14,6 +14,7 @@ use kernel::db::Db;
 use kernel::jobs::JobHandler;
 use std::sync::Arc;
 
+pub mod consumers;
 pub mod domain;
 pub mod jobs;
 pub mod repo;
@@ -52,6 +53,20 @@ pub fn routes(cfg: &mut ServiceConfig) {
 /// l'API qui le compose. Voir [`routes`].
 pub fn planner_routes(cfg: &mut ServiceConfig) {
     routes::planner::configurer(cfg);
+}
+
+/// Ce que ce module dépose sous `/admin/webinars`, **sans le préfixe** : le
+/// préfixe est partagé avec `programme` et `analytics`, l'API le compose une fois.
+pub fn webinar_routes(cfg: &mut ServiceConfig) {
+    routes::admin_webinars::configurer(cfg);
+}
+
+/// Ce que ce module consomme de l'outbox : les exceptions de date décidées
+/// depuis l'écran d'une séance de webinaire.
+pub fn event_consumers() -> Vec<Arc<dyn kernel::events::EventConsumer>> {
+    vec![Arc::new(
+        consumers::webinar_exceptions::WebinarExceptionsConsumer,
+    )]
 }
 
 /// Travaux différés du module, montés par le worker sans qu'il les connaisse.

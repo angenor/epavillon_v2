@@ -57,6 +57,9 @@ async fn main() {
         // publiques les séances désignées — l'autre moitié d'un geste partagé
         // entre deux schémas (B5).
         .register_all(programme::event_consumers())
+        // `event` consigne les exceptions de date décidées depuis l'écran d'une
+        // séance de webinaire (`programme.webinar_session.rescheduled`).
+        .register_all(event::event_consumers())
         // **Les deux plus gros consommateurs du dépôt.** Le premier écoute les
         // inscriptions et les séances et branche sur le STATUT porté par la
         // charge utile — `programme.registration.confirmed`, que le modèle

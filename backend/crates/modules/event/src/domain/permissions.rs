@@ -7,6 +7,8 @@ use kernel::auth::PermissionSpec;
 
 pub const EVENT_MANAGE: &str = "event.event.manage";
 pub const CALL_MANAGE: &str = "event.call.manage";
+/// Créer un webinaire (portée `webinars`) puis le gérer (portée de son édition).
+pub const EVENT_WEBINAR_MANAGE: &str = "event.webinar.manage";
 
 /// **Permission d'un autre module, et cela ne crée aucune arête.**
 ///

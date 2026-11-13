@@ -10,3 +10,4 @@ pub mod permissions;
 pub mod public;
 pub mod tabs;
 pub mod track_page;
+pub mod webinar;

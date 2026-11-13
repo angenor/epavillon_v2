@@ -11,3 +11,4 @@
 
 pub mod direct;
 pub mod publication;
+pub mod webinaires;

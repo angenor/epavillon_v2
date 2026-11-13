@@ -19,6 +19,8 @@ pub mod registrations;
 pub mod sessions;
 pub mod submission;
 pub mod track_registrations;
+pub mod webinaires_admin;
+pub mod webinaires_public;
 pub mod workspace;
 
 use actix_web::http::header::{ContentType, CACHE_CONTROL, ETAG, IF_NONE_MATCH};

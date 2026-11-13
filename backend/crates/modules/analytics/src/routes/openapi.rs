@@ -23,10 +23,15 @@ pub struct ApiErrorBody {
 /// chemin décrit et non monté ferait rendre 404 à la documentation.
 #[derive(OpenApi)]
 #[openapi(
-    paths(crate::routes::admin::tableau_de_bord),
+    paths(
+        crate::routes::admin::tableau_de_bord,
+        crate::routes::webinars::bilan_du_cycle,
+        crate::routes::webinars::bilan_de_seance,
+    ),
     components(schemas(ApiErrorBody)),
     tags(
         (name = "Back-office — tableau de bord", description = "Où en est cette édition : ce qui demande une action, les chiffres, la santé opérationnelle. Une réponse, un instant. Gardé par le périmètre et par `analytics.dashboard.read` sur l'édition demandée."),
+        (name = "Back-office : webinaires", description = "Bilan d'un cycle et d'une séance de webinaire. Gardé par `event.webinar.manage` sur l'édition ; un non-webinaire rend 404."),
     )
 )]
 pub struct AnalyticsApi;

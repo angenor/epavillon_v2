@@ -5,6 +5,7 @@ pub mod health;
 pub mod projections;
 pub mod reference;
 pub mod settings;
+pub mod webinars;
 
 use kernel::error::Result;
 use sqlx::{PgPool, Postgres, Transaction};

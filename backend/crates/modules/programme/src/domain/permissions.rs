@@ -48,6 +48,9 @@ pub const CALL_MANAGE: &str = "event.call.manage";
 /// une fatalité du code.
 pub const SESSION_SCHEDULE: &str = "programme.session.schedule";
 pub const REGISTRATION_MANAGE: &str = "programme.registration.manage";
+/// Permission du module event : gérer un webinaire, testée sur son édition ;
+/// la base l'accorde à la portée `webinars` pour un webinaire, jamais pour une COP.
+pub const EVENT_WEBINAR_MANAGE: &str = "event.webinar.manage";
 
 pub struct ProposalSubmit;
 impl PermissionSpec for ProposalSubmit {

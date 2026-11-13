@@ -135,9 +135,32 @@ pub struct ApiErrorBody {
         crate::routes::questions::poser,
         crate::routes::questions::voter,
         crate::routes::questions::retirer_le_vote,
+        crate::routes::webinaires_admin::seances,
+        crate::routes::webinaires_admin::ajouter_seance,
+        crate::routes::webinaires_admin::groupes,
+        crate::routes::webinaires_admin::personnes,
+        crate::routes::webinaires_admin::personnes_csv,
+        crate::routes::webinaires_admin::detail,
+        crate::routes::webinaires_admin::deplacer,
+        crate::routes::webinaires_admin::retirer,
+        crate::routes::webinaires_admin::contenu,
+        crate::routes::webinaires_admin::enregistrer_contenu,
+        crate::routes::webinaires_admin::panelistes,
+        crate::routes::webinaires_admin::ajouter_paneliste,
+        crate::routes::webinaires_admin::modifier_paneliste,
+        crate::routes::webinaires_admin::retirer_paneliste,
+        crate::routes::webinaires_admin::ordonner,
+        crate::routes::webinaires_admin::inscrits,
+        crate::routes::webinaires_admin::inscrits_csv,
+        crate::routes::webinaires_admin::candidats,
+        crate::routes::webinaires_public::liste,
+        crate::routes::webinaires_public::cycle,
+        crate::routes::webinaires_public::seance,
     ),
     components(schemas(ApiErrorBody)),
     tags(
+        (name = "Webinaires", description = "Pages publiques des webinaires : liste, cycle, séance. Aucune session exigée."),
+        (name = "Back-office : webinaires", description = "Séances, contenu, panélistes et inscrits d'un webinaire. `event.webinar.manage` sur l'édition, refusée pour une COP ; un événement qui n'est pas un webinaire rend 404."),
         (name = "Dépôt", description = "Côté organisation : le brouillon, son enregistrement automatique, le dépôt et le renvoi. Gardé par l'ADHÉSION ACTIVE à l'organisation porteuse, pas par un périmètre d'administration — une organisation n'administre rien."),
         (name = "Espace organisation", description = "Ce qu'une organisation voit de ses propres dossiers. Ni note, ni rang, ni nom de membre du comité, ni inscrit nommé : le filtrage est à la source, jamais dans l'écran."),
         (name = "Back-office — propositions", description = "La liste, la fiche d'évaluation, les décisions. Permission de lecture générale ET périmètre d'administration : un dossier remonte à son édition AVANT que le périmètre soit vérifié, y compris sur une URL forgée."),
@@ -187,8 +210,8 @@ mod tests {
             .sum();
 
         assert_eq!(
-            operations, 102,
-            "trente-sept routes de B4, dix-sept de B5, la suggestion d'intervenants et l'abandon de brouillon du 16/09, la correction par l'équipe du 17/09, les quatre des questions du public, les quatre des messages adressés et lus du 27/10, l'aperçu de l'annulation du 28/10, les cinq du jour J et les deux de l'atelier de couverture du 29/10, la page d'un fil et le placement dans ses parties du 30/10, les fils de la programmation (`/schedule/tracks`), le changement de porteuse et de déposant du 31/10, clore et rouvrir un sujet du 01/11, réunir et séparer une séance commune du 01/11, ce qui a changé dans le programme du 01/11, les six de la régie du jour du 02/11, les cinq de l'assistance du 02/11, sept ajoutées ensuite sans que ce compte suive (101 constatées le 04/11), l'annulation par l'organisation du 04/11"
+            operations, 130,
+            "trente-sept routes de B4, dix-sept de B5, la suggestion d'intervenants et l'abandon de brouillon du 16/09, la correction par l'équipe du 17/09, les quatre des questions du public, les quatre des messages adressés et lus du 27/10, l'aperçu de l'annulation du 28/10, les cinq du jour J et les deux de l'atelier de couverture du 29/10, la page d'un fil et le placement dans ses parties du 30/10, les fils de la programmation (`/schedule/tracks`), le changement de porteuse et de déposant du 31/10, clore et rouvrir un sujet du 01/11, réunir et séparer une séance commune du 01/11, ce qui a changé dans le programme du 01/11, les six de la régie du jour du 02/11, les cinq de l'assistance du 02/11, sept ajoutées ensuite sans que ce compte suive (101 constatées le 04/11), l'annulation par l'organisation du 04/11, sept ajoutées ensuite sans que ce compte suive (109 constatées le 13/11), les vingt et une des webinaires du 13/11"
         );
     }
 

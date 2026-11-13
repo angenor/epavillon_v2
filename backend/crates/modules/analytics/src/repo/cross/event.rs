@@ -80,3 +80,44 @@ pub async fn echeance(conn: &mut PgConnection, call_id: Uuid) -> Result<Option<O
 
     Ok(instant)
 }
+
+/// `event.is_webinar()` : un non-webinaire se refuse comme un inexistant.
+pub async fn est_un_webinaire(conn: &mut PgConnection, event_id: Uuid) -> Result<bool> {
+    let oui = sqlx::query_scalar!(r#"SELECT event.is_webinar($1) AS "oui!""#, event_id)
+        .fetch_one(conn)
+        .await?;
+
+    Ok(oui)
+}
+
+pub struct ReglagesWebinaire {
+    pub provider: String,
+    pub teams_mode: Option<String>,
+    pub capacity: Option<i32>,
+    pub timezone: String,
+}
+
+impl ReglagesWebinaire {
+    /// Formulaire Teams externe : le site ne voit pas les inscrits.
+    pub fn inscription_externe(&self) -> bool {
+        self.provider == "teams" && self.teams_mode.as_deref() == Some("external")
+    }
+}
+
+pub async fn reglages_webinaire(
+    conn: &mut PgConnection,
+    event_id: Uuid,
+) -> Result<Option<ReglagesWebinaire>> {
+    let ligne = sqlx::query_as!(
+        ReglagesWebinaire,
+        r#"SELECT w.provider, w.teams_mode, w.capacity, e.timezone::text AS "timezone!"
+             FROM event.webinar_settings w
+             JOIN event.events e ON e.id = w.event_id
+            WHERE w.event_id = $1"#,
+        event_id
+    )
+    .fetch_optional(conn)
+    .await?;
+
+    Ok(ligne)
+}

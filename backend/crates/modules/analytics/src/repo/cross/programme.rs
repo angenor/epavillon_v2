@@ -179,3 +179,239 @@ pub async fn par_thematique(conn: &mut PgConnection, event_id: Uuid) -> Result<V
         })
         .collect())
 }
+
+// ---------------------------------------------------------------------------
+// Webinaires : les séances d'une édition et ce que le bilan SQL ne donne pas
+// ---------------------------------------------------------------------------
+
+pub async fn edition_de_seance(conn: &mut PgConnection, session_id: Uuid) -> Result<Option<Uuid>> {
+    let edition = sqlx::query_scalar!(
+        r#"SELECT event_id FROM programme.sessions WHERE id = $1"#,
+        session_id
+    )
+    .fetch_optional(conn)
+    .await?;
+
+    Ok(edition)
+}
+
+/// Une séance de webinaire telle que l'écran la situe.
+pub struct SeanceWebinaire {
+    pub id: Uuid,
+    pub starts_at: OffsetDateTime,
+    pub cancelled: bool,
+    pub held: bool,
+    pub phase: String,
+    /// Rang parmi les séances non annulées ; nul pour une annulée.
+    pub rank: Option<i64>,
+    pub registrations_open: bool,
+    /// Jours locaux avant la séance ; nul une fois tenue ou annulée.
+    pub days_left: Option<i32>,
+    pub duration_minutes: i32,
+    pub capacity: Option<i32>,
+}
+
+/// Les séances d'une édition (ou la seule `seule`), par date.
+///
+/// La phase suit la définition commune du lot : une séance produite par la
+/// règle porte pour `slug` sa date d'origine, ce qui la relie à son exception.
+pub async fn seances_webinaire(
+    conn: &mut PgConnection,
+    event_id: Uuid,
+    seule: Option<Uuid>,
+) -> Result<Vec<SeanceWebinaire>> {
+    let lignes = sqlx::query_as!(
+        SeanceWebinaire,
+        r#"SELECT x.id AS "id!", x.starts_at AS "starts_at!", x.annulee AS "cancelled!",
+                  x.tenue AS "held!", x.phase AS "phase!", x.rang AS "rank?",
+                  x.ouverte AS "registrations_open!", x.jours AS "days_left?",
+                  x.duree AS "duration_minutes!", x.capacity
+             FROM (
+               SELECT s.id, s.starts_at, s.capacity,
+                      s.status = 'cancelled' AS annulee,
+                      (s.status <> 'cancelled' AND s.ends_at < now()) AS tenue,
+                      CASE
+                        WHEN s.status = 'cancelled' THEN
+                             CASE WHEN EXISTS (SELECT 1 FROM event.webinar_date_exceptions x
+                                                WHERE x.event_id = s.event_id AND x.new_date IS NULL
+                                                  AND to_char(x.original_date, 'YYYY-MM-DD') = s.slug::text)
+                                  THEN 'removed' ELSE 'cancelled' END
+                        WHEN s.ends_at < now() THEN 'held'
+                        WHEN s.id = (SELECT n.id FROM programme.sessions n
+                                      WHERE n.event_id = s.event_id AND n.status <> 'cancelled'
+                                        AND n.ends_at >= now()
+                                      ORDER BY n.starts_at LIMIT 1) THEN 'next'
+                        WHEN s.status = 'postponed' OR EXISTS (SELECT 1 FROM event.webinar_date_exceptions x
+                                                WHERE x.event_id = s.event_id AND x.new_date IS NOT NULL
+                                                  AND to_char(x.original_date, 'YYYY-MM-DD') = s.slug::text)
+                             THEN 'postponed'
+                        WHEN s.published_at IS NULL THEN 'draft'
+                        ELSE 'upcoming'
+                      END AS phase,
+                      CASE WHEN s.status <> 'cancelled'
+                           THEN row_number() OVER (PARTITION BY s.status = 'cancelled'
+                                                   ORDER BY s.starts_at, s.id)
+                      END AS rang,
+                      (s.published_at IS NOT NULL
+                       AND (s.registration_opens_at IS NULL OR s.registration_opens_at <= now())) AS ouverte,
+                      CASE WHEN s.status <> 'cancelled' AND s.ends_at >= now()
+                           THEN GREATEST(0, (s.starts_at AT TIME ZONE s.timezone)::date
+                                          - (now() AT TIME ZONE s.timezone)::date)
+                      END AS jours,
+                      (extract(epoch FROM s.ends_at - s.starts_at) / 60)::int AS duree
+                 FROM programme.sessions s
+                WHERE s.event_id = $1
+             ) x
+            WHERE $2::uuid IS NULL OR x.id = $2
+            ORDER BY x.starts_at, x.id"#,
+        event_id,
+        seule
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(lignes)
+}
+
+/// Inscrits de la séance moins ceux de la précédente au même nombre de jours
+/// locaux avant J. Nul si la séance est tenue ou annulée, ou sans précédente.
+pub async fn avance_sur_precedente(
+    conn: &mut PgConnection,
+    session_id: Uuid,
+) -> Result<Option<i64>> {
+    let avance = sqlx::query_scalar!(
+        r#"WITH cur AS (
+               SELECT s.id, s.event_id, s.starts_at,
+                      GREATEST(0, (s.starts_at AT TIME ZONE s.timezone)::date
+                                - (now() AT TIME ZONE s.timezone)::date) AS d
+                 FROM programme.sessions s
+                WHERE s.id = $1 AND s.status <> 'cancelled' AND s.ends_at >= now()
+           ),
+           prev AS (
+               SELECT p.id, p.timezone, (p.starts_at AT TIME ZONE p.timezone)::date AS jour
+                 FROM programme.sessions p, cur
+                WHERE p.event_id = cur.event_id AND p.status <> 'cancelled'
+                  AND p.starts_at < cur.starts_at
+                ORDER BY p.starts_at DESC
+                LIMIT 1
+           )
+           SELECT (SELECT count(*) FROM programme.registrations r
+                    WHERE r.session_id = cur.id AND r.status <> 'cancelled')
+                - (SELECT count(*) FROM programme.registrations r
+                    WHERE r.session_id = prev.id AND r.status <> 'cancelled'
+                      AND prev.jour - (r.created_at AT TIME ZONE prev.timezone)::date >= cur.d)
+                  AS "avance!"
+             FROM cur, prev"#,
+        session_id
+    )
+    .fetch_optional(conn)
+    .await?;
+
+    Ok(avance)
+}
+
+/// Personnes du cycle selon le nombre de séances où elles se sont inscrites.
+pub struct Fidelite {
+    pub one: i64,
+    pub two: i64,
+    pub three_plus: i64,
+}
+
+pub async fn fidelite_du_cycle(conn: &mut PgConnection, event_id: Uuid) -> Result<Fidelite> {
+    let ligne = sqlx::query_as!(
+        Fidelite,
+        r#"SELECT count(*) FILTER (WHERE n = 1)  AS "one!",
+                  count(*) FILTER (WHERE n = 2)  AS "two!",
+                  count(*) FILTER (WHERE n >= 3) AS "three_plus!"
+             FROM (SELECT r.person_id, count(*) AS n
+                     FROM programme.registrations r
+                     JOIN programme.sessions s ON s.id = r.session_id
+                    WHERE s.event_id = $1 AND s.status <> 'cancelled' AND r.status <> 'cancelled'
+                    GROUP BY r.person_id) x"#,
+        event_id
+    )
+    .fetch_one(conn)
+    .await?;
+
+    Ok(ligne)
+}
+
+/// Une organisation déclarée, réponse libre regroupée par
+/// `platform.normalize_label` ; le nom affiché est la graphie la plus fréquente.
+pub struct OrganisationDeclaree {
+    pub name: String,
+    pub persons: i64,
+    pub registrations: i64,
+    pub present: i64,
+}
+
+pub async fn organisations(
+    conn: &mut PgConnection,
+    session_ids: &[Uuid],
+    limite: i64,
+) -> Result<Vec<OrganisationDeclaree>> {
+    let lignes = sqlx::query_as!(
+        OrganisationDeclaree,
+        r#"WITH n AS (
+               SELECT r.person_id,
+                      btrim(regexp_replace(r.answers ->> 'organization', '\s+', ' ', 'g')) AS nom,
+                      (r.joined_at IS NOT NULL OR r.status = 'attended') AS present
+                 FROM programme.registrations r
+                WHERE r.session_id = ANY($1) AND r.status <> 'cancelled'
+                  AND NULLIF(btrim(r.answers ->> 'organization'), '') IS NOT NULL
+           ),
+           c AS (SELECT n.*, platform.normalize_label(n.nom) AS cle FROM n)
+           SELECT (SELECT c2.nom FROM c c2 WHERE c2.cle = c.cle
+                    GROUP BY c2.nom ORDER BY count(*) DESC, c2.nom LIMIT 1) AS "name!",
+                  count(DISTINCT c.person_id)          AS "persons!",
+                  count(*)                             AS "registrations!",
+                  count(*) FILTER (WHERE c.present)    AS "present!"
+             FROM c
+            GROUP BY c.cle
+            ORDER BY count(DISTINCT c.person_id) DESC, count(*) DESC, c.cle
+            LIMIT $2"#,
+        session_ids,
+        limite
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(lignes)
+}
+
+/// Questions du public visibles, posées pour la séance.
+pub async fn questions(conn: &mut PgConnection, session_id: Uuid) -> Result<i64> {
+    let total = sqlx::query_scalar!(
+        r#"SELECT count(*) AS "total!" FROM programme.session_questions
+            WHERE session_id = $1 AND is_visible"#,
+        session_id
+    )
+    .fetch_one(conn)
+    .await?;
+
+    Ok(total)
+}
+
+/// Taxonomie de chaque question de profil (`options ->> 'taxonomy'`), sur les
+/// formulaires des séances : même choix de formulaire que
+/// `analytics.webinar_profile`.
+pub async fn taxonomies_des_champs(
+    conn: &mut PgConnection,
+    session_ids: &[Uuid],
+) -> Result<Vec<(String, String)>> {
+    let lignes = sqlx::query!(
+        r#"SELECT DISTINCT ON (f.code) f.code AS "champ!", f.options ->> 'taxonomy' AS "taxonomie!"
+             FROM programme.sessions s
+             JOIN programme.registration_form_fields f
+               ON f.form_id = COALESCE(s.registration_form_id,
+                                       (SELECT d.id FROM programme.registration_forms d
+                                         WHERE d.is_default AND d.event_id IS NULL))
+            WHERE s.id = ANY($1) AND f.options ? 'taxonomy'
+            ORDER BY f.code, f.sort_order"#,
+        session_ids
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(lignes.into_iter().map(|l| (l.champ, l.taxonomie)).collect())
+}

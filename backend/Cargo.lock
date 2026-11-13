@@ -348,6 +348,7 @@ dependencies = [
  "analytics",
  "async-trait",
  "content",
+ "contracts",
  "dotenvy",
  "engagement",
  "event",

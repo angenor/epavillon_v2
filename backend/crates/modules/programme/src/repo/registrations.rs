@@ -115,12 +115,13 @@ pub async fn inscrire(
     organization_id: Option<Uuid>,
     answers: &serde_json::Value,
     locale: &str,
+    via: Option<&str>,
 ) -> std::result::Result<serde_json::Value, sqlx::Error> {
     sqlx::query_scalar!(
         r#"WITH nouvelle AS (
                INSERT INTO programme.registrations
-                   (session_id, person_id, organization_id, answers, locale)
-               VALUES ($1, $2, $3, $4, $5)
+                   (session_id, person_id, organization_id, answers, locale, acquisition_via)
+               VALUES ($1, $2, $3, $4, $5, $6)
                RETURNING *
            )
            SELECT to_jsonb(nouvelle) - 'manage_token_hash' AS "ligne!" FROM nouvelle"#,
@@ -128,7 +129,8 @@ pub async fn inscrire(
         person_id,
         organization_id,
         answers,
-        locale
+        locale,
+        via
     )
     .fetch_one(conn)
     .await

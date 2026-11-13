@@ -6,6 +6,7 @@ pub mod admin_committee;
 pub mod admin_events;
 pub mod admin_tabs;
 pub mod admin_track_page;
+pub mod admin_webinars;
 pub mod openapi;
 pub mod planner;
 pub mod public;

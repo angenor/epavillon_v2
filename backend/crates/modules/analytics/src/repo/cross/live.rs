@@ -10,6 +10,7 @@
 use kernel::error::Result;
 use serde_json::Value;
 use sqlx::postgres::PgConnection;
+use std::collections::HashMap;
 use uuid::Uuid;
 
 use crate::domain::dashboard::EventIncident;
@@ -38,4 +39,28 @@ pub async fn incidents_actifs(
     .await?;
 
     Ok(lignes)
+}
+
+/// Présents rapprochés d'un rapport Teams importé, par séance. Une séance Teams
+/// absente de la table n'a pas de rapport : sa présence est inconnue (le clic
+/// « Rejoindre » n'en est pas une).
+pub async fn presents_rapport_teams(
+    conn: &mut PgConnection,
+    session_ids: &[Uuid],
+) -> Result<HashMap<Uuid, i64>> {
+    let lignes = sqlx::query!(
+        r#"SELECT m.session_id AS "session_id!", count(DISTINCT sg.registration_id) AS "presents!"
+             FROM live.meetings m
+             JOIN live.attendance_segments sg ON sg.meeting_id = m.id AND sg.source = 'teams_report'
+            WHERE m.session_id = ANY($1)
+            GROUP BY m.session_id"#,
+        session_ids
+    )
+    .fetch_all(conn)
+    .await?;
+
+    Ok(lignes
+        .into_iter()
+        .map(|l| (l.session_id, l.presents))
+        .collect())
 }
