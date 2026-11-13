@@ -822,7 +822,7 @@ export function useApi() {
     // -----------------------------------------------------------------------
     adminIncidents: createAdminIncidentsApi(deps),
     adminRegie: createAdminRegieApi(deps),
-    /** Back-office des webinaires : `pending()` tant que l'API n'existe pas. */
+    /** Back-office des webinaires (13/11). */
     adminWebinars: createAdminWebinarsApi(deps),
     adminJournal: createAdminJournalApi(deps),
     /** Envois de courriels du back-office, bornés à l'édition (règle n° 8). */

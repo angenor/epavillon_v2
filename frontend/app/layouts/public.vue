@@ -79,19 +79,23 @@ async function signOut(): Promise<void> {
  * doubler d'une entrée de menu occupe la place d'une destination réelle.
  *
  * « PROGRAMMATIONS » AU PLURIEL, et c'est une page à part entière : elle porte
- * les programmes de TOUTES les éditions, celui de la COP31 comme le cycle de
- * webinaires PACO. L'appel à propositions, lui, reste une section de la page de
+ * les programmes de TOUTES les éditions des COP ; les webinaires ont leur
+ * rubrique depuis le 13/11. L'appel à propositions, lui, reste une section de la page de
  * l'édition en cours — il n'y en a qu'un par édition (règle métier n° 5), il n'a
  * donc pas de liste à lui.
  *
  * La leçon vient du prompt A2 : un écran qui répond à toutes ses exigences peut
  * rester inatteignable, et cela ne se voit qu'en refaisant le chemin.
  */
-const mainNav: NavItem[] = [
+const features = useFeatureStore()
+// Les webinaires n'ont pas d'entrée tant que leur drapeau est éteint (13/11) :
+// la barre n'annonce pas un espace que personne n'a encore ouvert.
+const mainNav = computed<NavItem[]>(() => [
   { labelKey: 'nav.main.programme', to: '/programmations' },
+  ...(features.isEnabled('webinars.enabled') ? [{ labelKey: 'nav.main.webinars', to: '/webinaires' }] : []),
   { labelKey: 'nav.main.community', to: '/communaute' },
   { labelKey: 'nav.main.negotiations', to: '/negociations' },
-]
+])
 
 const space = useAccountSpace()
 const seen = useWorkspaceSeen()

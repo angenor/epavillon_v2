@@ -3245,6 +3245,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/sessions/{session_id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description `TeamsAttendanceImport` → `AttendanceImportResult`. Les lignes du rapport de présence Teams, déjà lues par le site, deviennent des passages (`live.attendance_segments`, source `teams_report`), rapprochés des inscriptions de la séance par l'adresse ; la présence de chaque inscription rapprochée suit (`programme.record_attendance`). Organisateurs, présentateurs, lignes sans heure d'entrée et doublons sont ignorés.
+         *
+         *     **Réimporter remplace** l'import précédent. Le bilan est gardé sur la réunion (`provider_payload.attendance_report`). Sans réunion (mode `external`), une réunion Teams sans lien est posée pour porter la présence.
+         *
+         *     Exige `live.meeting.manage` sur l'édition. **404** si la séance n'est pas d'un webinaire. `CONFLICT` (409) si elle se tient sur Zoom, `LIVE_MEETING_CANCELLED` (409) si elle est annulée, 422 pour une autre source ou plus de 10 000 lignes.
+         */
+        post: operations["admin_seance_presence_importer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/sessions/{session_id}/meeting": {
         parameters: {
             query?: never;
@@ -3303,6 +3326,29 @@ export interface paths {
          *     Exige `live.meeting.manage` sur l'édition. **404** sans réunion. `LIVE_ZOOM_UNAVAILABLE` (503) si Zoom n'est pas configuré.
          */
         post: operations["admin_seance_reunion_envoyer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sessions/{session_id}/meeting/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * @description `TeamsMeetingPayload` → `WebinarSessionConnection` (variante `teams`). La séance d'un webinaire se tient sur Teams, avec ce lien de connexion (`null` : à coller plus tard) ; `teams_registration_url`, hors contrat, colle le formulaire Microsoft d'une séance en mode `external` (absent : celui du cycle). Une réunion Zoom à venir est supprimée chez Zoom **sans avis à ses inscrits**, dont le lien du site reste valable. Aucun appel à Microsoft : `sync_status = not_required`.
+         *
+         *     Le lien n'est jamais rendu par une lecture publique : seul l'accès d'un inscrit (`GET /sessions/{id}/meeting/access`) le donne. Le choix vaut pour la séance : un changement de plateforme du cycle ne le défait pas.
+         *
+         *     Exige `live.meeting.manage` sur l'édition (portée `webinars` comprise). **404** si la séance n'est pas d'un webinaire. `LIVE_MEETING_CANCELLED` (409) séance annulée, `CONFLICT` (409) séance commencée sur Zoom, 422 lien mal formé.
+         */
+        put: operations["admin_seance_reunion_teams"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3869,6 +3915,386 @@ export interface paths {
          * @description `EditionTabResult`. Retirer un lieu emporte ses salles par cascade ; les séances qui s'y tenaient **ne disparaissent pas**, elles retournent au panneau « à placer ». `sessions_detached` les compte, **avant** l'ordre de suppression : après, le lien n'existe plus et le chiffre serait toujours zéro. Le corps de la requête est **ignoré** — l'édition vient de l'ascendance du lieu.
          */
         delete: operations["admin_lieu_supprimer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSessionDetail` : la séance, sa réunion, sa présence, son replay, ses panélistes. */
+        get: operations["admin_seance_webinaire_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSessionContent` : le contenu de la page publique de la séance, et ce qu'elle reprend du webinaire. */
+        get: operations["admin_seance_webinaire_contenu"];
+        /** @description `WebinarSessionContentPayload` → `WebinarSessionContent`. Écriture totale. Un titre donné publie la séance (inscriptions ouvertes) ; sans titre, elle reste un brouillon. Le contexte est assaini. `banner_asset_id` est sans effet : le modèle n'a pas d'image propre à une séance. */
+        put: operations["admin_seance_webinaire_enregistrer_contenu"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/registrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarRegistrantPage`, cinquante par page. `filter` : une clé de `RegistrantFilter` ; `filters` ne porte que celles qui ont un sens pour la séance. */
+        get: operations["admin_seance_webinaire_inscrits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/registrants.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarCsvExport` : les inscrits de la séance en CSV (BOM UTF-8, point-virgule). */
+        get: operations["admin_seance_webinaire_inscrits_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/registrants/{registration_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description `ResendToRegistrantPayload` → `{ sent: boolean }`. `link` : le courriel de confirmation repart avec un lien personnel neuf (l'ancien cesse de valoir). `replay` : l'avis de replay repart à cette personne seule. */
+        post: operations["admin_seance_webinaire_renvoyer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description `RescheduleWebinarSessionPayload` → `WebinarSessionRow`. La séance bouge tout de suite ; née de la règle, sa date est consignée en exception (module event). Une séance tenue ou retirée rend 409. `notify_registrants` est sans effet : le courriel suit tout changement de créneau (module engagement). */
+        patch: operations["admin_seance_webinaire_deplacer"];
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/speakers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSpeaker[]`, dans l'ordre réglé. */
+        get: operations["admin_seance_webinaire_panelistes"];
+        put?: never;
+        /** @description `AddWebinarSpeakerPayload` → `WebinarSpeaker`. Une personne déjà invitée (sa ligne est recopiée) ou une nouvelle. `photo_asset_id` et `send_link` sont sans effet ici (modules média et live). 409 si la personne intervient déjà avec ce rôle. */
+        post: operations["admin_seance_webinaire_ajouter_paneliste"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/speakers/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description `{ speaker_ids }` → `WebinarSpeaker[]` dans le nouvel ordre ; les absents de la liste passent après. */
+        put: operations["admin_seance_webinaire_ordonner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/speakers/{speaker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description → `{ removed: boolean }`. */
+        delete: operations["admin_seance_webinaire_retirer_paneliste"];
+        options?: never;
+        head?: never;
+        /** @description `UpdateWebinarSpeakerPayload` → `WebinarSpeaker`. Seuls les champs présents changent. */
+        patch: operations["admin_seance_webinaire_modifier_paneliste"];
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSessionStats` : bilan d'une séance de webinaire, calculé par `analytics.webinar_session_stats`. Exige `event.webinar.manage` sur l'édition de la séance. */
+        get: operations["admin_webinaire_bilan_de_seance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-sessions/{session_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description → `WebinarSessionRow`. Retire (annule) une séance à venir ; née de la règle, sa date est consignée retirée et se rétablit par `POST /admin/webinars/{event_id}/occurrences/{original_date}/restore`. */
+        post: operations["admin_seance_webinaire_retirer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinar-speakers/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSpeakerCandidate[]` : les personnes déjà invitées dans un webinaire, la plus récente apparition de chacune, vingt au plus. */
+        get: operations["admin_webinaires_candidats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarListScreen` : tous les webinaires (cycles et réunions ponctuelles), leur frise de phases, l'état Zoom le plus grave des séances à venir, leurs décomptes et les alertes. Gardée par `event.webinar.manage` en portée `webinars` (ou globale). */
+        get: operations["admin_webinaires_lister"];
+        put?: never;
+        /** @description `CreateWebinarPayload` → `WebinarCreated`. Un cycle crée sa série (`webinar_series`) et son édition ; une réunion ponctuelle rejoint la série partagée. Édition en ligne, sans pavillon, en brouillon ; réglages, dates retirées. Émet `event.webinar.scheduled` : les séances sont créées par le module programme, d'où `session_count` calculé sur la règle. `with_reminders` est lu sans effet ici (rappels : module engagement). */
+        post: operations["admin_webinaires_creer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description `WebinarSchedule` → `WebinarOccurrence[]` : les séances qu'une règle produit (`event.webinar_rule_occurrences`), sans exception ni séance, avant l'enregistrement. */
+        post: operations["admin_webinaires_apercu"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarDetail` : réglages, règle, connexion, partenaires, liens de partage, décomptes, alertes. Un événement qui n'est pas un webinaire rend 404. */
+        get: operations["admin_webinaire_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description `UpdateWebinarPayload` → `WebinarDetail`. Seuls les champs présents changent ; `null` efface un champ facultatif. Une règle ou une connexion changée émet `event.webinar.scheduled` : les séances futures sont recalées, leurs réunions suivent. `banner_asset_id` est ignoré : l'image se pose par les routes du module média. */
+        patch: operations["admin_webinaire_modifier"];
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/occurrences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarOccurrence[]` : `event.webinar_occurrences`, la règle et ses exceptions ; une date retirée reste, sans instants ni rang. */
+        get: operations["admin_webinaire_occurrences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/occurrences/{original_date}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description → `WebinarSessionRow`. Lève l'exception d'une date (retirée ou déplacée) et émet `event.webinar.scheduled` : la séance revient à la règle. La ligne rendue porte les instants de la règle ; 409 si la séance n'a pas encore été créée par le recalage. */
+        post: operations["admin_webinaire_retablir_date"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/registrants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarCyclePeoplePage` : une ligne par personne, une marque par séance publiée. `filter` : `all`, `loyal` (deux séances ou plus), `single`. */
+        get: operations["admin_webinaire_personnes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/registrants.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarCsvExport` : les personnes du cycle en CSV (BOM UTF-8, point-virgule), une colonne par séance. */
+        get: operations["admin_webinaire_personnes_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSessionRow[]` : toutes les séances du webinaire, retirées et annulées comprises, avec leur phase, leur rang, l'état de leur réunion et leurs décomptes. */
+        get: operations["admin_webinaire_seances"];
+        put?: never;
+        /** @description `AddWebinarSessionPayload` → `WebinarSessionRow`. Une séance hors règle, en brouillon, dans la salle en ligne ; le recalage du cycle ne la touche jamais. */
+        post: operations["admin_webinaire_ajouter_seance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/speakers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSpeakerGroup[]` : les panélistes, séance par séance. */
+        get: operations["admin_webinaire_panelistes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/webinars/{event_id}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarCycleStats` : bilan d'un cycle de webinaires (ou d'un ponctuel), calculé par `analytics.webinar_cycle_stats`. Exige `event.webinar.manage` sur l'édition. */
+        get: operations["admin_webinaire_bilan_du_cycle"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -7779,6 +8205,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webinars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarListPage` : les séances à venir (ouvertes, et occurrences prévues sans page) des webinaires listés, et les cartes des cycles listés. */
+        get: operations["webinaires_liste"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webinars/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarCyclePage`. 404 : cycle inconnu, non publié, ou réunion ponctuelle (elle n'a pas de page de cycle). Un cycle non listé reste accessible par son adresse. */
+        get: operations["webinaires_cycle"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/webinars/{slug}/sessions/{session}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `WebinarSessionPage`. `{slug}` : le cycle ou la réunion ponctuelle ; `{session}` : l'adresse de la séance. 404 : inconnue ou non publiée. */
+        get: operations["webinaires_seance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8395,6 +8872,8 @@ export interface components {
              * @description Organisation déclarée par l'inscrit, quand il y en a une.
              */
             organization_id?: string | null;
+            /** @description Lien de partage suivi (`?via=linkedin`), lu dans l'adresse par le site. */
+            via?: string | null;
         };
         /**
          * @description La liste des journées spéciales — `SessionTracksPayload`.
@@ -18493,6 +18972,79 @@ export interface operations {
             };
         };
     };
+    admin_seance_presence_importer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance d'un webinaire */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description TeamsAttendanceImport */
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description AttendanceImportResult */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Périmètre vide ou permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance inconnue, hors périmètre, ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description CONFLICT ou LIVE_MEETING_CANCELLED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Source ou volume refusés */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     admin_seance_reunion_lire: {
         parameters: {
             query?: never;
@@ -18742,6 +19294,79 @@ export interface operations {
             };
             /** @description LIVE_ZOOM_UNAVAILABLE */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_reunion_teams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance d'un webinaire */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description TeamsMeetingPayload */
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSessionConnection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Périmètre vide ou permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance inconnue, hors périmètre, ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description LIVE_MEETING_CANCELLED ou CONFLICT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lien mal formé */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20438,6 +21063,1207 @@ export interface operations {
                 };
             };
             /** @description Lieu inexistant **ou hors périmètre** — indiscernables */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionDetail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_contenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionContent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_enregistrer_contenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSessionContent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Valeur refusée */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_inscrits: {
+        parameters: {
+            query?: {
+                /** @description RegistrantFilter */
+                filter?: string;
+                /** @description Nom, adresse, organisation */
+                q?: string;
+                /** @description Page, à partir de 1 */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarRegistrantPage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_inscrits_csv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarCsvExport */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_renvoyer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+                /** @description Inscription */
+                registration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description { sent: boolean } */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inscription absente de cette séance */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Inscription annulée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_deplacer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSessionRow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance tenue ou retirée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_panelistes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSpeaker[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_ajouter_paneliste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSpeaker */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Déjà intervenant avec ce rôle */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Valeur refusée */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_ordonner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSpeaker[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Séance inconnue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_retirer_paneliste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+                /** @description Ligne du panéliste */
+                speaker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description objet `{ removed }` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Séance inconnue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_modifier_paneliste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+                /** @description Ligne du panéliste */
+                speaker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSpeaker */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inconnu */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_bilan_de_seance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance du webinaire */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionStats */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session, ou session close */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description `event.webinar.manage` absente sur l'édition de la séance */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance inexistante ou hors d'un webinaire : indiscernables */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_seance_webinaire_retirer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Séance */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionRow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistante ou pas d'un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance tenue ou déjà retirée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaires_candidats: {
+        parameters: {
+            query?: {
+                /** @description Nom ou organisation */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSpeakerCandidate[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaires_lister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarListScreen */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaires_creer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarCreated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Règle, fuseau, connexion ou titre invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaires_apercu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarOccurrence[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Règle ou fuseau invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarDetail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_modifier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarDetail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Adresse déjà prise */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Valeur refusée, sur son champ */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_occurrences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarOccurrence[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_retablir_date: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+                /** @description Date produite par la règle, AAAA-MM-JJ */
+                original_date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionRow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Aucune exception à cette date */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Séance pas encore créée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_personnes: {
+        parameters: {
+            query?: {
+                /** @description CyclePeopleFilter */
+                filter?: string;
+                /** @description Nom, adresse, organisation */
+                q?: string;
+                /** @description Page, à partir de 1 */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarCyclePeoplePage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_personnes_csv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarCsvExport */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_seances: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionRow[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Permission absente */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_ajouter_seance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description WebinarSessionRow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Date ou heure invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_panelistes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSpeakerGroup[] */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inexistant ou pas un webinaire */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_webinaire_bilan_du_cycle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Édition du webinaire */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarCycleStats */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session, ou session close */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description `event.webinar.manage` absente sur l'édition */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Édition inexistante ou qui n'est pas un webinaire : indiscernables */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -29610,6 +31436,92 @@ export interface operations {
                 };
             };
             /** @description Jeton non configuré : la route n'est pas montée */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    webinaires_liste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarListPage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    webinaires_cycle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Adresse du cycle */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarCyclePage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inconnu, non publié ou ponctuel */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    webinaires_seance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Adresse du webinaire */
+                slug: string;
+                /** @description Adresse de la séance */
+                session: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description WebinarSessionPage */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Inconnue ou non publiée */
             404: {
                 headers: {
                     [name: string]: unknown;

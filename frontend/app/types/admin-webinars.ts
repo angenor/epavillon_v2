@@ -1,8 +1,8 @@
 /**
- * BACK-OFFICE DES WEBINAIRES : le contrat que l'API suivra.
+ * BACK-OFFICE DES WEBINAIRES : les formes que l'API sert (13/11/2026).
  *
- * Écrit avant l'API (12/11/2026) : le front lit `mocks/admin-webinars.ts` par
- * `pending()` et le lot backend reprend ces formes telles quelles. Plan et
+ * Écrit avant l'API, servi depuis le 13/11 ; `mocks/admin-webinars.ts` ne sert
+ * plus qu'aux tests et au travail hors ligne. Plan et
  * représentation : `docs/progression/ecrans/webinaires.md`. Maquette :
  * `docs/maquettes/webinaires/back-office.html`.
  *
@@ -25,7 +25,7 @@
  *   POST   /webinars/{event_id}/sessions              AddWebinarSessionPayload → WebinarSessionRow
  *   GET    /webinars/{event_id}/speakers              → WebinarSpeakerGroup[]
  *   GET    /webinars/{event_id}/registrants           ?filter&q&page → WebinarCyclePeoplePage
- *   GET    /webinars/{event_id}/registrants.csv       → text/csv (BOM UTF-8, point-virgule)
+ *   GET    /webinars/{event_id}/registrants.csv       → WebinarCsvExport (CSV en JSON : BOM UTF-8, point-virgule)
  *   GET    /webinars/{event_id}/stats                 → WebinarCycleStats
  *   GET    /webinar-sessions/{session_id}             → WebinarSessionDetail
  *   PATCH  /webinar-sessions/{session_id}/schedule    RescheduleWebinarSessionPayload → WebinarSessionRow
@@ -39,12 +39,13 @@
  *   PUT    /webinar-sessions/{session_id}/speakers/order { speaker_ids } → WebinarSpeaker[]
  *   GET    /webinar-speakers/candidates               ?q → WebinarSpeakerCandidate[]
  *   GET    /webinar-sessions/{session_id}/registrants ?filter&q&page → WebinarRegistrantPage
- *   GET    /webinar-sessions/{session_id}/registrants.csv → text/csv
- *   POST   /webinar-sessions/{session_id}/registrants/{registration_id}/resend ResendToRegistrantPayload
+ *   GET    /webinar-sessions/{session_id}/registrants.csv → WebinarCsvExport
+ *   POST   /webinar-sessions/{session_id}/registrants/{registration_id}/resend ResendToRegistrantPayload → { sent }
  *   GET    /webinar-sessions/{session_id}/stats       → WebinarSessionStats
  *   PUT    /sessions/{session_id}/meeting/teams       TeamsMeetingPayload → WebinarSessionConnection
  *   POST   /sessions/{session_id}/attendance          TeamsAttendanceImport → AttendanceImportResult
- * Réutilisées : `PUT /meetings/{session_id}` (relance Zoom, celle de la régie),
+ * Réutilisées : `POST /admin/sessions/{session_id}/meeting` (création ou relance
+ * Zoom), `/meeting/push`, `/meeting/host` (celles de la régie),
  * `GET|POST /admin/mailings` (courriels de l'événement du webinaire).
  */
 import type { ParticipationMode, EventStatus } from '~/types/event/edition'

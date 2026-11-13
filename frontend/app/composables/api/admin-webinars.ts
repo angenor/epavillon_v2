@@ -1,8 +1,6 @@
 /**
- * Back-office des webinaires : sa part de `useApi()`. L'API n'existe pas encore :
- * tout passe par `pending()` (données d'exemple, et le bandeau le dit). Le chemin
- * de chaque appel est la route attendue, documentée dans `types/admin-webinars.ts`.
- * À l'arrivée de l'API : `call` pour les lectures, `send` pour les écritures.
+ * Back-office des webinaires : sa part de `useApi()`, servie depuis le 13/11.
+ * Les formes et les routes sont décrites dans `types/admin-webinars.ts`.
  */
 import type {
   AddWebinarSessionPayload,
@@ -37,74 +35,72 @@ import type {
   WebinarSpeakerGroup,
 } from '~/types/admin-webinars'
 import type { EventId, SessionId, Uuid } from '~/types/shared'
+import type { ApiTransport } from './proposal-review'
 
-type Mocks = typeof import('~/mocks')
-type Pending = <T>(path: string, fromMocks: (m: Mocks) => T | Promise<T>, kind?: 'read' | 'write') => Promise<T>
-
-export function createAdminWebinarsApi({ pending }: { pending: Pending }) {
+export function createAdminWebinarsApi({ call, send }: Pick<ApiTransport, 'call' | 'send'>) {
   const w = (eventId: EventId): string => `/admin/webinars/${eventId}`
   const s = (sessionId: SessionId): string => `/admin/webinar-sessions/${sessionId}`
 
   return {
-    list: (): Promise<WebinarListScreen> => pending('/admin/webinars', (m) => m.webinarAdminList()),
+    list: (): Promise<WebinarListScreen> => call('/admin/webinars', (m) => m.webinarAdminList()),
     /** Aperçu des séances d'une règle, avant création (`event.webinar_rule_occurrences`). */
     preview: (payload: WebinarSchedule): Promise<WebinarOccurrence[]> =>
-      pending('/admin/webinars/preview', (m) => m.webinarPreview(payload)),
+      send('/admin/webinars/preview', payload, (m) => m.webinarPreview(payload)),
     create: (payload: CreateWebinarPayload): Promise<WebinarCreated> =>
-      pending('/admin/webinars', (m) => m.webinarCreate(payload), 'write'),
+      send('/admin/webinars', payload, (m) => m.webinarCreate(payload)),
 
-    detail: (eventId: EventId): Promise<WebinarDetail> => pending(w(eventId), (m) => m.webinarAdminDetail(eventId)),
+    detail: (eventId: EventId): Promise<WebinarDetail> => call(w(eventId), (m) => m.webinarAdminDetail(eventId)),
     update: (eventId: EventId, payload: UpdateWebinarPayload): Promise<WebinarDetail> =>
-      pending(w(eventId), (m) => m.webinarAdminUpdate(eventId, payload), 'write'),
+      send(w(eventId), payload, (m) => m.webinarAdminUpdate(eventId, payload), 'PATCH'),
     occurrences: (eventId: EventId): Promise<WebinarOccurrence[]> =>
-      pending(`${w(eventId)}/occurrences`, (m) => m.webinarOccurrences(eventId)),
+      call(`${w(eventId)}/occurrences`, (m) => m.webinarOccurrences(eventId)),
     restoreOccurrence: (eventId: EventId, originalDate: string): Promise<WebinarSessionRow> =>
-      pending(`${w(eventId)}/occurrences/${originalDate}/restore`, (m) => m.webinarRestore(eventId, originalDate), 'write'),
-    sessions: (eventId: EventId): Promise<WebinarSessionRow[]> => pending(`${w(eventId)}/sessions`, (m) => m.webinarSessions(eventId)),
+      send(`${w(eventId)}/occurrences/${originalDate}/restore`, {}, (m) => m.webinarRestore(eventId, originalDate)),
+    sessions: (eventId: EventId): Promise<WebinarSessionRow[]> => call(`${w(eventId)}/sessions`, (m) => m.webinarSessions(eventId)),
     addSession: (eventId: EventId, payload: AddWebinarSessionPayload): Promise<WebinarSessionRow> =>
-      pending(`${w(eventId)}/sessions`, (m) => m.webinarAddSession(eventId, payload), 'write'),
+      send(`${w(eventId)}/sessions`, payload, (m) => m.webinarAddSession(eventId, payload)),
     speakerGroups: (eventId: EventId): Promise<WebinarSpeakerGroup[]> =>
-      pending(`${w(eventId)}/speakers`, (m) => m.webinarSpeakerGroups(eventId)),
+      call(`${w(eventId)}/speakers`, (m) => m.webinarSpeakerGroups(eventId)),
     people: (eventId: EventId, filter: CyclePeopleFilter, q: string, page: number): Promise<WebinarCyclePeoplePage> =>
-      pending(`${w(eventId)}/registrants`, (m) => m.webinarCyclePeople(eventId, filter, q, page)),
+      call(`${w(eventId)}/registrants`, (m) => m.webinarCyclePeople(eventId, filter, q, page), { filter, q: q || undefined, page }),
     peopleCsv: (eventId: EventId): Promise<WebinarCsvExport> =>
-      pending(`${w(eventId)}/registrants.csv`, (m) => m.webinarCyclePeopleCsv(eventId)),
-    stats: (eventId: EventId): Promise<WebinarCycleStats> => pending(`${w(eventId)}/stats`, (m) => m.webinarCycleStats(eventId)),
+      call(`${w(eventId)}/registrants.csv`, (m) => m.webinarCyclePeopleCsv(eventId)),
+    stats: (eventId: EventId): Promise<WebinarCycleStats> => call(`${w(eventId)}/stats`, (m) => m.webinarCycleStats(eventId)),
 
-    session: (sessionId: SessionId): Promise<WebinarSessionDetail> => pending(s(sessionId), (m) => m.webinarSessionDetail(sessionId)),
+    session: (sessionId: SessionId): Promise<WebinarSessionDetail> => call(s(sessionId), (m) => m.webinarSessionDetail(sessionId)),
     reschedule: (sessionId: SessionId, payload: RescheduleWebinarSessionPayload): Promise<WebinarSessionRow> =>
-      pending(`${s(sessionId)}/schedule`, (m) => m.webinarReschedule(sessionId, payload), 'write'),
+      send(`${s(sessionId)}/schedule`, payload, (m) => m.webinarReschedule(sessionId, payload), 'PATCH'),
     withdraw: (sessionId: SessionId): Promise<WebinarSessionRow> =>
-      pending(`${s(sessionId)}/withdraw`, (m) => m.webinarWithdraw(sessionId), 'write'),
+      send(`${s(sessionId)}/withdraw`, {}, (m) => m.webinarWithdraw(sessionId)),
     content: (sessionId: SessionId): Promise<WebinarSessionContent> =>
-      pending(`${s(sessionId)}/content`, (m) => m.webinarSessionContent(sessionId)),
+      call(`${s(sessionId)}/content`, (m) => m.webinarSessionContent(sessionId)),
     saveContent: (sessionId: SessionId, payload: WebinarSessionContentPayload): Promise<WebinarSessionContent> =>
-      pending(`${s(sessionId)}/content`, (m) => m.webinarSaveSessionContent(sessionId, payload), 'write'),
+      send(`${s(sessionId)}/content`, payload, (m) => m.webinarSaveSessionContent(sessionId, payload), 'PUT'),
     speakers: (sessionId: SessionId): Promise<WebinarSpeaker[]> =>
-      pending(`${s(sessionId)}/speakers`, (m) => m.webinarSessionSpeakers(sessionId)),
+      call(`${s(sessionId)}/speakers`, (m) => m.webinarSessionSpeakers(sessionId)),
     addSpeaker: (sessionId: SessionId, payload: AddWebinarSpeakerPayload): Promise<WebinarSpeaker> =>
-      pending(`${s(sessionId)}/speakers`, (m) => m.webinarAddSpeaker(sessionId, payload), 'write'),
+      send(`${s(sessionId)}/speakers`, payload, (m) => m.webinarAddSpeaker(sessionId, payload)),
     updateSpeaker: (sessionId: SessionId, speakerId: Uuid, payload: UpdateWebinarSpeakerPayload): Promise<WebinarSpeaker> =>
-      pending(`${s(sessionId)}/speakers/${speakerId}`, (m) => m.webinarUpdateSpeaker(sessionId, speakerId, payload), 'write'),
+      send(`${s(sessionId)}/speakers/${speakerId}`, payload, (m) => m.webinarUpdateSpeaker(sessionId, speakerId, payload), 'PATCH'),
     removeSpeaker: (sessionId: SessionId, speakerId: Uuid): Promise<{ removed: boolean }> =>
-      pending(`${s(sessionId)}/speakers/${speakerId}`, (m) => m.webinarRemoveSpeaker(sessionId, speakerId), 'write'),
+      send(`${s(sessionId)}/speakers/${speakerId}`, {}, (m) => m.webinarRemoveSpeaker(sessionId, speakerId), 'DELETE'),
     reorderSpeakers: (sessionId: SessionId, speakerIds: Uuid[]): Promise<WebinarSpeaker[]> =>
-      pending(`${s(sessionId)}/speakers/order`, (m) => m.webinarReorderSpeakers(sessionId, speakerIds), 'write'),
+      send(`${s(sessionId)}/speakers/order`, { speaker_ids: speakerIds }, (m) => m.webinarReorderSpeakers(sessionId, speakerIds), 'PUT'),
     speakerCandidates: (q: string): Promise<WebinarSpeakerCandidate[]> =>
-      pending('/admin/webinar-speakers/candidates', (m) => m.webinarSpeakerCandidates(q)),
+      call('/admin/webinar-speakers/candidates', (m) => m.webinarSpeakerCandidates(q), { q }),
     registrants: (sessionId: SessionId, filter: RegistrantFilter, q: string, page: number): Promise<WebinarRegistrantPage> =>
-      pending(`${s(sessionId)}/registrants`, (m) => m.webinarRegistrants(sessionId, filter, q, page)),
+      call(`${s(sessionId)}/registrants`, (m) => m.webinarRegistrants(sessionId, filter, q, page), { filter, q: q || undefined, page }),
     registrantsCsv: (sessionId: SessionId): Promise<WebinarCsvExport> =>
-      pending(`${s(sessionId)}/registrants.csv`, (m) => m.webinarRegistrantsCsv(sessionId)),
+      call(`${s(sessionId)}/registrants.csv`, (m) => m.webinarRegistrantsCsv(sessionId)),
     resend: (sessionId: SessionId, registrationId: Uuid, payload: ResendToRegistrantPayload): Promise<{ sent: boolean }> =>
-      pending(`${s(sessionId)}/registrants/${registrationId}/resend`, (m) => m.webinarResend(sessionId, registrationId), 'write'),
+      send(`${s(sessionId)}/registrants/${registrationId}/resend`, payload, (m) => m.webinarResend(sessionId, registrationId)),
     sessionStats: (sessionId: SessionId): Promise<WebinarSessionStats> =>
-      pending(`${s(sessionId)}/stats`, (m) => m.webinarSessionStats(sessionId)),
+      call(`${s(sessionId)}/stats`, (m) => m.webinarSessionStats(sessionId)),
 
     setTeamsLink: (sessionId: SessionId, payload: TeamsMeetingPayload): Promise<WebinarSessionConnection> =>
-      pending(`/admin/sessions/${sessionId}/meeting/teams`, (m) => m.webinarSetTeams(sessionId, payload), 'write'),
+      send(`/admin/sessions/${sessionId}/meeting/teams`, payload, (m) => m.webinarSetTeams(sessionId, payload), 'PUT'),
     /** Les lignes du rapport sont lues dans le navigateur (`utils/teams-attendance.ts`) : seul le résultat part. */
     importAttendance: (sessionId: SessionId, payload: TeamsAttendanceImport): Promise<AttendanceImportResult> =>
-      pending(`/admin/sessions/${sessionId}/attendance`, (m) => m.webinarImportAttendance(sessionId, payload), 'write'),
+      send(`/admin/sessions/${sessionId}/attendance`, payload, (m) => m.webinarImportAttendance(sessionId, payload)),
   }
 }
