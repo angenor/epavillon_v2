@@ -95,6 +95,20 @@ pub struct SeancePourRappel {
     /// `lc_time`, réglage du serveur qu'aucun test ne contrôle.
     pub debut_local: String,
     pub status: String,
+    /// Séance d'un webinaire : sa page est `/webinaires/…`, pas `/programmations/…`.
+    pub webinaire: bool,
+}
+
+impl SeancePourRappel {
+    /// **Un chemin RELATIF, jamais une adresse absolue** (FR-091) : la base
+    /// vérifie `link_path ~ '^/'`.
+    pub fn chemin(&self) -> String {
+        if self.webinaire {
+            format!("/webinaires/{}/{}", self.event_slug, self.slug)
+        } else {
+            format!("/programmations/{}/{}", self.event_slug, self.slug)
+        }
+    }
 }
 
 pub async fn seance_pour_rappel(
@@ -111,7 +125,8 @@ pub async fn seance_pour_rappel(
                   to_char(s.starts_at AT TIME ZONE s.timezone,
                           CASE WHEN $2 LIKE 'en%' THEN 'YYYY-MM-DD "at" HH24:MI'
                                ELSE 'DD/MM/YYYY "à" HH24"h"MI' END) AS "debut_local!",
-                  s.status::text AS "status!"
+                  s.status::text AS "status!",
+                  event.is_webinar(e.id) AS "webinaire!"
              FROM programme.sessions s
              JOIN event.events e ON e.id = s.event_id
             WHERE s.id = $1"#,
@@ -129,6 +144,7 @@ pub async fn seance_pour_rappel(
         timezone: l.timezone,
         debut_local: l.debut_local,
         status: l.status,
+        webinaire: l.webinaire,
     }))
 }
 

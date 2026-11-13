@@ -1905,5 +1905,9 @@ CREATE TRIGGER tg_attendance_segments_record
 -- de ceux des COP. Sans valeur, ils partagent l'hôte des activités.
 INSERT INTO platform.settings (key, value, description) VALUES
     ('live.zoom.webinar_host_user', 'null',
-     'Compte hôte Zoom des séances de webinaires (identifiant ou adresse). null : l''hôte des activités des COP.')
+     'Compte hôte Zoom des séances de webinaires (identifiant ou adresse). null : l''hôte des activités des COP.'),
+    -- Éteint : la portée « report:read » de l'application Zoom n'est pas
+    -- vérifiée. Sans elle, la présence ne vient que des webhooks.
+    ('live.zoom.attendance_report', 'false',
+     'Vrai : après une séance de webinaire Zoom, la présence est relue dans le rapport des participants (portée report:read requise).')
 ON CONFLICT (key) DO NOTHING;

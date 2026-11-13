@@ -90,7 +90,7 @@ pub struct SeanceAEcheance {
 
 /// Les activités publiées et diffusées qui commencent avant `jusqua` et pas
 /// encore commencées : l'avant-veille pour le porteur, la veille pour les
-/// intervenants.
+/// intervenants. Une séance de webinaire sur Zoom en est, sans être diffusée.
 pub async fn seances_avant(
     conn: &mut PgConnection,
     jusqua: OffsetDateTime,
@@ -104,9 +104,14 @@ pub async fn seances_avant(
              FROM programme.sessions s
             WHERE s.published_at IS NOT NULL AND s.status IN ('scheduled', 'live')
               AND s.starts_at > now() AND s.starts_at <= $1
-              AND s.is_streamed
-              AND COALESCE((SELECT t.is_streamed FROM event.programme_tracks t
-                             WHERE t.id = programme.day_track_of(s.id)), true)"#,
+              AND ((s.is_streamed
+                    AND COALESCE((SELECT t.is_streamed FROM event.programme_tracks t
+                                   WHERE t.id = programme.day_track_of(s.id)), true))
+                   -- Webinaire (13/11) : non diffusé, mais sa réunion Zoom a ses places.
+                   OR (event.is_webinar(s.event_id)
+                       AND EXISTS (SELECT 1 FROM live.meetings m
+                                    WHERE m.session_id = s.id AND m.provider = 'zoom'
+                                      AND m.status NOT IN ('cancelled', 'failed'))))"#,
         jusqua
     )
     .fetch_all(conn)

@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id AS \"id!\", jsonb_build_object(\n                      'event_id', e.id, 'slug', e.slug, 'title', e.title, 'tagline', w.subtitle,\n                      'cover', media.attached_image('event', 'events', e.id, 'cover'),\n                      'color', NULL,\n                      'recurrence', CASE WHEN w.recurrence_kind = 'dates' THEN NULL ELSE jsonb_build_object(\n                          'frequency', CASE WHEN w.recurrence_kind = 'weekly' THEN 'weekly' ELSE 'monthly' END,\n                          'weekday', w.weekday,\n                          'week_of_month', CASE w.recurrence_kind WHEN 'monthly_last_weekday' THEN -1\n                                                                  WHEN 'monthly_nth_weekday' THEN w.month_rank END,\n                          'local_start', to_char(w.local_start_time, 'HH24:MI'),\n                          'local_end', to_char(w.local_start_time + make_interval(mins => w.duration_minutes), 'HH24:MI'),\n                          'timezone', e.timezone) END,\n                      'next_session', NULL,\n                      'replay_count', (SELECT count(DISTINCT ls.session_id) FROM live.streams ls\n                                         JOIN programme.sessions s ON s.id = ls.session_id\n                                        WHERE s.event_id = e.id AND s.published_at IS NOT NULL\n                                          AND ls.status <> 'cancelled'\n                                          AND (ls.kind = 'replay' OR ls.replay_url IS NOT NULL))\n                  ) AS \"carte!\"\n             FROM event.webinar_settings w\n             JOIN event.events e ON e.id = w.event_id\n             JOIN event.event_series sr ON sr.id = e.series_id AND sr.kind = 'webinar_series'\n            WHERE w.is_listed AND EXISTS (SELECT 1 FROM event.v_public_editions v WHERE v.id = e.id)\n            ORDER BY e.ends_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event.events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "carte!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "744d0e4a8061aa320d6d827fb2944199f40bae29d4efd00008adf7b7ccd226d7"
+}

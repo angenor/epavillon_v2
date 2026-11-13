@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE programme.sessions s\n              SET starts_at = o.starts_at,\n                  ends_at = o.ends_at,\n                  sequence_number = o.sequence_number,\n                  registration_closes_at = CASE WHEN w.registration_closes_before_minutes IS NULL THEN NULL\n                      ELSE o.starts_at - make_interval(mins => w.registration_closes_before_minutes) END,\n                  status = CASE WHEN s.status <> 'cancelled' THEN s.status\n                                WHEN s.published_at IS NOT NULL THEN 'scheduled'::programme.session_status\n                                ELSE 'planned'::programme.session_status END\n             FROM event.webinar_occurrences($1) o, event.webinar_settings w\n            WHERE w.event_id = $1 AND s.event_id = $1\n              AND s.slug::text = to_char(o.original_date, 'YYYY-MM-DD')\n              AND NOT o.is_removed AND s.ends_at >= now() AND o.starts_at >= now()\n              AND (s.starts_at <> o.starts_at OR s.ends_at <> o.ends_at\n                   OR s.status = 'cancelled' OR s.sequence_number <> o.sequence_number)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6c82ff873808e08c80f8b9899dfbd12f9a09f69cdd4874cd0e082f6cc297b6aa"
+}

@@ -88,6 +88,8 @@ async fn lire<'e>(
              FROM programme.v_public_schedule v
             WHERE ($1::uuid IS NULL OR v.event_id = $1)
               AND ($1::uuid IS NOT NULL OR v.temporal_state IN ('upcoming', 'ongoing'))
+              -- L'accueil et le bandeau du direct ne parlent que des COP (13/11).
+              AND ($1::uuid IS NOT NULL OR NOT event.is_webinar(v.event_id))
               AND ($3::uuid[] IS NULL OR v.id = ANY($3))
             ORDER BY v.starts_at, v.id
             LIMIT $2"#,

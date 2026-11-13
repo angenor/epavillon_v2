@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT iso2::text AS \"iso2!\", name AS \"name!: Value\", continent,\n                  oif_status IN ('member', 'associate') AS \"oif_member!\"\n             FROM reference.countries\n            WHERE iso2::text = ANY($1)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "iso2!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!: Value",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "reference.countries",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "continent",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "reference.countries",
+            "name": "continent"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "oif_member!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "35567e0e0747d288ac11403569b9c001e20a2a366ab167db2c5bb549cfaa9ef2"
+}

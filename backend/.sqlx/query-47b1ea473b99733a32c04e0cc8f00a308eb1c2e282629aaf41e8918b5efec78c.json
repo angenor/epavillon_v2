@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n               'session_id', sp.session_id,\n               'speaker_id', sp.id,\n               'person_id', sp.person_id,\n               'display_name', COALESCE(p.display_name, btrim(sp.first_name || ' ' || sp.last_name)),\n               'position', CASE WHEN sp.job_title_snapshot IS NOT NULL\n                                THEN jsonb_build_object('fr', sp.job_title_snapshot) END,\n               'organization_name', sp.organization_snapshot,\n               'country_name', c.name,\n               'biography', sp.bio,\n               'photo', COALESCE(media.attached_image('programme', 'session_speakers', sp.id, 'avatar'),\n                                 media.attached_image('identity', 'people', sp.person_id, 'avatar')),\n               'role', sp.role,\n               'sort_order', sp.sort_order,\n               'link_state', CASE\n                   WHEN w.provider <> 'zoom' THEN 'not_applicable'\n                   WHEN EXISTS (SELECT 1 FROM live.meeting_participants mp\n                                  JOIN live.meetings m ON m.id = mp.meeting_id\n                                 WHERE m.session_id = sp.session_id AND mp.person_id = sp.person_id\n                                   AND mp.role = 'panelist' AND mp.personal_join_url IS NOT NULL)\n                        THEN 'sent'\n                   ELSE 'pending' END,\n               'other_sessions', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                                     'session_id', o.id, 'starts_at', o.starts_at, 'webinar_title', oe.title)\n                                     ORDER BY o.starts_at)\n                                   FROM programme.session_speakers osp\n                                   JOIN programme.sessions o ON o.id = osp.session_id\n                                   JOIN event.events oe ON oe.id = o.event_id\n                                  WHERE osp.id <> sp.id AND o.status <> 'cancelled'\n                                    AND event.is_webinar(o.event_id)\n                                    AND (osp.person_id = sp.person_id\n                                         OR (sp.person_id IS NULL AND osp.person_id IS NULL\n                                             AND lower(osp.first_name) = lower(sp.first_name)\n                                             AND lower(osp.last_name) = lower(sp.last_name)))),\n                                 '[]'::jsonb)) AS \"ligne!\"\n             FROM programme.session_speakers sp\n             JOIN programme.sessions s ON s.id = sp.session_id\n             JOIN event.webinar_settings w ON w.event_id = s.event_id\n             LEFT JOIN identity.people p ON p.id = sp.person_id\n             LEFT JOIN reference.countries c ON c.id = sp.country_id\n            WHERE sp.session_id = ANY ($1)\n            ORDER BY sp.session_id, sp.sort_order, sp.created_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "47b1ea473b99733a32c04e0cc8f00a308eb1c2e282629aaf41e8918b5efec78c"
+}

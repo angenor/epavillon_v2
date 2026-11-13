@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.webinar_settings\n              SET recurrence_kind = $2, weekday = $3, week_interval = $4, month_rank = $5,\n                  first_date = $6, last_date = $7, occurrence_count = $8, dates = $9,\n                  local_start_time = $10, duration_minutes = $11\n            WHERE event_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int2",
+        "Int2",
+        "Int2",
+        "Date",
+        "Date",
+        "Int2",
+        "DateArray",
+        "Time",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "82857e0396ec311825780d0c37d70e86468637edcb8a9474c88b00a1159472fe"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE live.meetings\n            SET join_url = $2::text::platform.url,\n                registration_url = $3::text::platform.url,\n                requires_registration = $3::text IS NULL,\n                created_by = CASE WHEN $4 THEN created_by\n                                  ELSE COALESCE(platform.current_actor_id(), created_by) END\n          WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b0fc4a32feeaca13170430e85205a81e9aff2c49aa15a14684a7d5fbb2126077"
+}

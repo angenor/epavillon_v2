@@ -12,8 +12,8 @@ use uuid::Uuid;
 
 use crate::domain::webinaires::{
     AddWebinarSessionPayload, AddWebinarSpeakerPayload, ListeQuery,
-    RescheduleWebinarSessionPayload, SpeakerOrderPayload, UpdateWebinarSpeakerPayload,
-    WebinarSessionContentPayload,
+    RescheduleWebinarSessionPayload, ResendToRegistrantPayload, SpeakerOrderPayload,
+    UpdateWebinarSpeakerPayload, WebinarSessionContentPayload,
 };
 use crate::routes::contexte_de;
 use crate::service::{webinaires as service, webinaires_pages as pages};
@@ -43,6 +43,10 @@ pub fn sous_webinar_sessions(cfg: &mut web::ServiceConfig) {
         .route(
             "/{session_id}/speakers/{speaker_id}",
             web::delete().to(retirer_paneliste),
+        )
+        .route(
+            "/{session_id}/registrants/{registration_id}/resend",
+            web::post().to(renvoyer),
         )
         .route("/{session_id}/registrants.csv", web::get().to(inscrits_csv))
         .route("/{session_id}/registrants", web::get().to(inscrits));
@@ -365,6 +369,28 @@ pub(crate) async fn inscrits_csv(
     let id = chemin.into_inner();
     service::garde_seance(state.pool(), acteur.0, id).await?;
     Ok(HttpResponse::Ok().json(pages::csv_de_la_seance(&state, id).await?))
+}
+
+#[utoipa::path(post, path = "/admin/webinar-sessions/{session_id}/registrants/{registration_id}/resend", tag = "Back-office : webinaires",
+    operation_id = "admin_seance_webinaire_renvoyer",
+    description = "`ResendToRegistrantPayload` → `{ sent: boolean }`. `link` : le courriel de confirmation repart avec un lien personnel neuf (l'ancien cesse de valoir). `replay` : l'avis de replay repart à cette personne seule.",
+    params(("session_id" = Uuid, Path, description = "Séance"),
+           ("registration_id" = Uuid, Path, description = "Inscription")), request_body = Object,
+    responses((status = 200, description = "{ sent: boolean }", body = Object),
+              (status = 404, description = "Inscription absente de cette séance", body = crate::routes::openapi::ApiErrorBody),
+              (status = 409, description = "Inscription annulée", body = crate::routes::openapi::ApiErrorBody)))]
+pub(crate) async fn renvoyer(
+    requete: HttpRequest,
+    state: web::Data<ProgrammeState>,
+    acteur: Actor,
+    chemin: web::Path<(Uuid, Uuid)>,
+    corps: web::Json<ResendToRegistrantPayload>,
+) -> Result<HttpResponse> {
+    let (seance, inscription) = chemin.into_inner();
+    service::garde_seance(state.pool(), acteur.0, seance).await?;
+    let ctx = contexte_de(&requete, acteur.0);
+    Ok(HttpResponse::Ok()
+        .json(service::renvoyer(&state, &ctx, seance, inscription, corps.what).await?))
 }
 
 #[derive(Debug, Deserialize)]

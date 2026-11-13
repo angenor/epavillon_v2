@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH avant AS (\n             SELECT id,\n                    (sync_status = 'in_progress' AND updated_at >= now() - interval '10 minutes')\n                    OR (sync_status = 'failed' AND sync_due_at > now()) AS garde\n               FROM live.meetings\n              WHERE session_id = $1 AND status NOT IN ('cancelled', 'failed')\n                FOR UPDATE\n         )\n         UPDATE live.meetings m\n            SET scheduled_start_at = $2, duration_minutes = $3,\n                sync_due_at = CASE\n                    WHEN m.provider <> 'zoom' THEN NULL\n                    WHEN m.sync_due_at > now() THEN m.sync_due_at\n                    WHEN m.external_id IS NOT NULL THEN now() + interval '5 minutes'\n                END,\n                sync_status = CASE WHEN avant.garde OR m.provider <> 'zoom' THEN m.sync_status\n                                   ELSE 'pending' END,\n                last_sync_error = CASE WHEN avant.garde OR m.provider <> 'zoom'\n                                       THEN m.last_sync_error END\n           FROM avant\n          WHERE m.id = avant.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0327247f2228922dda88fea4679f9835169879b0342a1d0c17b18560eb67d093"
+}

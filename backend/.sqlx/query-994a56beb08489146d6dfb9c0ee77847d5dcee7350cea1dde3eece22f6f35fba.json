@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\", min(o.starts_at) AS debut, max(o.ends_at) AS fin\n             FROM event.webinar_rule_occurrences($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) o\n            WHERE o.local_date <> ALL ($12::date[])",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "debut",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "fin",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Date",
+        "Date",
+        "Int4",
+        "DateArray",
+        "Time",
+        "Int4",
+        "Text",
+        "DateArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "994a56beb08489146d6dfb9c0ee77847d5dcee7350cea1dde3eece22f6f35fba"
+}

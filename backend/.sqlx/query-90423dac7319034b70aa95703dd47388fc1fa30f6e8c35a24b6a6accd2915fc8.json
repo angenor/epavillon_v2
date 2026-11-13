@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH w AS (\n               SELECT ws.provider, ws.teams_mode, ws.teams_registration_url, ws.subtitle,\n                      e.id AS eid, e.slug::text AS eslug, e.title AS etitle, e.timezone::text AS tz,\n                      COALESCE(sr.kind = 'webinar_series', false) AS est_cycle\n                 FROM event.webinar_settings ws\n                 JOIN event.events e ON e.id = ws.event_id\n                 LEFT JOIN event.event_series sr ON sr.id = e.series_id\n                WHERE EXISTS (SELECT 1 FROM event.v_public_editions v WHERE v.id = e.id)\n                  AND (($1::uuid IS NULL AND ws.is_listed) OR e.id = $1)\n           ),\n           c AS (\n               SELECT s.id, s.slug::text AS slug, w.eslug, w.etitle, w.est_cycle, w.provider, w.teams_mode,\n                      w.teams_registration_url, s.title, s.summary, s.starts_at, s.ends_at, w.tz,\n                      'open' AS dispo\n                 FROM programme.sessions s JOIN w ON w.eid = s.event_id\n                WHERE s.published_at IS NOT NULL AND s.status <> 'cancelled' AND s.ends_at >= now()\n               UNION ALL\n               SELECT NULL, NULL, w.eslug, w.etitle, w.est_cycle, w.provider, w.teams_mode,\n                      w.teams_registration_url, w.etitle, w.subtitle, o.starts_at, o.ends_at, w.tz,\n                      'planned'\n                 FROM w CROSS JOIN LATERAL event.webinar_occurrences(w.eid) o\n                WHERE NOT o.is_removed AND o.starts_at >= now()\n                  AND NOT EXISTS (SELECT 1 FROM programme.sessions s\n                                   WHERE s.event_id = w.eid AND s.published_at IS NOT NULL\n                                     AND s.slug::text = to_char(o.original_date, 'YYYY-MM-DD'))\n           )\n           SELECT jsonb_build_object(\n                      'session_id', c.id, 'slug', c.slug, 'event_slug', c.eslug,\n                      'cycle_title', CASE WHEN c.est_cycle THEN c.etitle END,\n                      'title', c.title, 'subtitle', c.summary,\n                      'starts_at', c.starts_at, 'ends_at', c.ends_at, 'timezone', c.tz,\n                      'availability', c.dispo,\n                      'platform', jsonb_build_object(\n                          'provider', c.provider,\n                          'teams_mode', CASE WHEN c.provider = 'teams' THEN c.teams_mode END,\n                          'external_registration_url', CASE WHEN c.teams_mode = 'external'\n                                                            THEN c.teams_registration_url END),\n                      'speakers', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                                      'person_key', platform.slugify(n.nom), 'display_name', n.nom,\n                                      'avatar', n.photo) ORDER BY n.sort_order)\n                                    FROM (SELECT sp.sort_order,\n                                                 COALESCE(p.display_name, btrim(sp.first_name || ' ' || sp.last_name)) AS nom,\n                                                 COALESCE(media.attached_image('programme', 'session_speakers', sp.id, 'avatar'),\n                                                          media.attached_image('identity', 'people', sp.person_id, 'avatar')) AS photo\n                                            FROM programme.session_speakers sp\n                                            LEFT JOIN identity.people p ON p.id = sp.person_id\n                                           WHERE sp.session_id = c.id AND sp.is_listed) n), '[]'::jsonb)\n                  ) AS \"carte!\"\n             FROM c\n            ORDER BY c.starts_at\n            LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "carte!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "90423dac7319034b70aa95703dd47388fc1fa30f6e8c35a24b6a6accd2915fc8"
+}

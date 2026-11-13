@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO programme.session_speakers\n               (session_id, person_id, civility, first_name, last_name, job_title_snapshot,\n                organization_snapshot, country_id, bio, role, sort_order, source, confirmed_at)\n           SELECT $1, c.person_id, c.civility, c.first_name, c.last_name, c.job_title_snapshot,\n                  c.organization_snapshot, c.country_id, c.bio, $3::text::programme.speaker_role,\n                  COALESCE((SELECT max(sort_order) + 1 FROM programme.session_speakers\n                             WHERE session_id = $1), 0),\n                  'regie', now()\n             FROM programme.session_speakers c\n            WHERE c.id = $2\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.session_speakers",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "92e53359c09d8a652256b6dbf26b4688a8efec779cf80ae348c8140edb9ba326"
+}

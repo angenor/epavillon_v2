@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH regle AS (\n               SELECT w.*, e.title, e.timezone,\n                      ($2::date + $3::time) AT TIME ZONE e.timezone AS debut,\n                      (SELECT r.id FROM event.rooms r JOIN event.venues v ON v.id = r.venue_id\n                        WHERE v.event_id = e.id AND r.code = 'en-ligne' LIMIT 1) AS salle,\n                      CASE WHEN w.asks_profile\n                           THEN (SELECT f.id FROM programme.registration_forms f WHERE f.code = 'webinar_default')\n                      END AS formulaire\n                 FROM event.webinar_settings w JOIN event.events e ON e.id = w.event_id\n                WHERE w.event_id = $1\n           ),\n           adresse AS (\n               SELECT a FROM (\n                   SELECT to_char($2::date, 'YYYY-MM-DD') || '-hors-regle'\n                          || CASE WHEN n = 1 THEN '' ELSE '-' || n END AS a, n\n                     FROM generate_series(1, 50) AS n) c\n                WHERE NOT EXISTS (SELECT 1 FROM programme.sessions s WHERE s.event_id = $1 AND s.slug::text = c.a)\n                ORDER BY n LIMIT 1\n           )\n           INSERT INTO programme.sessions\n               (event_id, title, slug, status, format, starts_at, ends_at, timezone, room_id,\n                registration_required, registration_closes_at, capacity, waitlist_enabled,\n                registration_form_id, is_streamed, sequence_number)\n           SELECT $1, g.title, a.a, 'planned', 'online', g.debut,\n                  g.debut + make_interval(mins => g.duration_minutes), g.timezone, g.salle, true,\n                  CASE WHEN g.registration_closes_before_minutes IS NOT NULL\n                       THEN g.debut - make_interval(mins => g.registration_closes_before_minutes) END,\n                  g.capacity, g.waitlist_enabled, g.formulaire, false, 1\n             FROM regle g, adresse a\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Time"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "5d478d39a4e4709b0c7a69a292d46b3dc8ceddd4a57ffdf807d3f83a227a6e81"
+}

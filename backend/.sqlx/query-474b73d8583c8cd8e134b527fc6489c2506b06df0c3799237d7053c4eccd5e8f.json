@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_jsonb(v) || jsonb_build_object(\n                      'address', e.address, 'latitude', e.latitude, 'longitude', e.longitude,\n                      'created_by', e.created_by, 'created_at', e.created_at, 'updated_at', e.updated_at,\n                      'published_session_count', COALESCE(st.published_session_count, 0),\n                      'streamed_session_count', COALESCE(st.streamed_session_count, 0),\n                      'organization_count', COALESCE(st.organization_count, 0),\n                      'programme_starts_at', st.programme_starts_at,\n                      'programme_ends_at', st.programme_ends_at,\n                      'country_count', COALESCE(st.country_count, 0),\n                      'programme_updated_at', st.programme_updated_at,\n                      'logo', media.attached_image('event', 'events', v.id, 'logo'),\n                      'logo_inverse', media.attached_image('event', 'events', v.id, 'logo_inverse')) AS \"ligne!\"\n             FROM event.v_public_editions v\n             JOIN event.events e ON e.id = v.id\n             LEFT JOIN programme.v_edition_stats st ON st.event_id = v.id\n            WHERE v.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "474b73d8583c8cd8e134b527fc6489c2506b06df0c3799237d7053c4eccd5e8f"
+}

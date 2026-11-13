@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n                      'session_id', s.id, 'slug', s.slug, 'title', s.title,\n                      'starts_at', s.starts_at, 'timezone', s.timezone, 'series_number', p.series_number,\n                      'thumbnail', NULL,\n                      'youtube_id', CASE WHEN r.provider::text = 'youtube' THEN r.embed_id END,\n                      'duration_seconds', NULL,\n                      'has_documents', false,\n                      'speakers', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                                      'person_key', platform.slugify(n.nom), 'display_name', n.nom,\n                                      'avatar', n.photo) ORDER BY n.sort_order)\n                                    FROM (SELECT sp.sort_order,\n                                                 COALESCE(pe.display_name, btrim(sp.first_name || ' ' || sp.last_name)) AS nom,\n                                                 COALESCE(media.attached_image('programme', 'session_speakers', sp.id, 'avatar'),\n                                                          media.attached_image('identity', 'people', sp.person_id, 'avatar')) AS photo\n                                            FROM programme.session_speakers sp\n                                            LEFT JOIN identity.people pe ON pe.id = sp.person_id\n                                           WHERE sp.session_id = s.id AND sp.is_listed) n), '[]'::jsonb)\n                  ) AS \"replay!\"\n             FROM programme.sessions s\n             JOIN LATERAL (SELECT ls.* FROM live.streams ls\n                            WHERE ls.session_id = s.id AND ls.status <> 'cancelled'\n                              AND (ls.kind = 'replay' OR ls.replay_url IS NOT NULL)\n                            ORDER BY ls.created_at DESC LIMIT 1) r ON true\n             LEFT JOIN programme.webinar_session_pages p ON p.session_id = s.id\n            WHERE s.event_id = $1 AND s.published_at IS NOT NULL AND s.status <> 'cancelled'\n            ORDER BY s.starts_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "replay!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "82ab863d2c7f2ea541a6f8a57be4b7e40207f5770117bc5bfc3093331f6fb857"
+}

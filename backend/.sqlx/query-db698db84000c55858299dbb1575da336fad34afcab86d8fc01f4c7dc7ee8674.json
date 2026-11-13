@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT r.person_id\n             FROM programme.registrations r\n             JOIN programme.sessions s ON s.id = r.session_id\n            WHERE r.session_id = $1 AND s.ends_at < now() AND s.status <> 'cancelled'\n              AND r.status IN ('registered', 'no_show') AND r.joined_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "person_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.registrations",
+            "name": "person_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "db698db84000c55858299dbb1575da336fad34afcab86d8fc01f4c7dc7ee8674"
+}

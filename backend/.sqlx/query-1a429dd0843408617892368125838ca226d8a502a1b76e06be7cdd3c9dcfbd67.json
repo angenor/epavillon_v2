@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO programme.webinar_session_themes (session_id, title, body, sort_order)\n           SELECT $1, t.titre::platform.i18n_text, t.corps::platform.i18n_text, (t.rang - 1)::smallint\n             FROM unnest($2::jsonb[], $3::jsonb[]) WITH ORDINALITY AS t(titre, corps, rang)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "JsonbArray",
+        "JsonbArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1a429dd0843408617892368125838ca226d8a502a1b76e06be7cdd3c9dcfbd67"
+}

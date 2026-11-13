@@ -75,7 +75,10 @@ async fn lire<'e>(executor: impl PgExecutor<'e>, slug: Option<&str>) -> Result<V
              FROM event.v_public_editions v
              JOIN event.events e ON e.id = v.id
              LEFT JOIN programme.v_edition_stats st ON st.event_id = v.id
-            WHERE $1::text IS NULL OR v.slug::text = $1
+            WHERE v.slug::text = $1
+               -- La liste ne mêle pas les webinaires aux COP (13/11) ; leur
+               -- adresse reste lisible, pour qui la connaît.
+               OR ($1::text IS NULL AND NOT event.is_webinar(v.id))
             ORDER BY v.starts_at DESC"#,
         slug
     )

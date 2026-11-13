@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE programme.session_speakers\n              SET role = COALESCE($3::text::programme.speaker_role, role),\n                  job_title_snapshot = CASE WHEN $4 THEN $5 ELSE job_title_snapshot END,\n                  organization_snapshot = CASE WHEN $6 THEN $7 ELSE organization_snapshot END,\n                  bio = CASE WHEN $8 THEN $9::jsonb ELSE bio::jsonb END\n            WHERE id = $2 AND session_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Bool",
+        "Text",
+        "Bool",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a380d0f7614ccb089a2324c2562397a1cfa48960d325ebd243c3bf8563207e54"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.webinar_partners (event_id, organization_id, role_term_id, sort_order)\n           SELECT DISTINCT ON (p.org) $1, p.org, t.id, (p.rang - 1)::smallint\n             FROM unnest($2::uuid[], $3::text[]) WITH ORDINALITY AS p(org, role, rang)\n             JOIN reference.taxonomy_terms t\n               ON t.taxonomy_code = 'track_partner_role' AND t.code = p.role\n            ORDER BY p.org, p.rang",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f49c223fcbd04597463c83f9b6ef12ba455c341f4e764059dbf4abd78b2c352d"
+}

@@ -136,6 +136,7 @@ pub struct ApiErrorBody {
         crate::routes::questions::voter,
         crate::routes::questions::retirer_le_vote,
         crate::routes::webinaires_admin::seances,
+        crate::routes::webinaires_admin::renvoyer,
         crate::routes::webinaires_admin::ajouter_seance,
         crate::routes::webinaires_admin::groupes,
         crate::routes::webinaires_admin::personnes,

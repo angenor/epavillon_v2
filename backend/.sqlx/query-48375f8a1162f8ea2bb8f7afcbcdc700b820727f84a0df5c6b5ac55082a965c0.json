@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH e AS (SELECT ev.title, ev.timezone::text AS tz FROM event.events ev WHERE ev.id = $1),\n           items AS (\n               SELECT s.id, s.slug::text AS slug, COALESCE(p.short_title, s.title) AS court, s.title,\n                      s.starts_at, s.ends_at, p.series_number,\n                      EXISTS (SELECT 1 FROM live.streams ls\n                               WHERE ls.session_id = s.id AND ls.status <> 'cancelled'\n                                 AND (ls.kind = 'replay' OR ls.replay_url IS NOT NULL)) AS replay\n                 FROM programme.sessions s\n                 LEFT JOIN programme.webinar_session_pages p ON p.session_id = s.id\n                WHERE s.event_id = $1 AND s.published_at IS NOT NULL AND s.status <> 'cancelled'\n               UNION ALL\n               SELECT NULL, NULL, e.title, e.title, o.starts_at, o.ends_at, NULL, false\n                 FROM e, event.webinar_occurrences($1) o\n                WHERE NOT o.is_removed AND o.starts_at >= now()\n                  AND NOT EXISTS (SELECT 1 FROM programme.sessions s\n                                   WHERE s.event_id = $1 AND s.published_at IS NOT NULL\n                                     AND s.slug::text = to_char(o.original_date, 'YYYY-MM-DD'))\n           )\n           SELECT jsonb_build_object(\n                      'session_id', i.id, 'slug', i.slug, 'short_title', i.court, 'title', i.title,\n                      'starts_at', i.starts_at, 'ends_at', i.ends_at, 'timezone', e.tz,\n                      'series_number', i.series_number, 'has_replay', i.replay) AS \"item!\"\n             FROM items i, e\n            ORDER BY i.starts_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "48375f8a1162f8ea2bb8f7afcbcdc700b820727f84a0df5c6b5ac55082a965c0"
+}

@@ -1,0 +1,115 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.event_id, s.ends_at, s.status::text AS \"status!\",\n                  w.auto_publish_replay,\n                  EXISTS (SELECT 1 FROM programme.v_public_schedule v\n                           WHERE v.id = s.id AND v.replay_url IS NOT NULL) AS \"replay_en_ligne!\",\n                  e.slug::text AS \"event_slug!\", s.slug::text AS \"slug!\",\n                  platform.t(s.title, 'fr') AS \"titre_fr!\",\n                  platform.t(s.title, 'en') AS \"titre_en!\",\n                  to_char(s.starts_at AT TIME ZONE s.timezone, 'DD/MM/YYYY \"à\" HH24\"h\"MI')\n                      AS \"date_fr!\",\n                  to_char(s.starts_at AT TIME ZONE s.timezone, 'YYYY-MM-DD \"at\" HH24:MI')\n                      AS \"date_en!\",\n                  s.timezone::text AS \"timezone!\"\n             FROM programme.sessions s\n             JOIN event.events e ON e.id = s.event_id\n             JOIN event.webinar_settings w ON w.event_id = s.event_id\n            WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "ends_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "ends_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "auto_publish_replay",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "event.webinar_settings",
+            "name": "auto_publish_replay"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "replay_en_ligne!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "event_slug!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "slug!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "titre_fr!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "titre_en!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "date_fr!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "date_en!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "timezone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "1afbc147dc053db52cb72e094df8ea2ea2e423632837bc10680a8871922593a9"
+}

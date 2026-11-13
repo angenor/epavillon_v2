@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.events e\n              SET starts_at = b.debut, ends_at = b.fin\n             FROM (SELECT min(o.starts_at) AS debut, max(o.ends_at) AS fin\n                     FROM event.webinar_occurrences($1) o WHERE NOT o.is_removed) b\n            WHERE e.id = $1 AND b.debut IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c28d2d7542e951484a93a263f650ea401adf8ed6339c73bd27213ee1ddc20e3c"
+}

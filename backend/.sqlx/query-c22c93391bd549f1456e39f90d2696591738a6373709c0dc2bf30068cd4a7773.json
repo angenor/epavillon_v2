@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO live.attendance_segments\n               (meeting_id, source, registration_id, participant_key, display_name, email,\n                joined_at, left_at)\n           SELECT $1, $2, x.registration_id, x.participant_key, x.display_name,\n                  x.email::platform.email, x.joined_at, x.left_at\n             FROM unnest($3::uuid[], $4::text[], $5::text[], $6::text[],\n                         $7::timestamptz[], $8::timestamptz[])\n                  AS x(registration_id, participant_key, display_name, email, joined_at, left_at)\n           ON CONFLICT ON CONSTRAINT ux_attendance_segments DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "UuidArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TimestamptzArray",
+        "TimestamptzArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c22c93391bd549f1456e39f90d2696591738a6373709c0dc2bf30068cd4a7773"
+}

@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.event_id,\n                  platform.t(s.title, $2) AS \"titre!\",\n                  s.slug::text AS \"slug!\",\n                  e.slug::text AS \"event_slug!\",\n                  s.timezone::text AS \"timezone!\",\n                  to_char(s.starts_at AT TIME ZONE s.timezone,\n                          CASE WHEN $2 LIKE 'en%' THEN 'YYYY-MM-DD \"at\" HH24:MI'\n                               ELSE 'DD/MM/YYYY \"à\" HH24\"h\"MI' END) AS \"debut_local!\",\n                  s.status::text AS \"status!\",\n                  event.is_webinar(e.id) AS \"webinaire!\"\n             FROM programme.sessions s\n             JOIN event.events e ON e.id = s.event_id\n            WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "titre!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "slug!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "event_slug!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "timezone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "debut_local!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "webinaire!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "32823de3bc93ecd59a83c4b54bc813d7e80dbacf0b859d6de51b3382370e5cfd"
+}

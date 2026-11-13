@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH vues AS (\n               SELECT DISTINCT ON (COALESCE(sp.person_id::text,\n                                            lower(sp.first_name || ' ' || sp.last_name)))\n                      sp.*, s.starts_at, e.title AS webinaire,\n                      COALESCE(p.display_name, btrim(sp.first_name || ' ' || sp.last_name)) AS nom\n                 FROM programme.session_speakers sp\n                 JOIN programme.sessions s ON s.id = sp.session_id\n                 JOIN event.events e ON e.id = s.event_id\n                 LEFT JOIN identity.people p ON p.id = sp.person_id\n                WHERE event.is_webinar(s.event_id)\n                ORDER BY COALESCE(sp.person_id::text, lower(sp.first_name || ' ' || sp.last_name)),\n                         s.starts_at DESC\n           )\n           SELECT jsonb_build_object(\n                      'candidate_id', v.id,\n                      'display_name', v.nom,\n                      'position', CASE WHEN v.job_title_snapshot IS NOT NULL\n                                       THEN jsonb_build_object('fr', v.job_title_snapshot) END,\n                      'organization_name', v.organization_snapshot,\n                      'country_name', c.name,\n                      'photo', COALESCE(media.attached_image('programme', 'session_speakers', v.id, 'avatar'),\n                                        media.attached_image('identity', 'people', v.person_id, 'avatar')),\n                      'last_seen', jsonb_build_object('webinar_title', v.webinaire, 'starts_at', v.starts_at)\n                  ) AS \"ligne!\"\n             FROM vues v\n             LEFT JOIN reference.countries c ON c.id = v.country_id\n            WHERE $1 = '' OR platform.immutable_unaccent(lower(v.nom || ' ' || COALESCE(v.organization_snapshot, '')))\n                             LIKE '%' || platform.immutable_unaccent(lower($1)) || '%'\n            ORDER BY v.starts_at DESC\n            LIMIT 20",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c7d228d99161c9b743121d993a38ab243d30e38361fe8ed7f20f4a80a962e6bd"
+}

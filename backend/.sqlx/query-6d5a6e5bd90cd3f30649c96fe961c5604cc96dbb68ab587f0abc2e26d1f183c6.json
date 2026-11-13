@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE programme.session_speakers sp\n              SET sort_order = o.rang\n             FROM (SELECT x.id, (row_number() OVER (\n                          ORDER BY COALESCE(array_position($2::uuid[], x.id), 32000), x.sort_order, x.created_at) - 1\n                      )::smallint AS rang\n                     FROM programme.session_speakers x WHERE x.session_id = $1) o\n            WHERE sp.id = o.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d5a6e5bd90cd3f30649c96fe961c5604cc96dbb68ab587f0abc2e26d1f183c6"
+}

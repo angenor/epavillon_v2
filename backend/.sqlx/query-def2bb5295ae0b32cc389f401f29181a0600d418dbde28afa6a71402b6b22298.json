@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.event_series s SET name = $2::jsonb\n                 FROM event.events e\n                WHERE e.id = $1 AND s.id = e.series_id AND s.kind = 'webinar_series'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "def2bb5295ae0b32cc389f401f29181a0600d418dbde28afa6a71402b6b22298"
+}

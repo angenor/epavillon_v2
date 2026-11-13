@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE((SELECT value = 'true'::jsonb FROM platform.settings\n                             WHERE key = 'live.zoom.attendance_report'), false) AS \"oui!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "oui!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e47a6e0f708153d17bb910e09b9b2a6c15d90f35bcdac0c0193be1f75029fa5c"
+}

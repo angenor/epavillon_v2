@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM event.events e\n                            JOIN event.event_series s ON s.id = e.series_id\n                           WHERE e.id = $1 AND s.kind = 'webinar_series') AS \"oui!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "oui!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "02a7c3e1dd70d68139b9508e3d4ebd43a098a78deedafffa2a44e6676357a11c"
+}

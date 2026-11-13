@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) FILTER (WHERE n = 1)  AS \"one!\",\n                  count(*) FILTER (WHERE n = 2)  AS \"two!\",\n                  count(*) FILTER (WHERE n >= 3) AS \"three_plus!\"\n             FROM (SELECT r.person_id, count(*) AS n\n                     FROM programme.registrations r\n                     JOIN programme.sessions s ON s.id = r.session_id\n                    WHERE s.event_id = $1 AND s.status <> 'cancelled' AND r.status <> 'cancelled'\n                    GROUP BY r.person_id) x",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "one!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "two!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "three_plus!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9d40e559ffe5a6167d9f38fd0a0a7216ccdf65c1e0f78c3cb7936095db09cd4f"
+}

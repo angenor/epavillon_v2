@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH regle AS (\n               SELECT w.*, e.title, e.timezone,\n                      (SELECT r.id FROM event.rooms r JOIN event.venues v ON v.id = r.venue_id\n                        WHERE v.event_id = e.id AND r.code = 'en-ligne' LIMIT 1) AS salle,\n                      CASE WHEN w.asks_profile\n                           THEN (SELECT f.id FROM programme.registration_forms f WHERE f.code = 'webinar_default')\n                      END AS formulaire\n                 FROM event.webinar_settings w\n                 JOIN event.events e ON e.id = w.event_id\n                WHERE w.event_id = $1\n           ),\n           dates AS (\n               SELECT o.*, g.*,\n                      COALESCE(o.starts_at, (o.original_date + g.local_start_time) AT TIME ZONE g.timezone) AS debut\n                 FROM event.webinar_occurrences($1) o, regle g\n           )\n           INSERT INTO programme.sessions\n               (event_id, title, slug, status, format, starts_at, ends_at, timezone, room_id,\n                registration_required, registration_closes_at, capacity, waitlist_enabled,\n                registration_form_id, is_streamed, sequence_number)\n           SELECT $1, d.title, to_char(d.original_date, 'YYYY-MM-DD'),\n                  CASE WHEN d.is_removed THEN 'cancelled' ELSE 'planned' END::programme.session_status,\n                  'online', d.debut,\n                  COALESCE(d.ends_at, d.debut + make_interval(mins => d.duration_minutes)),\n                  d.timezone, d.salle, true,\n                  CASE WHEN d.registration_closes_before_minutes IS NOT NULL\n                       THEN d.debut - make_interval(mins => d.registration_closes_before_minutes) END,\n                  d.capacity, d.waitlist_enabled, d.formulaire, false,\n                  COALESCE(d.sequence_number, 1)\n             FROM dates d\n            WHERE d.debut >= now()\n              AND NOT EXISTS (SELECT 1 FROM programme.sessions s\n                               WHERE s.event_id = $1\n                                 AND s.slug::text = to_char(d.original_date, 'YYYY-MM-DD'))\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cc643bdf581510aa4b1f1304db8b966c5288c94a8a4b655082f83ee40b74e5bd"
+}

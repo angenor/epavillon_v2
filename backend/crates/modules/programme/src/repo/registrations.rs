@@ -283,6 +283,29 @@ pub async fn poser_empreinte(
     Ok(())
 }
 
+pub struct PourRenvoi {
+    pub person_id: Uuid,
+    pub status: String,
+}
+
+/// L'inscription visée par un renvoi, si elle est bien de cette séance.
+pub async fn pour_renvoi(
+    conn: &mut PgConnection,
+    session_id: Uuid,
+    registration_id: Uuid,
+) -> Result<Option<PourRenvoi>> {
+    Ok(sqlx::query_as!(
+        PourRenvoi,
+        r#"SELECT person_id, status::text AS "status!"
+             FROM programme.registrations
+            WHERE id = $1 AND session_id = $2"#,
+        registration_id,
+        session_id
+    )
+    .fetch_optional(conn)
+    .await?)
+}
+
 /// « Mes inscriptions » — **annulations comprises**, comme le contrat le dit.
 pub async fn mes_inscriptions<'e>(
     executor: impl PgExecutor<'e>,

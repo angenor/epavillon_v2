@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.webinar_settings\n              SET provider = $2, zoom_format = $3, teams_mode = $4, teams_join_url = $5,\n                  teams_registration_url = $6, records_to_cloud = $7\n            WHERE event_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "platform.url",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "platform.url",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "593c6e81ddbc685cb603eb2c06fffa9bcb4acb98254f4bccbdd5de228d950f00"
+}

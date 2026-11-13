@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH n AS (\n               SELECT r.person_id,\n                      btrim(regexp_replace(r.answers ->> 'organization', '\\s+', ' ', 'g')) AS nom,\n                      (r.joined_at IS NOT NULL OR r.status = 'attended') AS present\n                 FROM programme.registrations r\n                WHERE r.session_id = ANY($1) AND r.status <> 'cancelled'\n                  AND NULLIF(btrim(r.answers ->> 'organization'), '') IS NOT NULL\n           ),\n           c AS (SELECT n.*, platform.normalize_label(n.nom) AS cle FROM n)\n           SELECT (SELECT c2.nom FROM c c2 WHERE c2.cle = c.cle\n                    GROUP BY c2.nom ORDER BY count(*) DESC, c2.nom LIMIT 1) AS \"name!\",\n                  count(DISTINCT c.person_id)          AS \"persons!\",\n                  count(*)                             AS \"registrations!\",\n                  count(*) FILTER (WHERE c.present)    AS \"present!\"\n             FROM c\n            GROUP BY c.cle\n            ORDER BY count(DISTINCT c.person_id) DESC, count(*) DESC, c.cle\n            LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "persons!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "registrations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "present!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2e417c6a819dc40201acd59c055292561eccb7c8fa6bb3d7c8fd81791f0dfb19"
+}

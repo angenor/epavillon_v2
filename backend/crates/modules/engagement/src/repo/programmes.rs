@@ -201,6 +201,8 @@ pub struct CibleRappel {
     pub ville: Option<String>,
     /// Le début, dans le fuseau de la cible.
     pub debut_local: PrimitiveDateTime,
+    /// Séance d'un webinaire : le lien mène à `/webinaires/…`.
+    pub webinaire: bool,
 }
 
 pub async fn cible_activite(
@@ -214,7 +216,8 @@ pub async fn cible_activite(
                   s.slug::text AS "slug!", e.slug::text AS "event_slug!",
                   platform.t(e.title, $2::text) AS "edition!",
                   s.timezone::text AS "timezone!", e.city AS "ville?",
-                  (s.starts_at AT TIME ZONE s.timezone) AS "debut_local!"
+                  (s.starts_at AT TIME ZONE s.timezone) AS "debut_local!",
+                  event.is_webinar(e.id) AS "webinaire!"
              FROM programme.sessions s
              JOIN event.events e ON e.id = s.event_id
             WHERE s.id = $1::uuid"#,
@@ -233,6 +236,7 @@ pub async fn cible_activite(
         timezone: l.timezone,
         ville: l.ville,
         debut_local: l.debut_local,
+        webinaire: l.webinaire,
     }))
 }
 
@@ -273,6 +277,7 @@ pub async fn cible_journee(
         timezone: l.timezone,
         ville: l.ville,
         debut_local: l.debut_local,
+        webinaire: false,
     }))
 }
 

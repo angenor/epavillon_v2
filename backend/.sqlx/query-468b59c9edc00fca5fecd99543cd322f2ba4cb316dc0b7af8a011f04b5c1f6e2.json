@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.event_series (code, kind, name, slug)\n           VALUES ('webinaire_' || replace($1, '-', '_'), 'webinar_series', $2::jsonb, $1)\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event.event_series",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "468b59c9edc00fca5fecd99543cd322f2ba4cb316dc0b7af8a011f04b5c1f6e2"
+}

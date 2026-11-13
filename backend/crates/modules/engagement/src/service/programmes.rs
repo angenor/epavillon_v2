@@ -78,13 +78,17 @@ pub struct RappelProgramme<'a> {
 pub fn composer(r: &RappelProgramme<'_>) -> Result<OutgoingMail> {
     let anglais = langue(r.locale) == "en";
     let zone = nom_du_fuseau(r.cible.ville.as_deref(), &r.cible.timezone);
-    let lien = programmes::lien(
-        r.site,
-        r.nature,
-        &r.cible.event_slug,
-        &r.cible.slug,
-        anglais,
-    );
+    let lien = if r.cible.webinaire {
+        programmes::lien_webinaire(r.site, &r.cible.event_slug, &r.cible.slug, anglais)
+    } else {
+        programmes::lien(
+            r.site,
+            r.nature,
+            &r.cible.event_slug,
+            &r.cible.slug,
+            anglais,
+        )
+    };
     programmes::composer(
         r.texte,
         &Contexte {

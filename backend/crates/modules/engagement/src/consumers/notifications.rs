@@ -297,15 +297,10 @@ impl NotificationsConsumer {
     }
 }
 
-/// **Un chemin RELATIF, jamais une adresse absolue** (FR-091).
-///
-/// Les domaines de préproduction ne doivent pas fuiter dans les données : une
-/// notification écrite sur une recette et relue en production mènerait ailleurs.
-/// La base le vérifie elle-même — `link_path ~ '^/'`.
-///
-/// La page de l'activité (03/11/2026 : l'ancien `/event/…` rendait 404).
+/// La page de l'activité, ou de la séance de webinaire (13/11). Chemin relatif :
+/// une notification écrite sur une recette et relue en production mènerait ailleurs.
 fn lien_vers_ledition(seance: &cross::SeancePourRappel) -> String {
-    format!("/programmations/{}/{}", seance.event_slug, seance.slug)
+    seance.chemin()
 }
 
 fn uuid_de(event: &OutboxEvent, cle: &str) -> Option<Uuid> {

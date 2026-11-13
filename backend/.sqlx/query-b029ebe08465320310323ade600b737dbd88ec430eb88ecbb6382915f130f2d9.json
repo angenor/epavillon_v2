@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH serie AS (\n               INSERT INTO event.event_series (code, kind, name, slug)\n               VALUES ('test_cycle', 'webinar_series', '{\"fr\":\"Cycle d''essai\"}'::jsonb,\n                       'cycle-essai'::text::platform.slug)\n               RETURNING id)\n           INSERT INTO event.events\n               (series_id, edition_year, title, slug, description, status, participation_mode,\n                timezone, starts_at, ends_at, has_pavilion)\n           SELECT serie.id, 2026, '{\"fr\":\"Cycle d''essai\"}'::jsonb, 'cycle-essai',\n                  '{\"fr\":\"Description.\"}'::jsonb, 'ongoing', 'online',\n                  'Europe/Paris'::text::platform.timezone_name,\n                  now() - interval '30 days', now() + interval '30 days', false\n             FROM serie\n        RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event.events",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b029ebe08465320310323ade600b737dbd88ec430eb88ecbb6382915f130f2d9"
+}

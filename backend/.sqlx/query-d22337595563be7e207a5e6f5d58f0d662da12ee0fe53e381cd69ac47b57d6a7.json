@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.webinar_settings\n               (event_id, recurrence_kind, weekday, week_interval, month_rank, first_date,\n                last_date, occurrence_count, dates, local_start_time, duration_minutes,\n                provider, zoom_format, teams_mode, teams_join_url, teams_registration_url,\n                records_to_cloud, waitlist_enabled)\n           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int2",
+        "Int2",
+        "Int2",
+        "Date",
+        "Date",
+        "Int2",
+        "DateArray",
+        "Time",
+        "Int2",
+        "Text",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "platform.url",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "platform.url",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d22337595563be7e207a5e6f5d58f0d662da12ee0fe53e381cd69ac47b57d6a7"
+}

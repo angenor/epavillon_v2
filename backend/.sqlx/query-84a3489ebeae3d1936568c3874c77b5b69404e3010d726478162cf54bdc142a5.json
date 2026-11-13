@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE WHEN event.is_webinar($1) THEN\n                      (SELECT NULLIF(btrim(s.value #>> '{}'), '')\n                         FROM platform.settings s\n                        WHERE s.key = 'live.zoom.webinar_host_user')\n                  END AS hote",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hote",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "84a3489ebeae3d1936568c3874c77b5b69404e3010d726478162cf54bdc142a5"
+}

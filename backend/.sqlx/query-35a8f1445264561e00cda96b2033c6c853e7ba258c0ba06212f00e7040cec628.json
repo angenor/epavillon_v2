@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id AS \"id!\", COALESCE(sr.kind = 'webinar_series', false) AS \"cycle!\"\n             FROM event.events e\n             JOIN event.webinar_settings w ON w.event_id = e.id\n             LEFT JOIN event.event_series sr ON sr.id = e.series_id\n            WHERE e.slug::text = $1\n              AND EXISTS (SELECT 1 FROM event.v_public_editions v WHERE v.id = e.id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event.events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cycle!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "35a8f1445264561e00cda96b2033c6c853e7ba258c0ba06212f00e7040cec628"
+}

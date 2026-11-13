@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n               'session_id', s.id,\n               'rank', o.sequence_number,\n               'local_date', o.local_date,\n               'starts_at', COALESCE(o.starts_at, s.starts_at),\n               'ends_at', COALESCE(o.ends_at, s.ends_at),\n               'title', s.title,\n               'phase', CASE WHEN o.is_removed THEN 'removed'\n                             WHEN o.is_moved THEN 'postponed'\n                             WHEN s.published_at IS NULL THEN 'draft'\n                             ELSE 'upcoming' END,\n               'provider', w.provider,\n               'meeting_sync', NULL,\n               'registrations', (SELECT count(*) FROM programme.registrations r\n                                  WHERE r.session_id = s.id AND r.status <> 'cancelled'),\n               'present', NULL,\n               'moved_from', NULL,\n               'speakers', (SELECT count(*) FROM programme.session_speakers sp WHERE sp.session_id = s.id),\n               'speaker_links_pending', 0,\n               'links_failed', 0,\n               'attendance_report_missing', false,\n               'replay_published', false,\n               'registrations_open', s.published_at IS NOT NULL AND NOT o.is_removed) AS \"ligne!\"\n             FROM programme.sessions s\n             JOIN event.webinar_settings w ON w.event_id = s.event_id\n             JOIN event.webinar_occurrences($1) o ON o.original_date = $2\n            WHERE s.event_id = $1 AND s.slug::text = to_char($2::date, 'YYYY-MM-DD')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b664c4862bd727d5ccd050a100db74fabf797cdeb14b472e5f818ff3468b9acb"
+}

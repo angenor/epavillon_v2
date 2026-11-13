@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.webinar_settings\n              SET subtitle = CASE WHEN $2 THEN $3::jsonb ELSE subtitle::jsonb END,\n                  is_listed = COALESCE($4, is_listed),\n                  capacity = CASE WHEN $5 THEN $6 ELSE capacity END,\n                  waitlist_enabled = COALESCE($7, waitlist_enabled),\n                  registration_closes_before_minutes = CASE WHEN $8 THEN $9\n                                                            ELSE registration_closes_before_minutes END,\n                  asks_profile = COALESCE($10, asks_profile),\n                  auto_publish_replay = COALESCE($11, auto_publish_replay),\n                  target_audiences = COALESCE($12::jsonb[]::platform.i18n_text[], target_audiences)\n            WHERE event_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Jsonb",
+        "Bool",
+        "Bool",
+        "Int4",
+        "Bool",
+        "Bool",
+        "Int4",
+        "Bool",
+        "Bool",
+        "JsonbArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4f6653cbc77fd25d931411e0262f2aa592042d14face30081660e052fe950a31"
+}

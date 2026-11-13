@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO engagement.reminder_rules (event_id, offsets)\n           VALUES ($1, '{1 day, 1 hour}'::interval[])\n           ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING\n        RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "engagement.reminder_rules",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "12692a53791e4f05176fd5d9c9b32cdae8e83bb14e600e9733f0492425d0a8b8"
+}

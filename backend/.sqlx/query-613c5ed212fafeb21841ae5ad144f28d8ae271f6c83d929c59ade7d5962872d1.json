@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sp.id AS \"id!\",\n                  COALESCE(platform.slugify(COALESCE(p.display_name, btrim(sp.first_name || ' ' || sp.last_name))),\n                           sp.id::text) AS \"cle!\",\n                  (SELECT count(DISTINCT o.session_id) FROM programme.session_speakers o\n                     JOIN programme.sessions so ON so.id = o.session_id\n                    WHERE so.event_id = s.event_id AND so.status <> 'cancelled' AND so.published_at IS NOT NULL\n                      AND (o.person_id = sp.person_id\n                           OR (sp.person_id IS NULL AND o.person_id IS NULL\n                               AND lower(o.first_name) = lower(sp.first_name)\n                               AND lower(o.last_name) = lower(sp.last_name)))) AS \"nombre!\"\n             FROM programme.session_speakers sp\n             JOIN programme.sessions s ON s.id = sp.session_id\n             LEFT JOIN identity.people p ON p.id = sp.person_id\n            WHERE sp.session_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.session_speakers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "cle!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "nombre!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "613c5ed212fafeb21841ae5ad144f28d8ae271f6c83d929c59ade7d5962872d1"
+}

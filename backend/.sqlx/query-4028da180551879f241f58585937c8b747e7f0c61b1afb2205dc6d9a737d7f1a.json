@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, join_url::text AS join_url, registration_url::text AS registration_url,\n                  created_by IS NULL AS \"automatique!\", provider_payload\n             FROM live.meetings\n            WHERE session_id = $1 AND provider = 'teams'\n              AND status NOT IN ('cancelled', 'failed')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "live.meetings",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "join_url",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "registration_url",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "automatique!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "provider_payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "live.meetings",
+            "name": "provider_payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "4028da180551879f241f58585937c8b747e7f0c61b1afb2205dc6d9a737d7f1a"
+}

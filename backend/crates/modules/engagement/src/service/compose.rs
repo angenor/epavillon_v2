@@ -21,7 +21,8 @@
 //! # Le lien mène à la page de l'activité sur le site
 //!
 //! `/programmations/{édition}/{activité}`, `/en/programmes/…` en anglais
-//! (03/11/2026 : l'ancien `/event/…` rendait 404).
+//! (03/11/2026 : l'ancien `/event/…` rendait 404) ; `/webinaires/{cycle}/{séance}`
+//! pour une séance de webinaire.
 
 use kernel::error::{ApiError, Result};
 use kernel::mail::OutgoingMail;
@@ -82,13 +83,22 @@ fn variables(rappel: &RappelACompose<'_>) -> HashMap<String, String> {
         ),
         (
             "lien_participation".to_owned(),
-            programmes::lien(
-                rappel.app_public_url,
-                Nature::Activite,
-                &rappel.seance.event_slug,
-                &rappel.seance.slug,
-                anglais,
-            ),
+            if rappel.seance.webinaire {
+                programmes::lien_webinaire(
+                    rappel.app_public_url,
+                    &rappel.seance.event_slug,
+                    &rappel.seance.slug,
+                    anglais,
+                )
+            } else {
+                programmes::lien(
+                    rappel.app_public_url,
+                    Nature::Activite,
+                    &rappel.seance.event_slug,
+                    &rappel.seance.slug,
+                    anglais,
+                )
+            },
         ),
     ])
 }

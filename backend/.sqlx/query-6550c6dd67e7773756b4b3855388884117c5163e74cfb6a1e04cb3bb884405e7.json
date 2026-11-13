@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH cur AS (\n               SELECT s.id, s.event_id, s.starts_at,\n                      GREATEST(0, (s.starts_at AT TIME ZONE s.timezone)::date\n                                - (now() AT TIME ZONE s.timezone)::date) AS d\n                 FROM programme.sessions s\n                WHERE s.id = $1 AND s.status <> 'cancelled' AND s.ends_at >= now()\n           ),\n           prev AS (\n               SELECT p.id, p.timezone, (p.starts_at AT TIME ZONE p.timezone)::date AS jour\n                 FROM programme.sessions p, cur\n                WHERE p.event_id = cur.event_id AND p.status <> 'cancelled'\n                  AND p.starts_at < cur.starts_at\n                ORDER BY p.starts_at DESC\n                LIMIT 1\n           )\n           SELECT (SELECT count(*) FROM programme.registrations r\n                    WHERE r.session_id = cur.id AND r.status <> 'cancelled')\n                - (SELECT count(*) FROM programme.registrations r\n                    WHERE r.session_id = prev.id AND r.status <> 'cancelled'\n                      AND prev.jour - (r.created_at AT TIME ZONE prev.timezone)::date >= cur.d)\n                  AS \"avance!\"\n             FROM cur, prev",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "avance!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6550c6dd67e7773756b4b3855388884117c5163e74cfb6a1e04cb3bb884405e7"
+}

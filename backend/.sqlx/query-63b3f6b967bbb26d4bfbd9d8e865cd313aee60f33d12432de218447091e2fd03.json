@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH tenues AS (\n               SELECT s.id, s.starts_at FROM programme.sessions s\n                WHERE s.event_id = $1 AND s.status <> 'cancelled' AND s.ends_at < now()\n                  AND s.published_at IS NOT NULL\n           ),\n           prochaine AS (\n               SELECT s.id FROM programme.sessions s\n                WHERE s.event_id = $1 AND s.status <> 'cancelled' AND s.ends_at >= now()\n                  AND s.published_at IS NOT NULL\n                ORDER BY s.starts_at LIMIT 1\n           )\n           SELECT jsonb_build_object(\n               'cycle', jsonb_build_object(\n                   'event_id', e.id, 'slug', e.slug, 'title', e.title, 'color', NULL,\n                   'tagline', w.subtitle, 'about', e.description,\n                   'banner', media.attached_image('event', 'events', e.id, 'banner'),\n                   'recurrence', CASE WHEN w.recurrence_kind = 'dates' THEN NULL ELSE jsonb_build_object(\n                       'frequency', CASE WHEN w.recurrence_kind = 'weekly' THEN 'weekly' ELSE 'monthly' END,\n                       'weekday', w.weekday,\n                       'week_of_month', CASE w.recurrence_kind WHEN 'monthly_last_weekday' THEN -1\n                                                               WHEN 'monthly_nth_weekday' THEN w.month_rank END,\n                       'local_start', to_char(w.local_start_time, 'HH24:MI'),\n                       'local_end', to_char(w.local_start_time + make_interval(mins => w.duration_minutes), 'HH24:MI'),\n                       'timezone', e.timezone) END,\n                   'platform', jsonb_build_object(\n                       'provider', w.provider,\n                       'teams_mode', CASE WHEN w.provider = 'teams' THEN w.teams_mode END,\n                       'external_registration_url', CASE WHEN w.teams_mode = 'external'\n                                                         THEN w.teams_registration_url END)),\n               'figures', jsonb_build_object(\n                   'session_count', (SELECT count(*) FROM tenues),\n                   'first_session_at', (SELECT min(starts_at) FROM tenues),\n                   'participant_count', (SELECT count(*) FROM programme.registrations r\n                                          WHERE r.session_id IN (SELECT id FROM tenues)\n                                            AND r.status <> 'cancelled'\n                                            AND (r.joined_at IS NOT NULL OR r.status = 'attended')),\n                   'country_count', (SELECT count(DISTINCT upper(r.answers ->> 'country'))\n                                       FROM programme.registrations r\n                                      WHERE r.session_id IN (SELECT id FROM tenues)\n                                        AND r.status <> 'cancelled' AND r.answers ->> 'country' IS NOT NULL)),\n               'next_session_country_count', (SELECT count(DISTINCT sp.country_id)\n                                                FROM programme.session_speakers sp\n                                               WHERE sp.session_id = (SELECT id FROM prochaine)\n                                                 AND sp.is_listed),\n               'partners', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                               'organization_id', o.id, 'name', o.legal_name, 'acronym', o.acronym,\n                               'logo', media.attached_image('org', 'organizations', o.id, 'logo'),\n                               'role', t.label) ORDER BY p.sort_order, o.legal_name)\n                             FROM event.webinar_partners p\n                             JOIN org.organizations o ON o.id = p.organization_id\n                             JOIN reference.taxonomy_terms t ON t.id = p.role_term_id\n                            WHERE p.event_id = e.id), '[]'::jsonb)) AS \"cycle!\"\n             FROM event.events e\n             JOIN event.webinar_settings w ON w.event_id = e.id\n            WHERE e.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "cycle!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "63b3f6b967bbb26d4bfbd9d8e865cd313aee60f33d12432de218447091e2fd03"
+}

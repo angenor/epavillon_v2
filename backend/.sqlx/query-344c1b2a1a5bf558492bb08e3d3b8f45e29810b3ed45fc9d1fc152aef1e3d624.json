@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM programme.webinar_session_themes WHERE session_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "344c1b2a1a5bf558492bb08e3d3b8f45e29810b3ed45fc9d1fc152aef1e3d624"
+}

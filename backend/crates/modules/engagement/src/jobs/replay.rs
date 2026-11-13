@@ -14,6 +14,7 @@
 //! déplacement d'une séance de webinaire.
 
 use async_trait::async_trait;
+use contracts::engagement::{WebinarReplayResend, EMAIL_QUEUE, SEND_WEBINAR_REPLAY};
 use contracts::negotiation::{Notification, NotificationSubject, NotificationText};
 use kernel::db::Db;
 use kernel::error::{ApiError, Result};
@@ -163,6 +164,45 @@ impl JobHandler for WebinarReplay {
             notification_email::poser_avec_cle(&mut tx, &format!("replay:{}", c.session_id), &n)
                 .await?;
         }
+        tx.commit().await
+    }
+}
+
+/// Le renvoi à la main, à une personne (back-office, 13/11) : clé neuve à
+/// chaque geste, sans quoi le renvoi se fondrait dans l'envoi automatique.
+pub struct ResendWebinarReplay {
+    db: Db,
+}
+
+impl ResendWebinarReplay {
+    pub fn new(db: Db) -> Self {
+        Self { db }
+    }
+}
+
+#[async_trait]
+impl JobHandler for ResendWebinarReplay {
+    fn task(&self) -> &'static str {
+        SEND_WEBINAR_REPLAY
+    }
+
+    fn queue(&self) -> &'static str {
+        EMAIL_QUEUE
+    }
+
+    async fn run(&self, job: &ClaimedJob) -> Result<()> {
+        let c: WebinarReplayResend = serde_json::from_value(job.payload.clone())
+            .map_err(|e| ApiError::internal(format!("charge de renvoi illisible : {e}")))?;
+        let Some(s) = cross::seance_de_webinaire(self.db.pool(), c.session_id).await? else {
+            return Ok(());
+        };
+        if !s.replay_en_ligne {
+            return Ok(());
+        }
+        let mut tx = self.db.write(&job.context()).await?;
+        let n = avis(&s, c.session_id, vec![c.person_id]);
+        notification_email::poser_avec_cle(&mut tx, &format!("replay-renvoi:{}", job.id), &n)
+            .await?;
         tx.commit().await
     }
 }

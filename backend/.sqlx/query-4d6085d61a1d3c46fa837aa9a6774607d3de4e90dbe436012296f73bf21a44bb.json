@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n                      'sequence_number', row_number() OVER (ORDER BY o.local_date),\n                      'original_date', o.local_date,\n                      'local_date', o.local_date,\n                      'starts_at', o.starts_at,\n                      'ends_at', o.ends_at,\n                      'is_moved', false,\n                      'is_removed', false) AS \"ligne!\"\n             FROM event.webinar_rule_occurrences($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) o\n            ORDER BY o.local_date",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Date",
+        "Date",
+        "Int4",
+        "DateArray",
+        "Time",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "4d6085d61a1d3c46fa837aa9a6774607d3de4e90dbe436012296f73bf21a44bb"
+}

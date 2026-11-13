@@ -96,3 +96,13 @@ pub struct SpeakerSignupLinkEmail {
     #[serde(default)]
     pub preview_to: Option<String>,
 }
+
+/// Le replay d'une séance de webinaire renvoyé à un absent, à la main depuis le
+/// back-office (13/11). Mis en file par le module Programmation.
+pub const SEND_WEBINAR_REPLAY: &str = "engagement.send_webinar_replay";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WebinarReplayResend {
+    pub session_id: uuid::Uuid,
+    pub person_id: uuid::Uuid,
+}

@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.provider, w.teams_mode, w.capacity, e.timezone::text AS \"timezone!\"\n             FROM event.webinar_settings w\n             JOIN event.events e ON e.id = w.event_id\n            WHERE w.event_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event.webinar_settings",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "teams_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "event.webinar_settings",
+            "name": "teams_mode"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "capacity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "event.webinar_settings",
+            "name": "capacity"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "timezone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "e0ce197318e949021d588455697e72c37957fb414d061b8f9fcc25dac575bcbf"
+}

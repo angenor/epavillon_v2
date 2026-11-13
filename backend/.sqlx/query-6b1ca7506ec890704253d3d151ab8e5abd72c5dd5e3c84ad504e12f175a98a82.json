@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH w AS (SELECT * FROM event.webinar_settings WHERE event_id = $1),\n           cols AS (\n               SELECT s.id, s.starts_at, s.ends_at,\n                      EXISTS (SELECT 1 FROM programme.registrations x\n                               WHERE x.session_id = s.id AND x.joined_at IS NOT NULL) AS presence_connue\n                 FROM programme.sessions s\n                WHERE s.event_id = $1 AND s.status <> 'cancelled' AND s.published_at IS NOT NULL\n           ),\n           regs AS (\n               SELECT r.* FROM programme.registrations r\n                 JOIN cols c ON c.id = r.session_id\n                WHERE r.status <> 'cancelled'\n           ),\n           pers AS (\n               SELECT r.person_id, count(*) AS n,\n                      (array_agg(r.answers ORDER BY r.created_at DESC))[1] AS answers,\n                      (array_agg(r.organization_id ORDER BY r.created_at DESC))[1] AS org\n                 FROM regs r GROUP BY r.person_id\n           ),\n           lignes AS (\n               SELECT pe.*, p.display_name AS nom, p.primary_email::text AS courriel,\n                      COALESCE(NULLIF(btrim(pe.answers ->> 'organization'), ''), o.legal_name) AS organisation,\n                      c.name AS pays\n                 FROM pers pe\n                 JOIN identity.people p ON p.id = pe.person_id\n                 LEFT JOIN org.organizations o ON o.id = pe.org\n                 LEFT JOIN reference.countries c ON c.iso2 = upper(pe.answers ->> 'country')\n           ),\n           filtrees AS (\n               SELECT l.* FROM lignes l\n                WHERE CASE $2 WHEN 'loyal' THEN l.n >= 2 WHEN 'single' THEN l.n = 1 ELSE true END\n                  AND ($3 = '' OR platform.immutable_unaccent(lower(l.nom || ' ' || l.courriel || ' '\n                                                                    || COALESCE(l.organisation, '')))\n                                  LIKE '%' || platform.immutable_unaccent(lower($3)) || '%')\n           )\n           SELECT jsonb_build_object(\n               'people', (SELECT count(*) FROM pers),\n               'registrations', (SELECT count(*) FROM regs),\n               'filters', jsonb_build_array(\n                   jsonb_build_object('key', 'all', 'count', (SELECT count(*) FROM pers)),\n                   jsonb_build_object('key', 'loyal', 'count', (SELECT count(*) FROM pers WHERE n >= 2)),\n                   jsonb_build_object('key', 'single', 'count', (SELECT count(*) FROM pers WHERE n = 1))),\n               'sessions', COALESCE((SELECT jsonb_agg(jsonb_build_object('session_id', c.id, 'starts_at', c.starts_at)\n                                                      ORDER BY c.starts_at) FROM cols c), '[]'::jsonb),\n               'rows', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                           'person_key', x.person_id, 'name', x.nom, 'email', x.courriel,\n                           'organization', x.organisation, 'country_name', x.pays,\n                           'marks', (SELECT COALESCE(jsonb_agg(\n                                         CASE WHEN r.id IS NULL THEN 'none'\n                                              WHEN c.ends_at >= now() THEN 'upcoming'\n                                              WHEN r.joined_at IS NOT NULL OR r.status = 'attended' THEN 'present'\n                                              WHEN (SELECT provider FROM w) = 'zoom' OR c.presence_connue THEN 'absent'\n                                              ELSE 'unknown' END ORDER BY c.starts_at), '[]'::jsonb)\n                                       FROM cols c\n                                       LEFT JOIN regs r ON r.session_id = c.id AND r.person_id = x.person_id))\n                           ORDER BY x.nom)\n                          FROM (SELECT * FROM filtrees ORDER BY nom\n                                LIMIT $5 OFFSET CASE WHEN $5::bigint IS NULL THEN 0 ELSE ($4 - 1) * $5 END) x),\n                         '[]'::jsonb),\n               'page', $4,\n               'per_page', COALESCE($5, (SELECT count(*) FROM filtrees))) AS \"page!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "page!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6b1ca7506ec890704253d3d151ab8e5abd72c5dd5e3c84ad504e12f175a98a82"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.webinar_date_exceptions (event_id, original_date, new_date, new_start_time)\n         SELECT $1, $2, $3, $4 WHERE event.is_webinar($1)\n         ON CONFLICT (event_id, original_date)\n         DO UPDATE SET new_date = EXCLUDED.new_date, new_start_time = EXCLUDED.new_start_time",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date",
+        "Date",
+        "Time"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "328865ffb52d13ec3263e38061f63c577b9e78ab445ca3eb60f5321bfe49deb6"
+}

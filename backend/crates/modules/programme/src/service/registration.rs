@@ -252,7 +252,7 @@ fn via_normalise(via: Option<&str>) -> Result<Option<String>> {
 /// Sans compte, la salle ne reconnaît personne : le courriel porte un lien
 /// personnel. Mis en file ici et non par l'outbox, qui ne doit jamais voir le
 /// jeton en clair.
-async fn donner_le_lien(
+pub(crate) async fn donner_le_lien(
     conn: &mut PgConnection,
     registration_id: Uuid,
     renvoi: bool,

@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id AS \"id!\", x.starts_at AS \"starts_at!\", x.annulee AS \"cancelled!\",\n                  x.tenue AS \"held!\", x.phase AS \"phase!\", x.rang AS \"rank?\",\n                  x.ouverte AS \"registrations_open!\", x.jours AS \"days_left?\",\n                  x.duree AS \"duration_minutes!\", x.capacity\n             FROM (\n               SELECT s.id, s.starts_at, s.capacity,\n                      s.status = 'cancelled' AS annulee,\n                      (s.status <> 'cancelled' AND s.ends_at < now()) AS tenue,\n                      CASE\n                        WHEN s.status = 'cancelled' THEN\n                             CASE WHEN EXISTS (SELECT 1 FROM event.webinar_date_exceptions x\n                                                WHERE x.event_id = s.event_id AND x.new_date IS NULL\n                                                  AND to_char(x.original_date, 'YYYY-MM-DD') = s.slug::text)\n                                  THEN 'removed' ELSE 'cancelled' END\n                        WHEN s.ends_at < now() THEN 'held'\n                        WHEN s.id = (SELECT n.id FROM programme.sessions n\n                                      WHERE n.event_id = s.event_id AND n.status <> 'cancelled'\n                                        AND n.ends_at >= now()\n                                      ORDER BY n.starts_at LIMIT 1) THEN 'next'\n                        WHEN s.status = 'postponed' OR EXISTS (SELECT 1 FROM event.webinar_date_exceptions x\n                                                WHERE x.event_id = s.event_id AND x.new_date IS NOT NULL\n                                                  AND to_char(x.original_date, 'YYYY-MM-DD') = s.slug::text)\n                             THEN 'postponed'\n                        WHEN s.published_at IS NULL THEN 'draft'\n                        ELSE 'upcoming'\n                      END AS phase,\n                      CASE WHEN s.status <> 'cancelled'\n                           THEN row_number() OVER (PARTITION BY s.status = 'cancelled'\n                                                   ORDER BY s.starts_at, s.id)\n                      END AS rang,\n                      (s.published_at IS NOT NULL\n                       AND (s.registration_opens_at IS NULL OR s.registration_opens_at <= now())) AS ouverte,\n                      CASE WHEN s.status <> 'cancelled' AND s.ends_at >= now()\n                           THEN GREATEST(0, (s.starts_at AT TIME ZONE s.timezone)::date\n                                          - (now() AT TIME ZONE s.timezone)::date)\n                      END AS jours,\n                      (extract(epoch FROM s.ends_at - s.starts_at) / 60)::int AS duree\n                 FROM programme.sessions s\n                WHERE s.event_id = $1\n             ) x\n            WHERE $2::uuid IS NULL OR x.id = $2\n            ORDER BY x.starts_at, x.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "starts_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "starts_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cancelled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "held!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "phase!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "rank?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "registrations_open!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "days_left?",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "duration_minutes!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "capacity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "capacity"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true
+    ]
+  },
+  "hash": "b64b8db57fb0c83bca054437f0902d40e5abb53296547e6e3e2047b8b5769455"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n               'title', CASE WHEN s.published_at IS NULL AND s.title::jsonb = e.title::jsonb\n                             THEN NULL ELSE s.title END,\n               'subtitle', s.summary,\n               'short_title', p.short_title,\n               'edition_label', p.edition_label,\n               'series_number', COALESCE(p.series_number,\n                   CASE WHEN s.status <> 'cancelled' THEN\n                        (SELECT count(*) FROM programme.sessions n\n                          WHERE n.event_id = s.event_id AND n.status <> 'cancelled'\n                            AND n.starts_at <= s.starts_at) END),\n               'banner', NULL,\n               'inherited_banner', media.attached_image('event', 'events', s.event_id, 'banner'),\n               'format', s.format,\n               'language_codes', to_jsonb(COALESCE(p.language_codes, '{fr}'::text[])),\n               'context', s.description,\n               'general_objective', p.general_objective,\n               'specific_objectives', to_jsonb(COALESCE(p.specific_objectives, '{}'::platform.i18n_text[])),\n               'themes', COALESCE((SELECT jsonb_agg(jsonb_build_object('title', t.title, 'body', t.body)\n                                                    ORDER BY t.sort_order, t.created_at)\n                                     FROM programme.webinar_session_themes t\n                                    WHERE t.session_id = s.id), '[]'::jsonb),\n               'target_audiences', to_jsonb(p.target_audiences),\n               'inherited_target_audiences', to_jsonb(w.target_audiences),\n               'partners', COALESCE((SELECT jsonb_agg(jsonb_build_object(\n                               'organization_id', o.id, 'name', o.legal_name, 'acronym', o.acronym,\n                               'logo', media.attached_image('org', 'organizations', o.id, 'logo'),\n                               'role_code', t.code, 'sort_order', wp.sort_order)\n                               ORDER BY wp.sort_order, o.legal_name)\n                             FROM event.webinar_partners wp\n                             JOIN org.organizations o ON o.id = wp.organization_id\n                             JOIN reference.taxonomy_terms t ON t.id = wp.role_term_id\n                            WHERE wp.event_id = s.event_id), '[]'::jsonb)) AS \"contenu!\"\n             FROM programme.sessions s\n             JOIN event.events e ON e.id = s.event_id\n             JOIN event.webinar_settings w ON w.event_id = s.event_id\n             LEFT JOIN programme.webinar_session_pages p ON p.session_id = s.id\n            WHERE s.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "contenu!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1b288ee29e6c94f767e0dfbc9e99e322d104e8278214951171d4e05bc07602f6"
+}

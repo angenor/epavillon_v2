@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT platform.slugify($1)::text AS s",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "s",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "63428fbc454972ab493543b56c8f5e8437cb93cd0069bcad56d7696514a038fa"
+}

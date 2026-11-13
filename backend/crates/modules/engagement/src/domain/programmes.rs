@@ -441,6 +441,16 @@ pub fn lien(site: &str, nature: Nature, edition: &str, slug: &str, anglais: bool
     }
 }
 
+/// La page publique d'une séance de webinaire (13/11).
+pub fn lien_webinaire(site: &str, cycle: &str, slug: &str, anglais: bool) -> String {
+    let base = site.trim_end_matches('/');
+    if anglais {
+        format!("{base}/en/webinars/{cycle}/{slug}")
+    } else {
+        format!("{base}/webinaires/{cycle}/{slug}")
+    }
+}
+
 /// « demain », « dans 2 jours », « dans 1 heure ».
 pub fn delai(minutes: i64, anglais: bool) -> String {
     if minutes == 1440 {

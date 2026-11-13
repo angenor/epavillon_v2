@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.webinar_settings\n               (event_id, recurrence_kind, dates, local_start_time, duration_minutes, capacity)\n           VALUES ($1, 'dates', ARRAY[(now() - interval '7 days')::date, (now() + interval '7 days')::date],\n                   '10:00', 90, 300)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "983389a1f05db10674ac5f19de988bba508b2e1139bc6da56de57ec62f60f2bb"
+}

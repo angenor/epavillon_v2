@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (f.code) f.code AS \"champ!\", f.options ->> 'taxonomy' AS \"taxonomie!\"\n             FROM programme.sessions s\n             JOIN programme.registration_form_fields f\n               ON f.form_id = COALESCE(s.registration_form_id,\n                                       (SELECT d.id FROM programme.registration_forms d\n                                         WHERE d.is_default AND d.event_id IS NULL))\n            WHERE s.id = ANY($1) AND f.options ? 'taxonomy'\n            ORDER BY f.code, f.sort_order",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "champ!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "programme.registration_form_fields",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "taxonomie!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "c8b50054c21c850bc896681e4de9f2095e3d2d066ff2f070e42fb614b262f6e5"
+}

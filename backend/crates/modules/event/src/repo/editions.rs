@@ -290,6 +290,8 @@ async fn lire<'e>(
                     ON cfp.event_id = e.id AND cfp.status <> 'cancelled'
             WHERE ($1::boolean OR e.id = ANY($2::uuid[]))
               AND ($3::uuid IS NULL OR e.id = $3)
+              -- Les webinaires ont leur rubrique (13/11) : hors de la liste des éditions.
+              AND ($3::uuid IS NOT NULL OR NOT event.is_webinar(e.id))
             ORDER BY e.starts_at DESC"#,
         est_globale,
         editions,
@@ -375,7 +377,8 @@ pub async fn selecteur<'e>(
                   has_pavilion, programme_published_at, highlights,
                   created_by, created_at, updated_at
              FROM event.events
-            WHERE $1::boolean OR id = ANY($2::uuid[])
+            WHERE ($1::boolean OR id = ANY($2::uuid[]))
+              AND NOT event.is_webinar(id)
             ORDER BY starts_at DESC"#,
         perimetre.is_global,
         &perimetre.event_ids
@@ -426,6 +429,8 @@ pub async fn series<'e>(executor: impl PgExecutor<'e>) -> Result<Vec<EditionSeri
                   count(e.id) AS "edition_count!"
              FROM event.event_series s
              LEFT JOIN event.events e ON e.series_id = s.id
+            -- Une édition de webinaire se crée par sa rubrique, jamais ici.
+            WHERE s.kind NOT IN ('webinar_series', 'standalone')
             GROUP BY s.id, s.name, s.kind, s.is_active
             ORDER BY s.kind, s.name->>'fr'"#
     )

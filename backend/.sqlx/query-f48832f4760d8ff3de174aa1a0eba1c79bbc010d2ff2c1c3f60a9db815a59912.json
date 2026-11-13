@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE programme.sessions\n              SET title = COALESCE($2::jsonb, title::jsonb),\n                  summary = $3::jsonb,\n                  description = $4::jsonb,\n                  format = $5::text::event.participation_mode,\n                  published_at = CASE WHEN $2::jsonb IS NOT NULL AND status <> 'cancelled'\n                                      THEN COALESCE(published_at, now()) ELSE published_at END,\n                  status = CASE WHEN $2::jsonb IS NOT NULL AND status = 'planned'\n                                THEN 'scheduled'::programme.session_status ELSE status END\n            WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Jsonb",
+        "Jsonb",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f48832f4760d8ff3de174aa1a0eba1c79bbc010d2ff2c1c3f60a9db815a59912"
+}

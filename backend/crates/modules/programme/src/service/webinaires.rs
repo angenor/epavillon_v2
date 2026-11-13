@@ -6,6 +6,7 @@
 //! et annonce `programme.webinar_session.rescheduled`, que le module event
 //! consigne en exception de date : le prochain recalage du cycle la respecte.
 
+use contracts::engagement::{WebinarReplayResend, EMAIL_QUEUE, SEND_WEBINAR_REPLAY};
 use contracts::programme::{
     WebinarSessionRescheduled, AGGREGATE_SCHEMA, AGGREGATE_SESSION, WEBINAR_SESSION_RESCHEDULED,
 };
@@ -13,10 +14,11 @@ use kernel::auth::Scope;
 use kernel::context::RequestContext;
 use kernel::error::{ApiError, ErrorCode, Result};
 use kernel::events::{emit, DomainEvent};
+use kernel::jobs::{self, NewJob};
 use serde_json::{json, Value};
 use sqlx::postgres::PgConnection;
 use sqlx::PgPool;
-use time::{Date, Time};
+use time::{Date, OffsetDateTime, Time};
 use uuid::Uuid;
 
 use crate::domain::permissions::EVENT_WEBINAR_MANAGE;
@@ -24,6 +26,7 @@ use crate::domain::webinaires::{
     self as forme, AddWebinarSessionPayload, AddWebinarSpeakerPayload, OrigineDuPaneliste,
     RescheduleWebinarSessionPayload, UpdateWebinarSpeakerPayload, WebinarSessionContentPayload,
 };
+use crate::repo::registrations;
 use crate::repo::webinaires::{self as depot, contenu, detail, intervenants};
 use crate::state::ProgrammeState;
 
@@ -114,6 +117,50 @@ pub async fn retirer(
     let ligne = ligne(&mut tx, origine.event_id, session_id).await?;
     tx.commit().await?;
     Ok(ligne)
+}
+
+/// Renvoie à un inscrit son lien personnel (nouveau jeton : l'ancien lien
+/// cesse de valoir) ou, absent, le replay.
+pub async fn renvoyer(
+    state: &ProgrammeState,
+    ctx: &RequestContext,
+    session_id: Uuid,
+    registration_id: Uuid,
+    quoi: forme::ObjetDuRenvoi,
+) -> Result<Value> {
+    let mut tx = state.db().write(ctx).await?;
+    let inscription = registrations::pour_renvoi(&mut tx, session_id, registration_id)
+        .await?
+        .ok_or_else(ApiError::not_found)?;
+    if inscription.status == "cancelled" {
+        return Err(ApiError::with_message(
+            ErrorCode::Conflict,
+            "Cette inscription est annulée : il n'y a rien à renvoyer.",
+        ));
+    }
+    match quoi {
+        forme::ObjetDuRenvoi::Link => {
+            crate::service::registration::donner_le_lien(&mut tx, registration_id, true).await?;
+        }
+        forme::ObjetDuRenvoi::Replay => {
+            let charge = WebinarReplayResend {
+                session_id,
+                person_id: inscription.person_id,
+            };
+            let mut job = NewJob::new(
+                SEND_WEBINAR_REPLAY,
+                serde_json::to_value(&charge).map_err(ApiError::internal)?,
+            )
+            .idempotent(format!(
+                "{registration_id}:replay:{}",
+                OffsetDateTime::now_utc().unix_timestamp_nanos()
+            ));
+            job.queue = EMAIL_QUEUE;
+            jobs::enqueue(&mut tx, job).await?;
+        }
+    }
+    tx.commit().await?;
+    Ok(json!({ "sent": true }))
 }
 
 async fn seance_modifiable(conn: &mut PgConnection, session_id: Uuid) -> Result<depot::Origine> {

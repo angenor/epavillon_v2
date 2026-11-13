@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO programme.sessions\n                   (event_id, title, slug, status, starts_at, ends_at, is_streamed, format,\n                    timezone, published_at)\n               VALUES ($1, '{\"fr\":\"Séance\"}'::jsonb, $2::text::platform.slug, 'scheduled',\n                       now() + $3::text::interval, now() + $3::text::interval + interval '90 minutes',\n                       false, 'online', 'Europe/Paris', now() - interval '20 days')\n            RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "programme.sessions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "efbf4178f79153f51e31877186097863b598e39f70ce85c6d6b72d048432303a"
+}

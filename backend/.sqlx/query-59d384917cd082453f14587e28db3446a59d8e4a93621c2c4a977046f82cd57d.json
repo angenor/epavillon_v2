@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM event.webinar_date_exceptions WHERE event_id = $1 AND original_date = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "59d384917cd082453f14587e28db3446a59d8e4a93621c2c4a977046f82cd57d"
+}

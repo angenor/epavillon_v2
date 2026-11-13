@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO programme.webinar_session_pages\n               (session_id, edition_label, short_title, series_number, general_objective,\n                specific_objectives, target_audiences, language_codes)\n           VALUES ($1, $2::jsonb, $3::jsonb, $4, $5::jsonb,\n                   $6::jsonb[]::platform.i18n_text[], $7::jsonb[]::platform.i18n_text[], $8)\n           ON CONFLICT (session_id) DO UPDATE\n              SET edition_label = EXCLUDED.edition_label, short_title = EXCLUDED.short_title,\n                  series_number = EXCLUDED.series_number, general_objective = EXCLUDED.general_objective,\n                  specific_objectives = EXCLUDED.specific_objectives,\n                  target_audiences = EXCLUDED.target_audiences, language_codes = EXCLUDED.language_codes",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Jsonb",
+        "Int2",
+        "Jsonb",
+        "JsonbArray",
+        "JsonbArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b891023f285c49a1725561e0fb1c35d866e28901bc8017aca8a215c8ba96dde5"
+}

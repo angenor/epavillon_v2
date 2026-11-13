@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r AS \"r!\" FROM unnest($1::text[]) AS r\n            WHERE NOT EXISTS (SELECT 1 FROM reference.taxonomy_terms t\n                               WHERE t.taxonomy_code = 'track_partner_role' AND t.code = r)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "r!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "75f005ebbe5e828cc0f67b7e05855be70b71b9db097f06535c5b5eca316b1230"
+}

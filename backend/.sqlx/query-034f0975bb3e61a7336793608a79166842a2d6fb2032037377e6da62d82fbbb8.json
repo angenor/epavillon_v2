@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object(\n                      'sequence_number', o.sequence_number,\n                      'original_date', o.original_date,\n                      'local_date', o.local_date,\n                      'starts_at', o.starts_at,\n                      'ends_at', o.ends_at,\n                      'is_moved', o.is_moved,\n                      'is_removed', o.is_removed) AS \"ligne!\"\n             FROM event.webinar_occurrences($1) o",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ligne!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "034f0975bb3e61a7336793608a79166842a2d6fb2032037377e6da62d82fbbb8"
+}

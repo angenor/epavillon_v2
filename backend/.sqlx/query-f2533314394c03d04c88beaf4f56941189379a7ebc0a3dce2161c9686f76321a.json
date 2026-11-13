@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO event.events (series_id, edition_year, title, slug, description, status,\n                                     participation_mode, timezone, starts_at, ends_at,\n                                     has_pavilion, created_by)\n           VALUES ($1, $2, $3::jsonb, $4, $3::jsonb, 'draft', 'online', $5, $6, $7, false, $8)\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "event.events",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int2",
+        "Jsonb",
+        {
+          "Custom": {
+            "name": "platform.slug",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "platform.timezone_name",
+            "kind": {
+              "Domain": "Text"
+            }
+          }
+        },
+        "Timestamptz",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f2533314394c03d04c88beaf4f56941189379a7ebc0a3dce2161c9686f76321a"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE live.meetings\n            SET provider_payload = provider_payload || jsonb_build_object('attendance_report', $2::jsonb),\n                actual_start_at = COALESCE($3, actual_start_at),\n                actual_end_at = CASE\n                    WHEN $4::timestamptz >= COALESCE($3, actual_start_at, $4) THEN $4\n                    WHEN actual_end_at >= COALESCE($3, actual_start_at, actual_end_at)\n                    THEN actual_end_at\n                END\n          WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d5fa8e3d6b0a6ff53a61417fd72f6cf7504a9199ba48b4b40301dce3eedbeb4"
+}

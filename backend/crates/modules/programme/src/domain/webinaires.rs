@@ -129,6 +129,19 @@ pub struct SpeakerOrderPayload {
     pub speaker_ids: Vec<Uuid>,
 }
 
+/// `ResendToRegistrantPayload` : le lien personnel (séance à venir) ou le replay (absent).
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ObjetDuRenvoi {
+    Link,
+    Replay,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ResendToRegistrantPayload {
+    pub what: ObjetDuRenvoi,
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ListeQuery {
     #[serde(default)]

@@ -135,6 +135,7 @@ pub fn job_handlers(db: Db, config: &Config, mailer: Arc<dyn Mailer>) -> Vec<Arc
         )),
         // Webinaires (12/11) : le replay aux absents, dès qu'il est en ligne.
         Arc::new(jobs::replay::WebinarReplay::new(db.clone())),
+        Arc::new(jobs::replay::ResendWebinarReplay::new(db.clone())),
         // Les envois du back-office et leurs essais, sur la file « email ». Ils
         // lisent les pièces jointes sur le stockage par le noyau, comme
         // `negotiation` lit ses PDF : aucun crate de module n'est appelé.

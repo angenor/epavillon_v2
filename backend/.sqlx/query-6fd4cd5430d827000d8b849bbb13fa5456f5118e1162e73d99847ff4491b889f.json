@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_type, payload\n             FROM live.provider_webhook_events\n            WHERE meeting_id = $1 AND signature_verified AND status = 'processed'\n              AND event_type IN ('meeting.participant_joined', 'meeting.participant_left')\n            ORDER BY received_at, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "live.provider_webhook_events",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "payload",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "live.provider_webhook_events",
+            "name": "payload"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "6fd4cd5430d827000d8b849bbb13fa5456f5118e1162e73d99847ff4491b889f"
+}
