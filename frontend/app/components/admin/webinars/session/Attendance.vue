@@ -98,7 +98,7 @@ function imported(): void {
             <UiButton size="sm" variant="secondary" icon="upload" class="max-lg:min-h-(--target-min)" @click="replacing = true">{{ k(report ? 'replace' : 'importAgain') }}</UiButton>
           </div>
         </template>
-        <p v-else-if="a.state === 'automatic_pending'">{{ k('automatic') }}</p>
+        <p v-else-if="a.state === 'automatic_pending' || props.session.connection.provider === 'zoom'">{{ k('automatic') }}</p>
         <p v-else-if="a.state === 'after_meeting'">{{ k('afterMeeting') }}</p>
         <p v-else>{{ k('missing') }}</p>
 

@@ -64,6 +64,10 @@ fn chemins_admin() -> Vec<(&'static str, String)> {
             "GET",
             format!("/api/admin/webinar-sessions/{s}/registrants.csv"),
         ),
+        (
+            "POST",
+            format!("/api/admin/webinar-sessions/{s}/registrants/{s}/resend"),
+        ),
         ("GET", format!("/api/admin/webinar-sessions/{s}/stats")),
         (
             "GET",
@@ -91,7 +95,7 @@ async fn chaque_route_des_webinaires_est_montee() {
     let app = test::init_service(api::build_app(&etat)).await;
 
     let routes = chemins_admin();
-    assert_eq!(routes.len(), 27, "vingt-sept routes de back-office");
+    assert_eq!(routes.len(), 28, "vingt-huit routes de back-office");
     for (verbe, chemin) in routes {
         let reponse = test::call_service(&app, requete(verbe).uri(&chemin).to_request()).await;
         // Sans session : 401, ou 422 pour un corps absent. Jamais 404, signe

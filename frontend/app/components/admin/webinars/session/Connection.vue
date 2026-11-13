@@ -83,7 +83,7 @@ const shortUrl = (url: string): string => url.replace(/^https?:\/\//, '')
         </p>
         <p v-else><b>{{ k('missing') }}</b> {{ k('missingHint') }}</p>
 
-        <dl v-if="c.meeting_number || c.links.sent" class="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] gap-x-4 gap-y-2">
+        <dl v-if="c.meeting_number || c.links.sent" class="grid gap-y-1 sm:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] sm:gap-x-4 sm:gap-y-2">
           <template v-if="c.meeting_number">
             <dt class="font-semibold text-text-muted">{{ k('meeting') }}</dt>
             <dd class="font-mono tabular-nums">{{ k('meetingId', { id: c.meeting_number }) }}</dd>
@@ -119,7 +119,7 @@ const shortUrl = (url: string): string => url.replace(/^https?:\/\//, '')
 
       <template v-else>
         <p v-if="c.teams_mode === 'gateway'"><b>{{ k('teamsHidden') }}</b> {{ k('teamsHiddenHint') }}</p>
-        <dl class="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] gap-x-4 gap-y-2">
+        <dl class="grid gap-y-1 sm:grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] sm:gap-x-4 sm:gap-y-2">
           <dt class="font-semibold text-text-muted">{{ k('teamsLink') }}</dt>
           <dd class="flex min-w-0 flex-wrap items-center gap-2">
             <template v-if="c.teams_join_url">
