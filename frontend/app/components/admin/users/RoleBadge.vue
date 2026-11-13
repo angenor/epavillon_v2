@@ -54,7 +54,7 @@ const intent = computed<Intent>(() => STATE_INTENT[props.assignment.state])
  */
 const scopeLabel = computed(() => {
   const { scope_type, scope_label, is_dangling } = props.assignment
-  if (scope_type === 'global') return t('admin.user.roles.scope.global')
+  if (isTargetlessScope(scope_type)) return t(`admin.user.roles.scope.${scope_type}`)
   if (is_dangling || !scope_label) return t('admin.user.roles.scope.dangling')
   return tr(scope_label)
 })

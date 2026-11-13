@@ -1,0 +1,21 @@
+{
+  "title": "Webinaires",
+  "intro": "Cycles de webinaires et réunions en ligne de l'IFDD, hors conférences des Parties. Gratuits, en français, avec replay.",
+  "loading": "Chargement des webinaires",
+  "error": {
+    "title": "Les webinaires n'ont pas pu se charger",
+    "description": "Réessayez dans un instant."
+  },
+  "empty": {
+    "title": "Aucun webinaire pour le moment",
+    "description": "Les prochains cycles et réunions en ligne s'afficheront ici dès leur annonce."
+  },
+  "upcoming": "Prochaines séances",
+  "cycles": "Cycles",
+  "standalone": "Réunion en ligne, {platform}",
+  "panelPending": "Panel en cours de constitution",
+  "planned": "Programmée",
+  "nextOn": "Prochaine séance le {date}",
+  "noNext": "Pas de séance programmée",
+  "replays": "Aucun replay | {count} replay | {count} replays"
+}

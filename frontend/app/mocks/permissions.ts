@@ -142,6 +142,17 @@ export const roles: Role[] = [
     created_at: '2026-01-12T09:00:00Z',
   },
   {
+    code: 'webinar_manager',
+    label: { fr: 'Responsable des webinaires', en: 'Webinar manager' },
+    description: {
+      fr: 'Crée et gère les cycles de webinaires et les réunions ponctuelles, et eux seuls',
+      en: 'Creates and manages webinar cycles and one-off meetings, and nothing else',
+    },
+    allowed_scopes: ['webinars'],
+    is_system: false,
+    created_at: '2026-11-12T09:00:00Z',
+  },
+  {
     code: 'standard',
     label: { fr: 'Utilisateur', en: 'Standard user' },
     description: null,
@@ -162,6 +173,7 @@ export const permissions: Permission[] = [
   { code: 'org.organization.manage', label: { fr: 'Gérer les organisations', en: 'Manage organizations' }, module_code: 'org' },
   { code: 'org.organization.merge', label: { fr: 'Fusionner des organisations', en: 'Merge organizations' }, module_code: 'org' },
   { code: 'event.event.manage', label: { fr: 'Gérer les événements', en: 'Manage events' }, module_code: 'event' },
+  { code: 'event.webinar.manage', label: { fr: 'Créer et gérer les webinaires', en: 'Create and manage webinars' }, module_code: 'event' },
   { code: 'event.call.manage', label: { fr: 'Gérer les appels à propositions', en: 'Manage calls for proposals' }, module_code: 'event' },
   { code: 'programme.proposal.submit', label: { fr: 'Soumettre une proposition', en: 'Submit a proposal' }, module_code: 'programme' },
   { code: 'programme.proposal.read_all', label: { fr: 'Consulter toutes les propositions', en: 'Read all proposals' }, module_code: 'programme' },
@@ -198,7 +210,7 @@ const GRANTS: Record<string, PermissionCode[]> = {
     'identity.person.read', 'identity.person.manage',
     'identity.platform.maintenance', 'identity.platform.journal',
     'org.organization.read', 'org.organization.manage', 'org.organization.merge',
-    'event.event.manage', 'event.call.manage',
+    'event.event.manage', 'event.call.manage', 'event.webinar.manage',
     'programme.proposal.read_all', 'programme.proposal.decide', 'programme.review.write',
     'programme.proposal.edit', 'programme.support.answer',
     'programme.session.schedule', 'programme.registration.manage',
@@ -223,6 +235,11 @@ const GRANTS: Record<string, PermissionCode[]> = {
   negotiator: ['negotiation.space.access'],
   editor: ['publication.article.moderate'],
   standard: ['org.organization.read'],
+  webinar_manager: [
+    'event.webinar.manage', 'event.event.manage', 'programme.session.schedule',
+    'programme.registration.manage', 'live.meeting.manage', 'engagement.campaign.send',
+    'analytics.dashboard.read',
+  ],
 }
 
 export const rolePermissions: RolePermission[] = [

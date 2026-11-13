@@ -218,6 +218,8 @@ onBeforeUnmount(() => {
             <dd class="mt-1 leading-relaxed whitespace-pre-line text-text">{{ opened.bio }}</dd>
           </div>
         </dl>
+        <!-- Ce que la page ajoute à la fiche : « Toutes les séances avec… » d'un cycle de webinaires. -->
+        <slot name="sheet" :speaker-id="opened.id" />
       </div>
     </UiModal>
   </section>

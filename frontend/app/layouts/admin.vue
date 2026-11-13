@@ -67,6 +67,8 @@ async function signOut(): Promise<void> {
   await navigateTo(localePath('/'))
 }
 
+const WEBINARS_PATH = '/admin/webinaires'
+
 const sections: NavSection[] = [
   {
     labelKey: 'nav.admin.sections.programme',
@@ -164,6 +166,7 @@ const sections: NavSection[] = [
     labelKey: 'nav.admin.sections.operations',
     items: [
       { labelKey: 'nav.admin.regie', to: '/admin/regie', icon: 'video' },
+      { labelKey: 'nav.admin.webinars', to: WEBINARS_PATH, icon: 'monitor', permissions: ['event.webinar.manage'] },
       { labelKey: 'nav.admin.incidents', to: '/admin/incidents', icon: 'broadcast' },
       { labelKey: 'nav.admin.mailings', to: '/admin/courriels', icon: 'mail' },
       {
@@ -198,16 +201,37 @@ const { data: granted } = await useAsyncData<EffectivePermission[]>(
   { default: () => [] },
 )
 
-/** Sans identifiant d'édition, `hasPermission` n'accepte qu'une attribution `global` : la garde de l'API. */
+/**
+ * Sans identifiant d'édition, `hasPermission` n'accepte qu'une attribution `global` : la garde de l'API.
+ * La portée `webinars` est aussi un ensemble sans cible : elle ouvre l'entrée qui la demande.
+ */
+const grants = (code: string): boolean =>
+  hasPermission(granted.value, code) ||
+  granted.value.some((entry) => entry.permission_code === code && entry.scope_type === 'webinars')
+
+// Le responsable des webinaires ne voit que leur rubrique : ni COP, ni sélecteur d'édition.
+const webinarsOnly = computed(() => isWebinarsOnly(granted.value))
+
 const sectionsVisibles = computed(() =>
   sections
     .map((section) => ({
       ...section,
       items: section.items.filter(
-        (item) => !item.permissions || item.permissions.some((code) => hasPermission(granted.value, code)),
+        (item) =>
+          (!webinarsOnly.value || item.to === WEBINARS_PATH) &&
+          (!item.permissions || item.permissions.some(grants)),
       ),
     }))
     .filter((section) => section.items.length > 0),
+)
+
+const adminHome = computed(() => route.path === localePath('/admin') || route.path === `${localePath('/admin')}/`)
+watch(
+  [webinarsOnly, adminHome],
+  ([only, home]) => {
+    if (only && home) void navigateTo(localePath(WEBINARS_PATH), { replace: true })
+  },
+  { immediate: true },
 )
 </script>
 
@@ -227,7 +251,7 @@ const sectionsVisibles = computed(() =>
       <template #brand="{ collapsed }">
         <!-- Le logo mène au tableau de bord — le retour au site public est au
              pied, où on le cherche. -->
-        <NuxtLink :to="localePath('/admin')" class="block no-underline">
+        <NuxtLink :to="localePath(webinarsOnly ? WEBINARS_PATH : '/admin')" class="block no-underline">
           <img
             :src="assetUrl('/logos/svg/epavillon-symbole.svg')"
             :alt="t('nav.site.name')"
@@ -355,7 +379,7 @@ const sectionsVisibles = computed(() =>
       <!-- LE PÉRIMÈTRE, EN TÊTE DE PAGE — règle métier n° 8. Un compte détaché
            sur une seule édition n'y voit qu'un nom : pas de liste déroulante à
            une entrée, rien qui laisse deviner qu'il en existe d'autres. -->
-      <AdminEventScope />
+      <AdminEventScope v-if="!webinarsOnly" />
 
       <!-- Tant que la plateforme est fermée, tout le back-office le rappelle :
            une maintenance oubliée laisse le public devant la page d'attente. -->

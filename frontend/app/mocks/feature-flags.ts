@@ -70,6 +70,7 @@ export const featureFlags = [
     0,
   ),
   flag('tools.enabled', 'Espace Outils.', false, 0),
+  flag('webinars.enabled', 'Webinaires : cycles et réunions en ligne (éteint en base ; allumé ici pour construire les pages).', true, 100),
   flag(
     'tools.ai_assistant',
     'Assistant IA et recherche documentaire (RAG), à l\'intérieur des Outils.',

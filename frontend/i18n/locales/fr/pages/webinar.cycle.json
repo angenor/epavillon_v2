@@ -1,0 +1,34 @@
+{
+  "loading": "Chargement du cycle",
+  "error": {
+    "title": "Le cycle n'a pas pu se charger",
+    "description": "Réessayez dans un instant."
+  },
+  "notFound": {
+    "title": "Cycle introuvable",
+    "description": "Ce cycle n'existe pas ou n'est plus publié."
+  },
+  "tag": "Cycle de webinaires",
+  "figures": {
+    "sessionsSince": "séance depuis {since} | séances depuis {since}",
+    "sessions": "séance | séances",
+    "participants": "participant cumulé | participants cumulés",
+    "countries": "pays | pays"
+  },
+  "next": "Prochaine séance",
+  "panel": "{count} intervenante ou intervenant, de {countries} pays | {count} intervenantes et intervenants, de {countries} pays",
+  "programme": "Programme et panel de la séance",
+  "noNext": "Pas de séance programmée pour le moment : les replays restent en ligne.",
+  "year": "L'année {year}",
+  "yearHint": "Chaque séance passée renvoie à son replay.",
+  "noSession": "Pas de séance",
+  "legend": {
+    "past": "Tenue, replay disponible",
+    "next": "Prochaine séance",
+    "off": "Pas de séance"
+  },
+  "upcoming": "À venir",
+  "pause": "Pas de séance en {months} : le cycle reprend le {date}.",
+  "about": "À propos du cycle",
+  "partners": "Partenaires"
+}

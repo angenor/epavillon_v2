@@ -17,9 +17,11 @@ interface Props {
   requestAccess: (token: string) => Promise<MeetingAccess>
   isCancelled?: () => Promise<boolean>
   backTo: string
+  /** Connecté, l'accès se demande sans jeton : la session suffit (un webinaire, rejoint depuis sa page). */
+  tokenOptional?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { isCancelled: undefined })
+const props = withDefaults(defineProps<Props>(), { isCancelled: undefined, tokenOptional: false })
 
 const route = useRoute()
 const { t } = useI18n()
@@ -58,14 +60,14 @@ function go(access: MeetingAccess): void {
 
 async function attempt(): Promise<void> {
   clearInterval(ticker)
-  if (!token.value || !props.ready) {
+  if ((!token.value && !props.tokenOptional) || !props.ready) {
     state.value = 'invalid'
     return
   }
   state.value = 'checking'
   message.value = null
   try {
-    go(await props.requestAccess(token.value))
+    go(await props.requestAccess(token.value ?? ''))
   } catch (error) {
     if (error instanceof ApiRequestError) {
       if (error.code === 'LIVE_MEETING_NOT_READY') return wait()

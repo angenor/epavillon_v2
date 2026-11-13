@@ -47,9 +47,11 @@ interface Props {
   timezone?: TimeZoneName
   timezoneLabel?: string
   day?: DayDialogTarget | null
+  /** Canal d'arrivée (`?via=` de l'adresse), enregistré avec l'inscription à une séance. */
+  via?: string | null
 }
 
-const props = withDefaults(defineProps<Props>(), { sessionId: '', sessionTitle: '', timezone: undefined, timezoneLabel: undefined, day: null })
+const props = withDefaults(defineProps<Props>(), { sessionId: '', sessionTitle: '', timezone: undefined, timezoneLabel: undefined, day: null, via: null })
 const emit = defineEmits<{
   'update:open': [value: boolean]
   done: [result: RegistrationResult, asGuest: boolean]
@@ -333,6 +335,8 @@ async function submit(): Promise<void> {
       locale: locale.value,
       sensitive_data_consent: needsConsent.value ? consent.value : false,
       guest: isGuest.value ? guestIdentity() : null,
+      // Seulement s'il y en a un : la route des activités ne connaît pas encore ce champ.
+      ...(props.via ? { via: props.via } : {}),
     })
     result.value = outcome
     phase.value = 'result'

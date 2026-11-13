@@ -47,6 +47,13 @@ export interface ChartPalette {
   borderSubtle: string
   surface: string
   surfaceSunken: string
+  /** Statistiques des webinaires : inscrits (aplat, filet), présence, séances passées. */
+  chartTotal: string
+  chartTotalLine: string
+  chartMeasure: string
+  chartContext: string
+  chartContextSoft: string
+  chartHatch: string
 }
 
 /** Rôle de couleur d'une série, tel que les écrans le demandent. */
@@ -68,7 +75,7 @@ export type ChartDatum =
   | number
   | null
   | [number, number | null]
-  | { x: string | number; y: number | null }
+  | { x: string | number | string[]; y: number | null; fillColor?: string; strokeColor?: string }
 
 const TOKENS: Record<keyof ChartPalette, string> = {
   accent: '--color-accent-solid',
@@ -86,6 +93,12 @@ const TOKENS: Record<keyof ChartPalette, string> = {
   borderSubtle: '--color-border-subtle',
   surface: '--color-surface-raised',
   surfaceSunken: '--color-surface-sunken',
+  chartTotal: '--color-chart-total',
+  chartTotalLine: '--color-chart-total-line',
+  chartMeasure: '--color-chart-measure',
+  chartContext: '--color-chart-context',
+  chartContextSoft: '--color-chart-context-soft',
+  chartHatch: '--color-chart-hatch',
 }
 
 /**

@@ -178,7 +178,7 @@ export interface OneTimeToken {
 // ---------------------------------------------------------------------------
 
 /** ENUM `identity.scope_type`. */
-export type ScopeType = 'global' | 'organization' | 'event' | 'negotiation_space'
+export type ScopeType = 'global' | 'organization' | 'event' | 'negotiation_space' | 'webinars'
 
 /** Table `identity.permissions` — `030_identity.sql` § 3. */
 export interface Permission {

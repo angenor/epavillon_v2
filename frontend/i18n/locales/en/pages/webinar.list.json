@@ -1,0 +1,21 @@
+{
+  "title": "Webinars",
+  "intro": "IFDD webinar series and online meetings, outside the Conferences of the Parties. Free, in French, with replays.",
+  "loading": "Loading webinars",
+  "error": {
+    "title": "Webinars could not be loaded",
+    "description": "Try again in a moment."
+  },
+  "empty": {
+    "title": "No webinar for now",
+    "description": "Upcoming series and online meetings will appear here as soon as they are announced."
+  },
+  "upcoming": "Upcoming sessions",
+  "cycles": "Series",
+  "standalone": "Online meeting, {platform}",
+  "panelPending": "Panel being put together",
+  "planned": "Scheduled",
+  "nextOn": "Next session on {date}",
+  "noNext": "No session scheduled",
+  "replays": "No replay | {count} replay | {count} replays"
+}

@@ -5,9 +5,11 @@ import type { SessionOrganization } from '~/types/programme/session'
 
 interface Props {
   organizations: SessionOrganization[]
+  /** Titre de la section ; par défaut « Organisations ». */
+  title?: string
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), { title: '' })
 
 const { t } = useI18n()
 
@@ -30,7 +32,7 @@ const organizations = computed(() =>
 <template>
   <section v-if="organizations.length" aria-labelledby="organisations-titre">
     <h2 id="organisations-titre" class="heading-condensed text-[clamp(1.8rem,3.4vw,2.3rem)] text-heading">
-      {{ t('activity.organizations.title') }}
+      {{ props.title || t('activity.organizations.title') }}
     </h2>
     <ul class="mt-4.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
       <li

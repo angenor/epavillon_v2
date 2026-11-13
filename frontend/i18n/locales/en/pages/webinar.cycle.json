@@ -1,0 +1,34 @@
+{
+  "loading": "Loading the series",
+  "error": {
+    "title": "The series could not be loaded",
+    "description": "Try again in a moment."
+  },
+  "notFound": {
+    "title": "Series not found",
+    "description": "This series does not exist or is no longer published."
+  },
+  "tag": "Webinar series",
+  "figures": {
+    "sessionsSince": "session since {since} | sessions since {since}",
+    "sessions": "session | sessions",
+    "participants": "participant in total | participants in total",
+    "countries": "country | countries"
+  },
+  "next": "Next session",
+  "panel": "{count} speaker, from {countries} countries | {count} speakers, from {countries} countries",
+  "programme": "Session programme and panel",
+  "noNext": "No session scheduled for now: replays remain online.",
+  "year": "The year {year}",
+  "yearHint": "Each past session links to its replay.",
+  "noSession": "No session",
+  "legend": {
+    "past": "Held, replay available",
+    "next": "Next session",
+    "off": "No session"
+  },
+  "upcoming": "Coming up",
+  "pause": "No session in {months}: the series resumes on {date}.",
+  "about": "About the series",
+  "partners": "Partners"
+}

@@ -1,0 +1,30 @@
+{
+  "loading": "Loading the session",
+  "back": "See the webinars",
+  "error": {
+    "title": "The session could not be loaded",
+    "description": "Try again in a moment."
+  },
+  "notFound": {
+    "title": "Session not found",
+    "description": "This session does not exist or is no longer published."
+  },
+  "series": "Series no. {number}",
+  "pilot": "Pilot session",
+  "context": "Background",
+  "goal": "Overall objective",
+  "audience": "Target audience",
+  "goalAndAudience": "Overall objective and target audience",
+  "objectives": "Objectives",
+  "specificObjectives": "Specific objectives",
+  "content": "Content and themes",
+  "partners": "Partners",
+  "allWith": "Every session with {name} ({count})",
+  "replay": "Replay",
+  "neighbours": "Neighbouring sessions",
+  "previous": "Previous session",
+  "next": "Next session",
+  "previousNone": "First session of the series",
+  "nextNone": "No session scheduled",
+  "registrationOpen": "registration open"
+}

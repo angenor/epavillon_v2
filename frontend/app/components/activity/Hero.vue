@@ -12,9 +12,30 @@ interface Props {
   cancelledReason?: string | null
   /** Séance commune : un « Porté par » par dossier ; vide pour une séance ordinaire. */
   parts?: JointPart[]
+  /** Libellé d'état à la place de celui de `state` : « Aujourd'hui » d'un webinaire. */
+  stateLabel?: string
+  /** Pastille de plus après l'état : « Série n° 4 ». */
+  series?: string | null
+  /** Au-dessus du titre : le libellé d'édition d'une séance de webinaire. */
+  kicker?: string | null
+  /** Sous le titre : le sous-titre de la séance. */
+  subtitle?: string | null
+  /** Lignes de plus après la date : heures, plateforme, langues. */
+  facts?: { icon: string; label: string }[]
+  /** Lien de retour, à la place de « Retour au programme ». */
+  backLabel?: string
 }
 
-const props = withDefaults(defineProps<Props>(), { cancelledReason: null, parts: () => [] })
+const props = withDefaults(defineProps<Props>(), {
+  cancelledReason: null,
+  parts: () => [],
+  stateLabel: '',
+  series: null,
+  kicker: null,
+  subtitle: null,
+  facts: () => [],
+  backLabel: '',
+})
 
 const isJoint = computed(() => props.parts.length > 1)
 const thumbOf = (asset: JointPart['logo']) => (asset ? (asset.sources.thumb?.url ?? asset.url) : null)
@@ -32,9 +53,10 @@ const titleSize = computed(() =>
   title.value.length > 90 ? 'text-[clamp(2rem,3.6vw,3rem)]' : 'text-[clamp(2.2rem,4.6vw,3.8rem)]',
 )
 
-const stateLabel = computed(() =>
-  props.state === 'live' ? t('activity.state.live') : t(`session-card.state.${props.state}`),
-)
+const stateLabel = computed(() => {
+  if (props.stateLabel) return props.stateLabel
+  return props.state === 'live' ? t('activity.state.live') : t(`session-card.state.${props.state}`)
+})
 const stateDot: Record<ProgrammeSessionState, string> = {
   live: 'bg-live',
   upcoming: 'bg-accent-on-inverse',
@@ -81,7 +103,7 @@ const nationalCountry = computed(() =>
     class="max-lg:pb-9!"
     :image="image"
     :back-to="props.backTo"
-    :back-label="t('activity.back')"
+    :back-label="props.backLabel || t('activity.back')"
     :trail="props.trail"
     :logo="props.edition.logo_inverse"
     :logo-alt="t('activity.editionLogo', { edition: props.edition.acronym ?? tr(props.edition.title) })"
@@ -90,6 +112,7 @@ const nationalCountry = computed(() =>
       <UiBannerPill :tone="props.state === 'live' ? 'live' : 'neutral'" :dot="stateDot[props.state]">
         {{ stateLabel }}
       </UiBannerPill>
+      <UiBannerPill v-if="props.series">{{ props.series }}</UiBannerPill>
       <UiBannerPill v-if="showFormat(props.session)">
         <UiIcon name="globe" size="0.9375rem" :stroke-width="2" />
         {{ t(`session-card.format.${props.session.format}`) }}
@@ -110,12 +133,16 @@ const nationalCountry = computed(() =>
       </NuxtLink>
     </div>
 
+    <p v-if="props.kicker" class="mt-4.5 font-condensed text-[1.1rem] font-semibold tracking-[0.05em] text-accent-on-inverse uppercase">
+      {{ props.kicker }}
+    </p>
     <h1
-      class="mt-4 max-w-5xl font-condensed leading-[1.02] font-semibold tracking-[0.005em] text-balance text-text-on-inverse"
-      :class="[titleSize, { 'line-through decoration-2': props.state === 'cancelled' }]"
+      class="max-w-5xl font-condensed leading-[1.02] font-semibold tracking-[0.005em] text-balance text-text-on-inverse"
+      :class="[titleSize, props.kicker ? 'mt-1.5' : 'mt-4', { 'line-through decoration-2': props.state === 'cancelled' }]"
     >
       {{ title }}
     </h1>
+    <p v-if="props.subtitle" class="mt-3 max-w-[60ch] text-[1.12rem] leading-normal text-text-on-inverse opacity-90">{{ props.subtitle }}</p>
 
     <p v-if="props.state === 'cancelled' && props.cancelledReason" class="mt-4 max-w-200 text-base">
       <b class="font-bold">{{ t('activity.hero.cancelledReason') }}</b>
@@ -130,6 +157,10 @@ const nationalCountry = computed(() =>
       <li class="inline-flex items-center gap-2">
         <UiIcon name="calendar" size="1rem" :stroke-width="2" class="text-accent-on-inverse" />
         <span class="inline-block first-letter:uppercase">{{ day }}</span>
+      </li>
+      <li v-for="fact in props.facts" :key="fact.label" class="inline-flex items-center gap-2">
+        <UiIcon :name="fact.icon" size="1rem" :stroke-width="2" class="text-accent-on-inverse" />
+        {{ fact.label }}
       </li>
     </ul>
 

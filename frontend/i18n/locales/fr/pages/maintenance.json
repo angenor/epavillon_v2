@@ -23,6 +23,10 @@
     "directory": {
       "title": "Communauté",
       "description": "L'annuaire des organisations, les profils des participants et les échanges entre membres seront réunis ici."
+    },
+    "webinars": {
+      "title": "Webinaires",
+      "description": "Les cycles de webinaires de l'IFDD et ses réunions en ligne, avec leurs replays, seront réunis ici."
     }
   },
   "available": {

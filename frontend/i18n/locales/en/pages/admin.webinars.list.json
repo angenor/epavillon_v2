@@ -1,0 +1,133 @@
+{
+  "title": "Webinars",
+  "relaunched": "Request sent to Zoom: the meeting will be created shortly.",
+  "band": {
+    "title": "IFDD",
+    "accent": "webinars",
+    "cycles": "no series | 1 series | {count} series",
+    "standalones": "no one-off meeting | 1 one-off meeting | {count} one-off meetings",
+    "providers": {
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "both": "Zoom and Microsoft Teams"
+    },
+    "clock": "{zone} ({offset})",
+    "create": "New webinar"
+  },
+  "forbidden": {
+    "title": "This section is not part of your role",
+    "description": "Webinars (sessions, panellists, registrants, statistics and emails) are reserved for webinar managers and platform administrators. To get access, contact a platform administrator."
+  },
+  "filters": {
+    "type": "Type",
+    "all": "All",
+    "cycles": "Series",
+    "standalones": "One-off",
+    "period": "Period",
+    "upcoming": "Upcoming",
+    "past": "Finished",
+    "search": "Search a title"
+  },
+  "panels": {
+    "upcoming": "Upcoming and ongoing",
+    "recent": "Recently finished",
+    "past": "Finished",
+    "count": "no webinar | 1 webinar | {count} webinars",
+    "allPast": "See the finished webinar | See the finished webinar | See all {count} finished webinars"
+  },
+  "empty": {
+    "title": "No webinars yet",
+    "description": "A series (one session a month, for instance) or a one-off webinar. With Zoom, the meeting is created for you.",
+    "noUpcoming": "No upcoming webinar",
+    "noPast": "No finished webinar",
+    "filtered": "No webinar matches these filters",
+    "reset": "Clear filters"
+  },
+  "row": {
+    "when": "{weekday}, {time}",
+    "genre": {
+      "cycle": "Series, {rule}",
+      "cycleCount": "Series, {rule}, {count} sessions",
+      "cycleBare": "Series",
+      "standalone": "One-off",
+      "standaloneUnlisted": "One-off, unlisted"
+    },
+    "rule": {
+      "weekly": "every {weekday}",
+      "weeklyEvery": "one {weekday} every {count} weeks",
+      "monthlyLast": "the last {weekday} of the month",
+      "monthlyNth": "the {rank} {weekday} of the month",
+      "dates": "no date | 1 chosen date | {count} chosen dates",
+      "ranks": {
+        "1": "first",
+        "2": "second",
+        "3": "third",
+        "4": "fourth"
+      }
+    },
+    "next": "Next session: {title}",
+    "last": "Last session: {title}",
+    "zoom": {
+      "synced": "Zoom, meeting created | Zoom, {count} sessions created",
+      "queued": "Zoom: meeting creation queued | Zoom: creation of {count} sessions queued",
+      "failed": "Zoom did not create the meeting",
+      "failedHint": "Registration closed until it exists",
+      "missing": "Zoom: meeting not created yet"
+    },
+    "teams": {
+      "label": "Microsoft Teams",
+      "external": "Registration through an external form",
+      "gateway": "Registration on the ePavillon"
+    },
+    "registrations": {
+      "cycle": "{next} registered for the next one, {total} for the series",
+      "single": "no registrant | 1 registrant | {count} registrants",
+      "past": "{count} registrants, {present} attended"
+    },
+    "report": {
+      "missing": "Teams report to import | {count} Teams reports to import",
+      "imported": "Teams report imported"
+    },
+    "replay": "Replay published",
+    "status": {
+      "published": "Published",
+      "draft": "Draft",
+      "completed": "Finished",
+      "cancelled": "Cancelled",
+      "suspended": "Suspended"
+    },
+    "open": "Open",
+    "openLabel": "Open {title}",
+    "relaunch": "Retry",
+    "stats": "Statistics",
+    "timeline": {
+      "label": "{count} session: {detail} | {count} sessions: {detail}",
+      "held": "1 held | {count} held",
+      "next": "the next one | the next ones",
+      "upcoming": "1 upcoming | {count} upcoming",
+      "postponed": "1 moved | {count} moved",
+      "draft": "1 draft | {count} drafts",
+      "removed": "1 removed | {count} removed",
+      "cancelled": "1 cancelled | {count} cancelled"
+    }
+  },
+  "alerts": {
+    "title": "To watch",
+    "empty": "Nothing to watch for now.",
+    "line": "{subject}: {text}",
+    "subject": "{title}, {date}",
+    "someone": "A panellist",
+    "meeting_failed": "Zoom did not respond, at {time}. | Zoom did not respond after {count} attempts, the last at {time}.",
+    "meeting_failedBare": "Zoom did not create the meeting.",
+    "meeting_queued": "Zoom meeting creation queued. | creation of {count} Zoom meetings queued.",
+    "attendance_report_missing": "Teams attendance report to import.",
+    "links_failed": "1 personal link rejected by the recipient. | {count} personal links rejected by the recipient.",
+    "speaker_photo_missing": "{name} has no photo.",
+    "speaker_link_pending": "{name} has not received their panellist link yet.",
+    "actions": {
+      "relaunch": "Retry",
+      "import": "Import",
+      "view": "View"
+    }
+  }
+}

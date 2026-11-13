@@ -21,8 +21,21 @@ import type { AssignmentState, RoleAssignmentView, ScopeRef } from '~/types/admi
 import type { AdministeredEvents, EffectivePermission, RoleAssignment, ScopeType } from '~/types/identity'
 import type { PermissionCode, Uuid } from '~/types/shared'
 
-/** Les quatre portées du modèle, dans l'ordre où l'écran les présente. */
-export const SCOPE_TYPES: ScopeType[] = ['global', 'event', 'organization', 'negotiation_space']
+/** Les cinq portées du modèle, dans l'ordre où l'écran les présente. */
+export const SCOPE_TYPES: ScopeType[] = ['global', 'webinars', 'event', 'organization', 'negotiation_space']
+
+/** `global` et `webinars` (12/11/2026) n'ont pas de cible : leur portée est un ensemble. */
+export function isTargetlessScope(scope: ScopeType): scope is 'global' | 'webinars' {
+  return scope === 'global' || scope === 'webinars'
+}
+
+/**
+ * Un compte qui ne tient que des attributions `webinars` (le responsable des
+ * webinaires) : le back-office ne lui montre que la rubrique Webinaires.
+ */
+export function isWebinarsOnly(granted: EffectivePermission[] | null | undefined): boolean {
+  return Boolean(granted?.length) && granted!.every((entry) => entry.scope_type === 'webinars')
+}
 
 /**
  * État d'une attribution, déduit de ses trois dates.
@@ -59,7 +72,7 @@ export function isAssignmentActive(
  */
 export function isSameScope(a: Pick<ScopeRef, 'scope_type' | 'scope_id'>, b: Pick<ScopeRef, 'scope_type' | 'scope_id'>): boolean {
   if (a.scope_type !== b.scope_type) return false
-  if (a.scope_type === 'global') return true
+  if (isTargetlessScope(a.scope_type)) return true
   return a.scope_id === b.scope_id
 }
 
@@ -100,7 +113,7 @@ export function grantableScopes(
  */
 export function grantableScopeIds(
   granted: EffectivePermission[] | null | undefined,
-  scopeType: Exclude<ScopeType, 'global'>,
+  scopeType: Exclude<ScopeType, 'global' | 'webinars'>,
 ): { unrestricted: boolean; ids: Uuid[] } {
   const entries = (granted ?? []).filter((entry) => entry.permission_code === 'identity.role.assign')
 
@@ -128,7 +141,7 @@ export function canGrant(
 ): boolean {
   if (!allowedScopes.includes(scopeType)) return false
   if (!grantableScopes(granted, allowedScopes).includes(scopeType)) return false
-  if (scopeType === 'global') return true
+  if (isTargetlessScope(scopeType)) return true
   if (scopeId === null) return false
 
   const { unrestricted, ids } = grantableScopeIds(granted, scopeType)
@@ -225,9 +238,10 @@ const STATE_ORDER: Record<AssignmentState, number> = {
 
 const SCOPE_ORDER: Record<ScopeType, number> = {
   global: 0,
-  event: 1,
-  organization: 2,
-  negotiation_space: 3,
+  webinars: 1,
+  event: 2,
+  organization: 3,
+  negotiation_space: 4,
 }
 
 export function sortAssignments(assignments: RoleAssignmentView[]): RoleAssignmentView[] {

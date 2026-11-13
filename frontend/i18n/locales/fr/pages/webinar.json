@@ -1,0 +1,95 @@
+{
+  "time": {
+    "gmt": "GMT",
+    "to": "à",
+    "hours": "{start} à {end}, {zone}",
+    "hoursUtc": "{start} à {end} GMT",
+    "reference": "Heure de référence : {zone} ({offset})",
+    "referenceUtc": "Heure GMT ({offset}), celle du cycle",
+    "sameAsYours": "C'est aussi votre heure, à {city}.",
+    "yours": "Chez vous, à {city} ({offset}) : {start} à {end}",
+    "frequency": {
+      "weekly": "Chaque {weekday}",
+      "monthly": "Un {weekday} par mois",
+      "quarterly": "Un {weekday} par trimestre"
+    },
+    "rhythm": "{when}, {hours}",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "platform": {
+    "zoom": "Zoom",
+    "teams": "Microsoft Teams"
+  },
+  "state": {
+    "upcoming": "À venir",
+    "today": "Aujourd'hui",
+    "live": "En direct",
+    "past": "Terminée",
+    "cancelled": "Annulée"
+  },
+  "ticket": {
+    "label": "Inscription et accès",
+    "standalone": "Réunion en ligne",
+    "platform": "En ligne, sur {platform}",
+    "liveSince": "En direct depuis {time} {zone}",
+    "liveNote": "Fin prévue à {end} {zone}. La séance se suit sur {platform}.",
+    "join": "Rejoindre la séance",
+    "joinShort": "Rejoindre",
+    "register": "S'inscrire",
+    "registerShort": "S'inscrire",
+    "registerNote": "Gratuit. Votre lien personnel de connexion arrive par courriel dès l'inscription.",
+    "guestNote": "Votre lien personnel est dans le courriel de confirmation : c'est lui qui vous fait entrer.",
+    "roomOpen": "La salle d'attente est ouverte.",
+    "today": "C'est aujourd'hui.",
+    "startsAt": "La séance commence à {time} {zone}.",
+    "registeredToday": "Vous êtes inscrit : le bouton pour entrer apparaît ici quinze minutes avant le début.",
+    "externalNote": "L'inscription se fait sur un formulaire Microsoft, dans un nouvel onglet. Le lien de connexion vous est ensuite envoyé par Microsoft, pas par le ePavillon.",
+    "externalRegister": "S'inscrire sur Microsoft Forms",
+    "externalHint": "(formulaire Microsoft, nouvel onglet)",
+    "registered": "Inscrit",
+    "registeredNote": "Votre inscription est enregistrée. Un rappel vous est envoyé la veille et une heure avant.",
+    "resend": "Courriel non reçu : renvoyer le lien",
+    "closed": "Inscriptions closes",
+    "closedReplay": "Cette séance est terminée. Le replay est en ligne sur cette page.",
+    "closedNote": "Cette séance est terminée et les inscriptions sont fermées.",
+    "cancelled": "Séance annulée",
+    "calendar": "Agenda",
+    "share": "Partager",
+    "copied": "Lien copié",
+    "bar": "Inscription à la séance"
+  },
+  "strip": {
+    "label": "Séances du cycle {cycle}",
+    "upcoming": "à venir",
+    "previous": "Séances précédentes",
+    "next": "Séances suivantes"
+  },
+  "share": {
+    "title": "Partager",
+    "facebook": "Facebook",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "whatsapp": "WhatsApp",
+    "copy": "Copier le lien",
+    "copied": "Lien copié"
+  },
+  "library": {
+    "title": "Médiathèque",
+    "hint": "Tous les replays du cycle, avec leurs présentations. Cherchez un thème ou une personne.",
+    "search": "Titre ou panéliste",
+    "year": "Année",
+    "allYears": "Toutes",
+    "count": "Aucun replay | {count} replay | {count} replays",
+    "with": "Avec {name}",
+    "removePerson": "Retirer le filtre {name}",
+    "panel": "Avec {names}",
+    "documents": "Présentations disponibles",
+    "empty": {
+      "title": "Aucun replay ne correspond",
+      "query": "Aucun titre ni panéliste ne contient « {query} ».",
+      "filters": "Aucun replay pour ces filtres."
+    },
+    "reset": "Tout afficher"
+  }
+}

@@ -1,19 +1,22 @@
 {
   "scope": {
     "global": "toute la plateforme",
-    "dangling": "portée introuvable"
+    "dangling": "portée introuvable",
+    "webinars": "tous les webinaires"
   },
   "scopeType": {
     "global": "Toute la plateforme",
     "event": "Une édition",
     "organization": "Une organisation",
-    "negotiation_space": "Un espace de négociation"
+    "negotiation_space": "Un espace de négociation",
+    "webinars": "Tous les webinaires"
   },
   "scopeHelp": {
     "global": "Le rôle vaut partout, sur toutes les éditions présentes et à venir.",
     "event": "Le rôle ne vaut que pour l'édition désignée, et pour ce qui en dépend.",
     "organization": "Le rôle ne vaut que pour l'organisation désignée.",
-    "negotiation_space": "Le rôle ne vaut que pour l'espace désigné."
+    "negotiation_space": "Le rôle ne vaut que pour l'espace désigné.",
+    "webinars": "Le rôle vaut pour chaque webinaire, cycles et réunions ponctuelles, présents et à venir, et pour aucune COP."
   },
   "state": {
     "active": "en cours",

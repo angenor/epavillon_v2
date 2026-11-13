@@ -72,6 +72,7 @@ import { createInvitationApi } from './api/invitation'
 import { createAdminUsersApi } from './api/admin-users'
 import { createAdminIncidentsApi } from './api/admin-incidents'
 import { createAdminRegieApi } from './api/admin-regie'
+import { createAdminWebinarsApi } from './api/admin-webinars'
 import { createAdminJournalApi } from './api/admin-journal'
 import { createAdminMailingsApi } from './api/admin-mailings'
 import { createAdminNegotiationsApi } from './api/admin-negotiations'
@@ -97,6 +98,7 @@ import { createProgrammeChangesApi } from './api/programme-changes'
 import { createAssistanceApi } from './api/assistance'
 import { createTrackRegistrationsApi } from './api/track-registrations'
 import { createSpeakerLinksApi } from './api/speaker-links'
+import { createWebinarsApi } from './api/webinars'
 import type { ApiHeaders } from './api/proposal-review'
 
 // `ForbiddenError` vit désormais dans `utils/api-error.ts`, avec les deux autres
@@ -331,6 +333,7 @@ export function useApi() {
     trackRegistrations: createTrackRegistrationsApi(deps),
     /** Le lien d'inscription des intervenants en ligne, sans compte. */
     speakerLinks: createSpeakerLinksApi(deps),
+    webinars: createWebinarsApi(deps),
     pavillon: createPavillonApi({ callOrNull, send, ...creerAppelsEtiquetes(http, MOCK_LATENCY_MS) }),
     notifications: createNotificationsApi({ call, send }),
     /** Pouls et flux, pour `useRealtime()` seulement : aucune page ne les appelle. */
@@ -819,6 +822,8 @@ export function useApi() {
     // -----------------------------------------------------------------------
     adminIncidents: createAdminIncidentsApi(deps),
     adminRegie: createAdminRegieApi(deps),
+    /** Back-office des webinaires : `pending()` tant que l'API n'existe pas. */
+    adminWebinars: createAdminWebinarsApi(deps),
     adminJournal: createAdminJournalApi(deps),
     /** Envois de courriels du back-office, bornés à l'édition (règle n° 8). */
     adminMailings: createAdminMailingsApi(deps),

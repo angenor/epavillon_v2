@@ -125,6 +125,7 @@ export const CLOSED_MODULES: ClosedModule[] = [
     routeNames: ['community'],
     entryPath: '/communaute',
   },
+  { key: 'webinars', flag: 'webinars.enabled', routeNames: ['webinar'], entryPath: '/webinaires' },
 ]
 
 /** Le nom de route dépouillé de son suffixe de langue : `community___fr` → `community`. */

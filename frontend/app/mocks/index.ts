@@ -493,8 +493,10 @@ export {
   regieStartLive,
   regieUndo,
 } from './admin-regie'
+export * from './admin-webinars'
 
 export { speakerLinkInvite, speakerLinkRegister, speakerLinkZoom, speakerZoomAccess } from './speaker-links'
+export { webinarCycle, webinarList, webinarScheduleRow, webinarSession } from './webinars'
 
 export {
   journalChangePage,

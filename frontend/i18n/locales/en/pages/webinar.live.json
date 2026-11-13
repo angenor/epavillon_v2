@@ -1,0 +1,27 @@
+{
+  "title": "Join: {title}",
+  "kicker": "Online meeting",
+  "checking": "Checking your registration",
+  "waiting": {
+    "title": "The meeting is not ready yet",
+    "description": "Your access is being prepared. Keep this page open: it lets you in as soon as the meeting is ready.",
+    "retry": "Trying again now | Trying again in {seconds} second | Trying again in {seconds} seconds",
+    "now": "Try again now"
+  },
+  "redirecting": "Opening the meeting",
+  "open": "Open the meeting",
+  "noLink": "The meeting link is not available. Try again in a moment.",
+  "invalid": {
+    "title": "This link is no longer valid",
+    "description": "It may have been replaced by a more recent email: open the latest one. Otherwise, register again on the session page: a new link will be sent to you."
+  },
+  "unregistered": "Registration cancelled",
+  "register": "Register again",
+  "cancelled": {
+    "title": "The session is cancelled",
+    "description": "This session will not take place. Its page explains what changes."
+  },
+  "back": "See the session",
+  "error": "The meeting could not be opened.",
+  "retry": "Try again"
+}

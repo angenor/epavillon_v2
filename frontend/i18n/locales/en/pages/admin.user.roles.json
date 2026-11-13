@@ -1,16 +1,18 @@
 {
-  "scope": { "global": "the whole platform", "dangling": "scope not found" },
+  "scope": { "global": "the whole platform", "dangling": "scope not found", "webinars": "all webinars" },
   "scopeType": {
     "global": "The whole platform",
     "event": "One edition",
     "organization": "One organization",
-    "negotiation_space": "One negotiation space"
+    "negotiation_space": "One negotiation space",
+    "webinars": "All webinars"
   },
   "scopeHelp": {
     "global": "The role applies everywhere, to all editions present and future.",
     "event": "The role applies only to the chosen edition and what depends on it.",
     "organization": "The role applies only to the chosen organization.",
-    "negotiation_space": "The role applies only to the chosen space."
+    "negotiation_space": "The role applies only to the chosen space.",
+    "webinars": "The role applies to every webinar, cycles and one-off meetings, present and future, and to no COP."
   },
   "state": { "active": "current", "scheduled": "upcoming", "expired": "expired", "revoked": "revoked" },
   "badge": { "title": "{role} — {scope} ({state})" },

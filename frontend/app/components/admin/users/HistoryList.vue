@@ -70,8 +70,8 @@ const { dateTime } = useDateTime()
           <span class="text-text-muted">
             ·
             {{
-              entry.scope.scope_type === 'global'
-                ? t('admin.user.roles.scope.global')
+              isTargetlessScope(entry.scope.scope_type)
+                ? t(`admin.user.roles.scope.${entry.scope.scope_type}`)
                 : entry.scope.scope_label
                   ? tr(entry.scope.scope_label)
                   : t('admin.user.roles.scope.dangling')

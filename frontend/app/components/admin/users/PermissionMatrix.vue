@@ -115,8 +115,8 @@ const scopeIntent = computed(() => {
                     fixed
                     :facet="tr(grant.role_label)"
                     :label="
-                      grant.scope_type === 'global'
-                        ? t('admin.user.roles.scope.global')
+                      isTargetlessScope(grant.scope_type)
+                        ? t(`admin.user.roles.scope.${grant.scope_type}`)
                         : grant.scope_label
                           ? tr(grant.scope_label)
                           : t('admin.user.roles.scope.dangling')

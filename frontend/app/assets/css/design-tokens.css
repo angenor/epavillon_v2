@@ -400,6 +400,20 @@
   --color-live-surface: var(--ifdd-rouge-50);
   --color-live-border: var(--ifdd-rouge-300);
 
+  /* Graphiques des statistiques (webinaires). Inscrits en aplat pâle cerné,
+     présence en accent, séances passées en gris (contexte, plus clair = plus
+     ancien), fidélité en rampe ordinale d'une seule teinte (plus foncé = plus
+     de séances). Rampes validées au contrôle de palette (skill dataviz). */
+  --color-chart-total: var(--ifdd-cyan-100);
+  --color-chart-total-line: var(--ifdd-cyan-400);
+  --color-chart-measure: var(--ifdd-cyan-700);
+  --color-chart-context: var(--ifdd-gris-600);
+  --color-chart-context-soft: var(--ifdd-gris-400);
+  --color-chart-hatch: var(--ifdd-gris-500);
+  --color-chart-ord-1: var(--ifdd-cyan-400);
+  --color-chart-ord-2: var(--ifdd-cyan-600);
+  --color-chart-ord-3: var(--ifdd-cyan-800);
+
   /* S'inscrire — jaune de charte, texte vert très foncé (arbitré le 01/11) : le
      bouton qu'on doit trouver sans chercher sur une activité, une journée,
      l'atelier. Ce n'est pas le jaune « attention » des états : il ne colore
@@ -719,6 +733,17 @@
     --color-live-surface: var(--ifdd-rouge-900);
     --color-live-border: var(--ifdd-rouge-700);
 
+    /* Sur fond sombre, l'emphase monte vers le clair. */
+    --color-chart-total: var(--ifdd-cyan-900);
+    --color-chart-total-line: var(--ifdd-cyan-600);
+    --color-chart-measure: var(--ifdd-cyan-400);
+    --color-chart-context: var(--ifdd-gris-300);
+    --color-chart-context-soft: var(--ifdd-gris-500);
+    --color-chart-hatch: var(--ifdd-gris-400);
+    --color-chart-ord-1: var(--ifdd-cyan-600);
+    --color-chart-ord-2: var(--ifdd-cyan-400);
+    --color-chart-ord-3: var(--ifdd-cyan-100);
+
     /* Sur fond sombre, une ombre portée ne se voit plus : on l'assombrit
        franchement et on s'appuie davantage sur les bordures. */
     --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.40);
@@ -819,6 +844,17 @@
   --color-live-contrast: var(--ifdd-gris-950);
   --color-live-surface: var(--ifdd-rouge-900);
   --color-live-border: var(--ifdd-rouge-700);
+
+  /* Sur fond sombre, l'emphase monte vers le clair. */
+  --color-chart-total: var(--ifdd-cyan-900);
+  --color-chart-total-line: var(--ifdd-cyan-600);
+  --color-chart-measure: var(--ifdd-cyan-400);
+  --color-chart-context: var(--ifdd-gris-300);
+  --color-chart-context-soft: var(--ifdd-gris-500);
+  --color-chart-hatch: var(--ifdd-gris-400);
+  --color-chart-ord-1: var(--ifdd-cyan-600);
+  --color-chart-ord-2: var(--ifdd-cyan-400);
+  --color-chart-ord-3: var(--ifdd-cyan-100);
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.3);

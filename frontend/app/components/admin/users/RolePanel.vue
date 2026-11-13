@@ -111,7 +111,8 @@ const scopeOptions = computed<{ value: ScopeType; label: string; allowed: boolea
     value: scope,
     label: t(`admin.user.roles.scopeType.${scope}`),
     allowed:
-      scope === 'global'
+      // `webinars` est un ensemble, comme `global` : seul qui attribue globalement peut l'accorder.
+      isTargetlessScope(scope)
         ? props.options!.can_assign_global
         : scope === 'negotiation_space'
           ? // Aucun espace de négociation n'existe tant que le module est en
@@ -148,7 +149,7 @@ const targetOptions = computed<SelectOption[]>(() =>
 /** Une portée hors du périmètre d'administration : la dire, plutôt que la taire. */
 const restrictedTargets = computed(() => targets.value.filter((choice) => choice.disabled).length)
 
-const needsTarget = computed(() => scopeType.value !== '' && scopeType.value !== 'global')
+const needsTarget = computed(() => scopeType.value !== '' && !isTargetlessScope(scopeType.value))
 
 /** `ux_role_assignments_active` — le doublon se voit AVANT l'envoi. */
 const conflict = computed<RoleAssignmentView | null>(() => {

@@ -145,6 +145,8 @@ export interface SessionRegisterPayload {
   /** Identité de qui s'inscrit sans compte — seulement si le formulaire admet
    *  l'anonyme. Jamais tirée des réponses : un code de champ se renomme (R23). */
   guest?: RegistrationGuest | null
+  /** Canal d'arrivée, paramètre `?via=` de l'adresse (`registrations.acquisition_via`) ; nul sans paramètre. */
+  via?: string | null
 }
 
 /** `{ form, fields }` : le formulaire applicable (d'une séance, d'une journée) et ses champs actifs, dans l'ordre. */

@@ -4,6 +4,7 @@ import type { PublicSessionMeeting, PublicSessionStream } from '~/types/live'
 import type { AttachedImage } from '~/types/media'
 import type { ProgrammeSessionState } from '~/composables/useProgrammeSession'
 import type { JointPart } from '~/composables/useJointSession'
+import type { WebinarReplay } from '~/types/webinar'
 
 /**
  * Le média de l'activité, toujours rendu : la salle Zoom (posée sur la couverture
@@ -34,11 +35,16 @@ interface Props {
   editionImage?: AttachedImage | null
   /** Activité d'une journée : sa salle est celle de la journée, ouverte à qui s'y est inscrit. */
   dayTrackId?: string | null
+  /** Replay lu sur place (webinaires) : YouTube en façade, ou fichier de la médiathèque ; à défaut, le lien `replay_url`. */
+  replay?: WebinarReplay | null
+  /** Légende du replay sur place : « Replay · 1 h 26 min, enregistré le … ». */
+  replayCaption?: string
 }
 
-const props = withDefaults(defineProps<Props>(), { meeting: null, zoomOpen: false, editionImage: null, dayTrackId: null })
+const props = withDefaults(defineProps<Props>(), { meeting: null, zoomOpen: false, editionImage: null, dayTrackId: null, replay: null, replayCaption: '' })
 
 const { t, locale } = useI18n()
+const { tr } = useI18nText()
 
 /** Chaque dossier a sa diapositive, même sans couverture : on y lit encore son numéro et son porteur. */
 const jointSlides = computed(() => {
@@ -75,6 +81,8 @@ const isLive = computed(
   () => props.session.is_streamed && (props.state === 'live' || (props.state === 'ongoing' && props.streams.length > 0)),
 )
 const replayUrl = computed(() => (props.state === 'past' ? (props.session.replay_url ?? null) : null))
+const inPlaceReplay = computed(() => (props.state === 'past' ? props.replay : null))
+const replayPoster = computed(() => (props.cover ? (props.cover.sources.md?.url ?? props.cover.url) : null))
 const replaySoon = computed(() => props.state === 'past' && props.isRecorded === true && !replayUrl.value)
 const faded = computed(() => props.state === 'past' || props.state === 'cancelled')
 const stageText = 'text-[clamp(2.6rem,6vw,4.6rem)]'
@@ -160,6 +168,34 @@ const replayMinutes = computed(() =>
       >
         {{ tab.label }}<template v-if="tab.primary"> · {{ t('activity.stage.original') }}</template>
       </UiButton>
+    </div>
+  </section>
+
+  <section v-else-if="inPlaceReplay" class="min-w-0" aria-labelledby="revoir-titre">
+    <h2 id="revoir-titre" class="sr-only">{{ t('activity.stage.replayTitle') }}</h2>
+    <div class="relative aspect-video overflow-hidden rounded-lg bg-surface-inverse text-text-on-inverse shadow-lg">
+      <UiYoutubeFacade
+        v-if="inPlaceReplay.source === 'youtube'"
+        inline
+        class="absolute inset-0 size-full"
+        :video-id="inPlaceReplay.youtube_id"
+        :poster="replayPoster"
+        :label="`${t('activity.stage.replay')} : ${tr(props.session.title)}`"
+        :title="tr(props.session.title)"
+      >
+        <span v-if="props.replayCaption" class="font-condensed text-[1.1rem] font-semibold tracking-[0.04em] uppercase sm:text-[1.3rem]">{{ props.replayCaption }}</span>
+      </UiYoutubeFacade>
+      <video
+        v-else
+        class="absolute inset-0 size-full bg-surface-inverse"
+        controls
+        preload="none"
+        playsinline
+        :poster="replayPoster ?? undefined"
+        :aria-label="`${t('activity.stage.replay')} : ${tr(props.session.title)}`"
+      >
+        <source :src="inPlaceReplay.url" :type="inPlaceReplay.mime_type">
+      </video>
     </div>
   </section>
 

@@ -102,31 +102,16 @@ const isPlaying = computed({
     <h2 id="journee-ressources-titre" class="heading-condensed text-[clamp(1.9rem,3.6vw,2.5rem)] text-heading">{{ k('title') }}</h2>
 
     <div class="mt-4 grid gap-3.5" :class="featured ? 'md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]' : 'sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]'">
-      <button
+      <UiYoutubeFacade
         v-if="featured?.videoId"
-        type="button"
-        class="resource-video group relative isolate min-h-0 cursor-pointer overflow-hidden rounded-lg bg-surface-inverse text-left shadow-md max-md:aspect-video md:row-span-3 md:min-h-75"
-        :aria-label="k('watchNamed', { title: featured.label })"
-        @click="playing = featured"
+        :video-id="featured.videoId"
+        :label="k('watchNamed', { title: featured.label })"
+        class="resource-video min-h-0 rounded-lg shadow-md max-md:aspect-video md:row-span-3 md:min-h-75"
+        @play="playing = featured"
       >
-        <img
-          :src="youtubeThumbnail(featured.videoId)"
-          alt=""
-          loading="lazy"
-          class="absolute inset-0 -z-10 size-full scale-[1.34] object-cover transition-transform duration-500 group-hover:scale-[1.39]"
-        >
-        <span class="absolute inset-0 -z-10 scrim-fade-bottom" aria-hidden="true" />
-        <span
-          class="absolute top-[42%] left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full bg-live text-live-contrast ring-5 ring-text-on-inverse/80 transition-transform group-hover:scale-110 md:size-17"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 12 14" class="ms-1 h-5 w-4.5" fill="currentColor"><path d="M0 0l12 7-12 7z" /></svg>
-        </span>
-        <span class="absolute inset-x-0 bottom-0 p-4 text-text-on-inverse md:p-5.5">
-          <span class="font-condensed text-[0.9rem] font-bold tracking-[0.08em] uppercase opacity-85">{{ k('video') }} · YouTube</span>
-          <span class="mt-1 block font-condensed text-[1.3rem] leading-[1.08] font-semibold text-balance md:text-[1.65rem]">{{ featured.label }}</span>
-        </span>
-      </button>
+        <span class="font-condensed text-[0.9rem] font-bold tracking-[0.08em] uppercase opacity-85">{{ k('video') }} · YouTube</span>
+        <span class="mt-1 block font-condensed text-[1.3rem] leading-[1.08] font-semibold text-balance md:text-[1.65rem]">{{ featured.label }}</span>
+      </UiYoutubeFacade>
 
       <template v-for="resource in others" :key="resource.key">
         <!-- Une page : une fenêtre de navigateur, sa barre et son adresse. -->

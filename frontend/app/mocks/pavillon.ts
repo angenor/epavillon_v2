@@ -23,6 +23,7 @@ import { REGISTRATION_FORM } from './ids'
 import { allSessions } from './sessions'
 import { publicSchedule } from './views'
 import { trackPagesJointDetails, trackPagesSchedule } from './track-pages'
+import { webinarScheduleRow } from './webinars'
 
 const FUSEAU = 'America/Belem'
 const MOI = '01990000-0000-7000-8000-0000000d0000'
@@ -268,7 +269,7 @@ export function mesInscriptions(): AvecEmpreinte<Registration[]> {
 }
 
 export function inscrire(sessionId: string, payload: SessionRegisterPayload): RegistrationResult {
-  const l = programme('').valeur.find((x) => x.id === sessionId)
+  const l = programme('').valeur.find((x) => x.id === sessionId) ?? webinarScheduleRow(sessionId)
   if (!l) throw new ApiRequestError({ code: 'NOT_FOUND', message: "Cette séance n'existe pas." }, 404)
   if (!l.registration_required || l.status === 'cancelled') {
     throw new ApiRequestError({ code: 'REGISTRATION_NOT_ACCEPTED', message: "Cette séance ne prend pas d'inscription." }, 422)

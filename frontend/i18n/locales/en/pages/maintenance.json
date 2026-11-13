@@ -23,6 +23,10 @@
     "directory": {
       "title": "Community",
       "description": "The organization directory, participant profiles and member discussions will be gathered here."
+    },
+    "webinars": {
+      "title": "Webinars",
+      "description": "IFDD webinar series and online meetings, with their replays, will be gathered here."
     }
   },
   "available": {

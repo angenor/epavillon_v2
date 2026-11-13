@@ -1,0 +1,133 @@
+{
+  "title": "Webinaires",
+  "relaunched": "Demande envoyée à Zoom : la réunion sera créée sous peu.",
+  "band": {
+    "title": "Webinaires",
+    "accent": "IFDD",
+    "cycles": "aucun cycle | 1 cycle | {count} cycles",
+    "standalones": "aucune réunion ponctuelle | 1 réunion ponctuelle | {count} réunions ponctuelles",
+    "providers": {
+      "zoom": "Zoom",
+      "teams": "Microsoft Teams",
+      "both": "Zoom et Microsoft Teams"
+    },
+    "clock": "{zone} ({offset})",
+    "create": "Nouveau webinaire"
+  },
+  "forbidden": {
+    "title": "Cette rubrique ne fait pas partie de votre rôle",
+    "description": "Les webinaires (séances, panélistes, inscrits, statistiques et courriels) sont réservés aux responsables des webinaires et aux administrateurs de la plateforme. Pour un accès, adressez-vous à un administrateur de la plateforme."
+  },
+  "filters": {
+    "type": "Type",
+    "all": "Tous",
+    "cycles": "Cycles",
+    "standalones": "Ponctuels",
+    "period": "Période",
+    "upcoming": "À venir",
+    "past": "Terminés",
+    "search": "Rechercher un titre"
+  },
+  "panels": {
+    "upcoming": "À venir et en cours",
+    "recent": "Terminés récemment",
+    "past": "Terminés",
+    "count": "aucun webinaire | 1 webinaire | {count} webinaires",
+    "allPast": "Voir le webinaire terminé | Voir le webinaire terminé | Voir les {count} webinaires terminés"
+  },
+  "empty": {
+    "title": "Aucun webinaire pour l'instant",
+    "description": "Un cycle (une séance chaque mois, par exemple) ou un webinaire ponctuel. Avec Zoom, la réunion est créée pour vous.",
+    "noUpcoming": "Aucun webinaire à venir",
+    "noPast": "Aucun webinaire terminé",
+    "filtered": "Aucun webinaire ne correspond à ces filtres",
+    "reset": "Effacer les filtres"
+  },
+  "row": {
+    "when": "{weekday}, {time}",
+    "genre": {
+      "cycle": "Cycle, {rule}",
+      "cycleCount": "Cycle, {rule}, {count} séances",
+      "cycleBare": "Cycle",
+      "standalone": "Ponctuel",
+      "standaloneUnlisted": "Ponctuel, non listé"
+    },
+    "rule": {
+      "weekly": "chaque {weekday}",
+      "weeklyEvery": "un {weekday} toutes les {count} semaines",
+      "monthlyLast": "le dernier {weekday} du mois",
+      "monthlyNth": "le {rank} {weekday} du mois",
+      "dates": "aucune date | 1 date choisie | {count} dates choisies",
+      "ranks": {
+        "1": "premier",
+        "2": "deuxième",
+        "3": "troisième",
+        "4": "quatrième"
+      }
+    },
+    "next": "Prochaine séance : {title}",
+    "last": "Dernière séance : {title}",
+    "zoom": {
+      "synced": "Zoom, réunion créée | Zoom, {count} séances créées",
+      "queued": "Zoom : création de la réunion en file | Zoom : création des {count} séances en file",
+      "failed": "Zoom n'a pas créé la réunion",
+      "failedHint": "Inscriptions fermées tant qu'elle n'existe pas",
+      "missing": "Zoom : réunion pas encore créée"
+    },
+    "teams": {
+      "label": "Microsoft Teams",
+      "external": "Inscription par formulaire externe",
+      "gateway": "Inscription sur le ePavillon"
+    },
+    "registrations": {
+      "cycle": "{next} inscrits à la prochaine, {total} sur le cycle",
+      "single": "aucun inscrit | 1 inscrit | {count} inscrits",
+      "past": "{count} inscrits, {present} présents"
+    },
+    "report": {
+      "missing": "Rapport Teams à importer | {count} rapports Teams à importer",
+      "imported": "Rapport Teams importé"
+    },
+    "replay": "Replay publié",
+    "status": {
+      "published": "Publié",
+      "draft": "Brouillon",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "suspended": "Suspendu"
+    },
+    "open": "Ouvrir",
+    "openLabel": "Ouvrir {title}",
+    "relaunch": "Relancer",
+    "stats": "Statistiques",
+    "timeline": {
+      "label": "{count} séance : {detail} | {count} séances : {detail}",
+      "held": "1 tenue | {count} tenues",
+      "next": "la prochaine | les prochaines",
+      "upcoming": "1 à venir | {count} à venir",
+      "postponed": "1 déplacée | {count} déplacées",
+      "draft": "1 en brouillon | {count} en brouillon",
+      "removed": "1 retirée | {count} retirées",
+      "cancelled": "1 annulée | {count} annulées"
+    }
+  },
+  "alerts": {
+    "title": "À surveiller",
+    "empty": "Rien à surveiller pour l'instant.",
+    "line": "{subject} : {text}",
+    "subject": "{title}, {date}",
+    "someone": "Un panéliste",
+    "meeting_failed": "Zoom n'a pas répondu, à {time}. | Zoom n'a pas répondu après {count} tentatives, la dernière à {time}.",
+    "meeting_failedBare": "Zoom n'a pas créé la réunion.",
+    "meeting_queued": "création de la réunion Zoom en file. | création de {count} réunions Zoom en file.",
+    "attendance_report_missing": "rapport de présence Teams à importer.",
+    "links_failed": "1 lien personnel refusé par le destinataire. | {count} liens personnels refusés par le destinataire.",
+    "speaker_photo_missing": "{name} n'a pas de photo.",
+    "speaker_link_pending": "{name} n'a pas encore reçu son lien de panéliste.",
+    "actions": {
+      "relaunch": "Relancer",
+      "import": "Importer",
+      "view": "Voir"
+    }
+  }
+}

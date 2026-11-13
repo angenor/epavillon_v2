@@ -1,0 +1,27 @@
+{
+  "title": "Rejoindre : {title}",
+  "kicker": "Réunion en ligne",
+  "checking": "Vérification de votre inscription",
+  "waiting": {
+    "title": "La réunion n'est pas encore prête",
+    "description": "Votre accès est en cours de préparation. Gardez cette page ouverte : elle vous fait entrer dès que la réunion est prête.",
+    "retry": "Nouvel essai maintenant | Nouvel essai dans {seconds} seconde | Nouvel essai dans {seconds} secondes",
+    "now": "Réessayer maintenant"
+  },
+  "redirecting": "Ouverture de la réunion",
+  "open": "Ouvrir la réunion",
+  "noLink": "Le lien de la réunion n'est pas disponible. Réessayez dans un instant.",
+  "invalid": {
+    "title": "Ce lien n'est plus valable",
+    "description": "Il a pu être remplacé par un courriel plus récent : ouvrez le dernier reçu. Sinon, inscrivez-vous de nouveau sur la page de la séance : un nouveau lien vous sera envoyé."
+  },
+  "unregistered": "Inscription annulée",
+  "register": "S'inscrire de nouveau",
+  "cancelled": {
+    "title": "La séance est annulée",
+    "description": "Cette séance n'aura pas lieu. Sa page dit ce qui change."
+  },
+  "back": "Voir la séance",
+  "error": "La réunion n'a pas pu s'ouvrir.",
+  "retry": "Réessayer"
+}

@@ -1,0 +1,30 @@
+{
+  "loading": "Chargement de la séance",
+  "back": "Voir les webinaires",
+  "error": {
+    "title": "La séance n'a pas pu se charger",
+    "description": "Réessayez dans un instant."
+  },
+  "notFound": {
+    "title": "Séance introuvable",
+    "description": "Cette séance n'existe pas ou n'est plus publiée."
+  },
+  "series": "Série n° {number}",
+  "pilot": "Séance pilote",
+  "context": "Contexte",
+  "goal": "Objectif général",
+  "audience": "Public cible",
+  "goalAndAudience": "Objectif général et public cible",
+  "objectives": "Objectifs",
+  "specificObjectives": "Objectifs spécifiques",
+  "content": "Contenu et axes thématiques",
+  "partners": "Partenaires",
+  "allWith": "Toutes les séances avec {name} ({count})",
+  "replay": "Replay",
+  "neighbours": "Séances voisines",
+  "previous": "Séance précédente",
+  "next": "Séance suivante",
+  "previousNone": "Première séance du cycle",
+  "nextNone": "Aucune séance programmée",
+  "registrationOpen": "inscription ouverte"
+}

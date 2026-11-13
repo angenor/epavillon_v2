@@ -1,0 +1,95 @@
+{
+  "time": {
+    "gmt": "GMT",
+    "to": "to",
+    "hours": "{start} to {end}, {zone}",
+    "hoursUtc": "{start} to {end} GMT",
+    "reference": "Reference time: {zone} ({offset})",
+    "referenceUtc": "GMT ({offset}), the series time",
+    "sameAsYours": "This is also your time, in {city}.",
+    "yours": "Your time, in {city} ({offset}): {start} to {end}",
+    "frequency": {
+      "weekly": "Every {weekday}",
+      "monthly": "One {weekday} a month",
+      "quarterly": "One {weekday} a quarter"
+    },
+    "rhythm": "{when}, {hours}",
+    "minutes": "{minutes} min",
+    "hoursMinutes": "{hours} h {minutes} min"
+  },
+  "platform": {
+    "zoom": "Zoom",
+    "teams": "Microsoft Teams"
+  },
+  "state": {
+    "upcoming": "Upcoming",
+    "today": "Today",
+    "live": "Live",
+    "past": "Ended",
+    "cancelled": "Cancelled"
+  },
+  "ticket": {
+    "label": "Registration and access",
+    "standalone": "Online meeting",
+    "platform": "Online, on {platform}",
+    "liveSince": "Live since {time} {zone}",
+    "liveNote": "Scheduled to end at {end} {zone}. The session runs on {platform}.",
+    "join": "Join the session",
+    "joinShort": "Join",
+    "register": "Register",
+    "registerShort": "Register",
+    "registerNote": "Free. Your personal joining link is emailed as soon as you register.",
+    "guestNote": "Your personal link is in the confirmation email: it is what lets you in.",
+    "roomOpen": "The waiting room is open.",
+    "today": "It is today.",
+    "startsAt": "The session starts at {time} {zone}.",
+    "registeredToday": "You are registered: the button to join appears here fifteen minutes before the start.",
+    "externalNote": "Registration takes place on a Microsoft form, in a new tab. Microsoft then sends you the joining link, not the ePavillon.",
+    "externalRegister": "Register on Microsoft Forms",
+    "externalHint": "(Microsoft form, new tab)",
+    "registered": "Registered",
+    "registeredNote": "Your registration is recorded. A reminder is sent the day before and one hour before.",
+    "resend": "Email not received: send the link again",
+    "closed": "Registration closed",
+    "closedReplay": "This session has ended. The replay is online on this page.",
+    "closedNote": "This session has ended and registration is closed.",
+    "cancelled": "Session cancelled",
+    "calendar": "Calendar",
+    "share": "Share",
+    "copied": "Link copied",
+    "bar": "Session registration"
+  },
+  "strip": {
+    "label": "Sessions of the {cycle} series",
+    "upcoming": "upcoming",
+    "previous": "Earlier sessions",
+    "next": "Later sessions"
+  },
+  "share": {
+    "title": "Share",
+    "facebook": "Facebook",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "whatsapp": "WhatsApp",
+    "copy": "Copy link",
+    "copied": "Link copied"
+  },
+  "library": {
+    "title": "Media library",
+    "hint": "Every replay of the series, with the presentations. Search for a topic or a person.",
+    "search": "Title or panellist",
+    "year": "Year",
+    "allYears": "All",
+    "count": "No replay | {count} replay | {count} replays",
+    "with": "With {name}",
+    "removePerson": "Remove the {name} filter",
+    "panel": "With {names}",
+    "documents": "Presentations available",
+    "empty": {
+      "title": "No matching replay",
+      "query": "No title or panellist contains “{query}”.",
+      "filters": "No replay for these filters."
+    },
+    "reset": "Show everything"
+  }
+}
