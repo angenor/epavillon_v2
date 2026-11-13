@@ -68,7 +68,7 @@ Demande du 12/11/2026 : équivalent propre des « webinaires PACO » de la v1 (`
 
 ### Ce qui reste
 - **Basse** : aucun champ du back-office n'écrit la présentation du cycle (`events.description`) : le bloc « À propos du cycle » reste masqué. La liste « À venir » du cycle titre encore une occurrence prévue du nom du cycle.
-- **Haute** : migration `ops/migrations/2026-11-12-webinaires.sql` à jouer en production avec la mise en ligne ; puis allumer `webinars.enabled` **avec `rollout_percent = 100`** (sans lui, le drapeau reste éteint pour le site).
+- 13/11 : migration `ops/migrations/2026-11-12-webinaires.sql` éprouvée sur une copie de la production (deux passes, catalogue comparé au modèle : aucun écart lié aux webinaires), sauvegarde `sauvegardes/epavillon-20261113-145749.sql.gz`, jouée en production. **Reste à allumer `webinars.enabled` avec `rollout_percent = 100`** quand le premier cycle est prêt.
 - **Moyenne** : Zoom jamais appelé dans l'essai (identifiants coupés) : création de réunion par séance, lien personnel, présence par webhooks à éprouver sur le compte réel (quota de 100 par jour et par hôte partagé avec la COP sans `live.zoom.webinar_host_user`).
 - **Basse** : format réel du rapport de présence Teams à confirmer sur un vrai fichier ; portée « report:read » Zoom non vérifiée (`live.zoom.attendance_report` semé éteint).
-- Bascule `/paco` (Apache) vers `/webinaires/paco` le moment venu ; pas de reprise des données v1.
+- **À venir (demande du 13/11)** : reprendre les séances PACO de la v1 (contenus, panélistes, replays, inscrits), dont **une séance encore ouverte aux inscriptions** sur la v1 : ses inscrits devront être repris sans perte ni double courriel, et `/paco` (Apache) ne basculer vers `/webinaires/paco` qu'une fois la reprise vérifiée. D'ici là, la v1 continue de servir `/paco`.
