@@ -534,3 +534,40 @@ INSERT INTO reference.taxonomy_terms (taxonomy_code, code, label, sort_order) VA
     ('francophone_meeting_type', 'negotiators_consultation', '{"fr":"Concertation des négociatrices et négociateurs","en":"Negotiators'' consultation"}', 20),
     ('francophone_meeting_type', 'ministerial_consultation', '{"fr":"Concertation ministérielle","en":"Ministerial consultation"}', 30)
 ON CONFLICT (taxonomy_code, code) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 5 quater. Webinaires : le profil des inscrits (12/11/2026)
+--
+-- Les trois questions de profil communes aux webinaires (formulaire
+-- `webinar_default`, 075) : genre, tranche d'âge, statut professionnel. Elles
+-- servent au bilan d'un cycle remis aux partenaires, compté, jamais nominatif.
+-- Vocabulaires ouverts et non ENUM : l'équipe renomme ou ajoute une tranche
+-- depuis le back-office ; les statistiques lisent le code, jamais le libellé
+-- (analytics.webinar_cycle_stats, 130). La v1 (PACO) écrivait ces listes en
+-- dur dans le formulaire et les recopiait dans l'export.
+-- -----------------------------------------------------------------------------
+INSERT INTO reference.taxonomies (code, label, description, is_multi_select, is_hierarchical, is_system) VALUES
+    ('respondent_gender',   '{"fr":"Genre déclaré","en":"Declared gender"}', '{"fr":"Réponse à la question de profil d''un webinaire, comptée dans le bilan","en":"Answer to a webinar profile question, counted in the report"}', false, false, false),
+    ('age_range',           '{"fr":"Tranches d''âge","en":"Age ranges"}', '{"fr":"Tranche d''âge déclarée à l''inscription à un webinaire","en":"Age range declared when registering for a webinar"}', false, false, false),
+    ('professional_status', '{"fr":"Statuts professionnels","en":"Professional statuses"}', '{"fr":"Situation professionnelle déclarée à l''inscription à un webinaire","en":"Professional situation declared when registering for a webinar"}', false, false, false)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO reference.taxonomy_terms (taxonomy_code, code, label, sort_order) VALUES
+    ('respondent_gender',   'female',                     '{"fr":"Femme","en":"Woman"}', 10),
+    ('respondent_gender',   'male',                       '{"fr":"Homme","en":"Man"}', 20),
+    ('respondent_gender',   'undisclosed',                '{"fr":"Je préfère ne pas répondre","en":"I prefer not to say"}', 90),
+    ('age_range',           'under_25',                   '{"fr":"Moins de 25 ans","en":"Under 25"}', 10),
+    ('age_range',           'from_25_to_34',              '{"fr":"25 à 34 ans","en":"25 to 34"}', 20),
+    ('age_range',           'from_35_to_49',              '{"fr":"35 à 49 ans","en":"35 to 49"}', 30),
+    ('age_range',           'from_50',                    '{"fr":"50 ans et plus","en":"50 and over"}', 40),
+    ('professional_status', 'public_administration',      '{"fr":"Administration publique","en":"Public administration"}', 10),
+    ('professional_status', 'local_government',           '{"fr":"Collectivité territoriale","en":"Local government"}', 20),
+    ('professional_status', 'international_organization', '{"fr":"Organisation internationale","en":"International organisation"}', 30),
+    ('professional_status', 'civil_society',              '{"fr":"Société civile, ONG","en":"Civil society, NGO"}', 40),
+    ('professional_status', 'research_education',         '{"fr":"Recherche, enseignement","en":"Research, education"}', 50),
+    ('professional_status', 'student',                    '{"fr":"Étudiante ou étudiant","en":"Student"}', 60),
+    ('professional_status', 'private_sector',             '{"fr":"Secteur privé","en":"Private sector"}', 70),
+    ('professional_status', 'media',                      '{"fr":"Média","en":"Media"}', 80),
+    ('professional_status', 'unemployed',                 '{"fr":"Sans emploi","en":"Unemployed"}', 85),
+    ('professional_status', 'other',                      '{"fr":"Autre","en":"Other"}', 90)
+ON CONFLICT (taxonomy_code, code) DO NOTHING;

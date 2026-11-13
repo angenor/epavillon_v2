@@ -30,6 +30,8 @@ pub fn portee_visee(scope_type: ScopeType, scope_id: Option<Uuid>) -> Result<Sco
     match (scope_type, scope_id) {
         (ScopeType::Global, None) => Ok(Scope::Global),
         (ScopeType::Global, Some(_)) => Err(incoherent()),
+        (ScopeType::Webinars, None) => Ok(Scope::Webinars),
+        (ScopeType::Webinars, Some(_)) => Err(incoherent()),
         (_, None) => Err(incoherent()),
         (ScopeType::Organization, Some(id)) => Ok(Scope::Organization(id)),
         (ScopeType::Event, Some(id)) => Ok(Scope::Event(id)),

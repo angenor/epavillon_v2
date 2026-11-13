@@ -1540,3 +1540,333 @@ INSERT INTO platform.settings (key, value, description) VALUES
     ('analytics.review_alert_days', '21',
      'Jours avant l''échéance applicable à partir desquels un dossier sans évaluation devient une alerte du tableau de bord.')
 ON CONFLICT (key) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- 13. Webinaires : le bilan d'un cycle et d'une séance (12/11/2026)
+--
+-- Le bilan d'un cycle est remis aux partenaires du programme : inscrits,
+-- présents, taux, rythme d'inscription, fidélité, profil des participants,
+-- origine des inscriptions, connexions et durées, vues du replay. Des
+-- FONCTIONS et non des vues matérialisées : un cycle compte une douzaine de
+-- séances et quelques milliers d'inscriptions, le calcul à la demande reste
+-- court, et le chiffre du jour même (inscriptions à J-3) n'attend aucun
+-- rafraîchissement. Elles rendent du jsonb : l'écran en dessine la forme, et
+-- une question de profil ajoutée au formulaire y paraît sans migration.
+--
+-- Définitions, tenues à l'identique dans les deux fonctions :
+--   inscrit      inscription non annulée (liste d'attente comprise) ;
+--   présent      `joined_at` posé (clic « Rejoindre », présence importée par
+--                programme.record_attendance) ou statut `attended` ;
+--   tenue        séance non annulée dont la fin est passée ; taux et durées ne
+--                se calculent que sur les séances tenues (NULL sinon) ;
+--   fidélité     pour les inscrits d'une séance, au regard des séances
+--                ANTÉRIEURES du même cycle : `new` aucune inscription avant,
+--                `regular` présent à au moins deux séances avant, `returning`
+--                les autres ;
+--   profil       une ligne par PERSONNE (ses réponses les plus récentes) ;
+--                origine une ligne par INSCRIPTION (chaque inscription vient
+--                d'un lien) ; « non_renseigne » pour une réponse absente,
+--                « direct » pour une inscription sans lien suivi ;
+--   courbe       uniquement depuis les passages Zoom (live.attendance_segments,
+--                sources zoom_*), à défaut la première entrée et la dernière
+--                sortie de chaque inscrit vues par Zoom
+--                (live.meeting_participants) ; NULL sans l'une ni l'autre (un
+--                rapport Teams ne donne pas la courbe) ;
+--   replay       pages vues désignant un replay de la séance
+--                (analytics.page_views, content `live.streams`) ; NULL si la
+--                séance n'a pas de replay.
+-- -----------------------------------------------------------------------------
+
+-- Profil et origine sur un ensemble de séances (une, ou toutes celles d'un
+-- cycle). Les questions comptées sont les questions à choix des formulaires
+-- de ces séances (choix simple ou multiple, oui ou non, terme), plus le pays.
+CREATE OR REPLACE FUNCTION analytics.webinar_profile(p_session_ids uuid[])
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+    WITH regs AS (
+        SELECT r.id, r.person_id, r.answers, r.acquisition_via, r.created_at,
+               (r.joined_at IS NOT NULL OR r.status = 'attended') AS present
+        FROM programme.registrations r
+        WHERE r.session_id = ANY (p_session_ids) AND r.status <> 'cancelled'
+    ),
+    personnes AS (
+        SELECT DISTINCT ON (r.person_id) r.person_id, r.answers,
+               bool_or(r.present) OVER (PARTITION BY r.person_id) AS present
+        FROM regs r
+        ORDER BY r.person_id, r.created_at DESC
+    ),
+    champs AS (
+        SELECT DISTINCT ON (f.code) f.code, f.sort_order
+        FROM programme.sessions s
+        JOIN programme.registration_form_fields f
+          ON f.form_id = COALESCE(s.registration_form_id,
+                                  (SELECT d.id FROM programme.registration_forms d
+                                    WHERE d.is_default AND d.event_id IS NULL))
+        WHERE s.id = ANY (p_session_ids)
+          AND f.is_active
+          AND f.field_type IN ('single_choice', 'multiple_choice', 'boolean', 'taxonomy_term')
+        ORDER BY f.code, f.sort_order
+    ),
+    reponses AS (
+        SELECT c.code AS champ, v.valeur, p.present
+        FROM champs c
+        CROSS JOIN personnes p
+        CROSS JOIN LATERAL (
+            SELECT jsonb_array_elements_text(p.answers -> c.code) AS valeur
+             WHERE jsonb_typeof(p.answers -> c.code) = 'array'
+            UNION ALL
+            SELECT COALESCE(NULLIF(btrim(p.answers ->> c.code), ''), 'non_renseigne')
+             WHERE jsonb_typeof(p.answers -> c.code) IS DISTINCT FROM 'array'
+        ) v
+    ),
+    par_champ AS (
+        SELECT x.champ, jsonb_agg(jsonb_build_object(
+                   'value', x.valeur, 'registered', x.inscrits, 'attended', x.presents)
+                   ORDER BY x.inscrits DESC, x.valeur) AS valeurs
+        FROM (SELECT champ, valeur, count(*) AS inscrits, count(*) FILTER (WHERE present) AS presents
+                FROM reponses GROUP BY champ, valeur) x
+        GROUP BY x.champ
+    ),
+    pays AS (
+        SELECT COALESCE(NULLIF(upper(btrim(p.answers ->> 'country')), ''), 'non_renseigne') AS valeur,
+               count(*) AS inscrits, count(*) FILTER (WHERE p.present) AS presents
+        FROM personnes p GROUP BY 1
+    ),
+    via AS (
+        SELECT COALESCE(r.acquisition_via, 'direct') AS valeur,
+               count(*) AS inscrits, count(*) FILTER (WHERE r.present) AS presents
+        FROM regs r GROUP BY 1
+    ),
+    declaree AS (
+        SELECT COALESCE(NULLIF(btrim(r.answers ->> 'referral_source'), ''), 'non_renseigne') AS valeur,
+               count(*) AS inscrits, count(*) FILTER (WHERE r.present) AS presents
+        FROM regs r GROUP BY 1
+    )
+    SELECT jsonb_build_object(
+        'registrants', (SELECT count(*) FROM personnes),
+        'attendees',   (SELECT count(*) FILTER (WHERE present) FROM personnes),
+        'answers',     COALESCE((SELECT jsonb_object_agg(champ, valeurs) FROM par_champ), '{}'::jsonb),
+        'countries',   COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                           'value', valeur, 'registered', inscrits, 'attended', presents)
+                           ORDER BY inscrits DESC, valeur) FROM pays), '[]'::jsonb),
+        'origins', jsonb_build_object(
+            'via', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                       'value', valeur, 'registered', inscrits, 'attended', presents)
+                       ORDER BY inscrits DESC, valeur) FROM via), '[]'::jsonb),
+            'referral_source', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                       'value', valeur, 'registered', inscrits, 'attended', presents)
+                       ORDER BY inscrits DESC, valeur) FROM declaree), '[]'::jsonb)));
+$$;
+
+COMMENT ON FUNCTION analytics.webinar_profile(uuid[]) IS
+    'Profil et origine des inscrits d''un ensemble de séances. Forme : {registrants, attendees, answers: {<code de question>: [{value, registered, attended}]}, countries: [{value (ISO2 ou non_renseigne), registered, attended}], origins: {via: [{value (code via ou direct), registered, attended}], referral_source: [{value, registered, attended}]}}. Profil et pays par personne, origine par inscription ; listes triées par inscrits décroissants.';
+
+CREATE OR REPLACE FUNCTION analytics.webinar_session_stats(p_session_id uuid)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+    WITH s AS (
+        SELECT se.*, (se.status <> 'cancelled' AND se.ends_at < now()) AS tenue,
+               (se.starts_at AT TIME ZONE se.timezone)::date AS jour
+        FROM programme.sessions se WHERE se.id = p_session_id
+    ),
+    regs AS (
+        SELECT r.*, (r.joined_at IS NOT NULL OR r.status = 'attended') AS present
+        FROM programme.registrations r WHERE r.session_id = p_session_id
+    ),
+    comptes AS (
+        SELECT count(*) FILTER (WHERE status <> 'cancelled')             AS inscrits,
+               count(*) FILTER (WHERE status = 'waitlisted')             AS attente,
+               count(*) FILTER (WHERE status = 'cancelled')              AS annulations,
+               count(*) FILTER (WHERE status <> 'cancelled' AND present) AS presents
+        FROM regs
+    ),
+    -- J-n : écart en jours LOCAUX entre l'inscription et la séance. Au plus
+    -- soixante jours ; les inscriptions plus anciennes comptent dès le début.
+    ecarts AS (
+        SELECT s.jour - (r.created_at AT TIME ZONE s.timezone)::date AS j
+        FROM regs r, s WHERE r.status <> 'cancelled'
+    ),
+    rythme AS (
+        SELECT jsonb_agg(jsonb_build_object(
+                   'days_before', d,
+                   'cumulative', (SELECT count(*) FROM ecarts e WHERE e.j >= d))
+                   ORDER BY d DESC) AS serie
+        FROM generate_series(LEAST(60, GREATEST(0, (SELECT max(j) FROM ecarts))), 0, -1) AS d
+        WHERE EXISTS (SELECT 1 FROM ecarts)
+    ),
+    anterieures AS (
+        SELECT r2.person_id,
+               count(*) AS inscriptions,
+               count(*) FILTER (WHERE r2.joined_at IS NOT NULL OR r2.status = 'attended') AS presences
+        FROM s
+        JOIN programme.sessions s2
+          ON s2.event_id = s.event_id AND s2.starts_at < s.starts_at AND s2.status <> 'cancelled'
+        JOIN programme.registrations r2 ON r2.session_id = s2.id AND r2.status <> 'cancelled'
+        GROUP BY r2.person_id
+    ),
+    fidelite AS (
+        SELECT count(*) FILTER (WHERE a.person_id IS NULL)                     AS nouveaux,
+               count(*) FILTER (WHERE a.person_id IS NOT NULL AND a.presences < 2) AS revenants,
+               count(*) FILTER (WHERE a.presences >= 2)                         AS assidus
+        FROM (SELECT DISTINCT person_id FROM regs WHERE status <> 'cancelled') i
+        LEFT JOIN anterieures a ON a.person_id = i.person_id
+    ),
+    reunions AS (
+        SELECT m.id FROM live.meetings m WHERE m.session_id = p_session_id
+    ),
+    -- Intervalles de la courbe : passages Zoom d'abord, à défaut la première
+    -- entrée et la dernière sortie de chaque inscrit vues par Zoom. Un passage
+    -- encore ouvert court jusqu'à la fin prévue de la séance.
+    passages_zoom AS (
+        SELECT sg.participant_key AS cle,
+               tstzrange(sg.joined_at, GREATEST(sg.joined_at, COALESCE(sg.left_at, s.ends_at)), '[)') AS r
+        FROM live.attendance_segments sg, s
+        WHERE sg.meeting_id IN (SELECT id FROM reunions) AND sg.source IN ('zoom_webhook', 'zoom_report')
+    ),
+    passages_inscrits AS (
+        SELECT mp.id::text AS cle,
+               tstzrange(mp.joined_at,
+                         GREATEST(mp.joined_at, COALESCE(mp.left_at,
+                                  mp.joined_at + make_interval(secs => mp.attendance_seconds), s.ends_at)), '[)') AS r
+        FROM live.meeting_participants mp, s
+        WHERE mp.meeting_id IN (SELECT id FROM reunions) AND mp.joined_at IS NOT NULL
+    ),
+    source_courbe AS (
+        SELECT CASE WHEN EXISTS (SELECT 1 FROM passages_zoom) THEN 'zoom_segments'
+                    WHEN EXISTS (SELECT 1 FROM passages_inscrits) THEN 'zoom_participants'
+               END AS source
+    ),
+    passages AS (
+        SELECT cle, r FROM passages_zoom WHERE (SELECT source FROM source_courbe) = 'zoom_segments'
+        UNION ALL
+        SELECT cle, r FROM passages_inscrits WHERE (SELECT source FROM source_courbe) = 'zoom_participants'
+    ),
+    -- Minutes relatives au début prévu, bornées à une heure avant et deux après.
+    grille AS (
+        SELECT m AS minute, s.starts_at + make_interval(mins => m) AS instant
+        FROM s, generate_series(
+            GREATEST(-60, floor(extract(epoch FROM (SELECT min(lower(r)) FROM passages) - s.starts_at) / 60)::int),
+            LEAST(ceil(extract(epoch FROM s.ends_at - s.starts_at) / 60)::int + 120,
+                  ceil(extract(epoch FROM (SELECT max(upper(r)) FROM passages) - s.starts_at) / 60)::int),
+            1) AS m
+        WHERE EXISTS (SELECT 1 FROM passages)
+    ),
+    courbe AS (
+        SELECT mi.minute, (SELECT count(DISTINCT p.cle) FROM passages p WHERE p.r @> mi.instant) AS connectes
+        FROM grille mi
+    ),
+    -- Durée par inscrit présent : la présence importée, à défaut la durée vue
+    -- par Zoom sur sa place.
+    durees AS (
+        SELECT COALESCE(r.attendance_minutes,
+                        (SELECT round(max(mp.attendance_seconds) / 60.0)::int
+                           FROM live.meeting_participants mp
+                          WHERE mp.registration_id = r.id AND mp.attendance_seconds IS NOT NULL)) AS minutes
+        FROM regs r
+        WHERE r.status <> 'cancelled' AND r.present
+    ),
+    durees_connues AS (SELECT minutes FROM durees WHERE minutes IS NOT NULL),
+    replays AS (
+        SELECT array_agg(ls.id) AS ids
+        FROM live.streams ls
+        WHERE ls.session_id = p_session_id AND ls.status <> 'cancelled'
+          AND (ls.kind = 'replay' OR ls.replay_url IS NOT NULL)
+    )
+    SELECT jsonb_build_object(
+        'session_id',      s.id,
+        'event_id',        s.event_id,
+        'sequence_number', s.sequence_number,
+        'title',           s.title,
+        'starts_at',       s.starts_at,
+        'ends_at',         s.ends_at,
+        'timezone',        s.timezone,
+        'status',          s.status,
+        'is_held',         s.tenue,
+        'registered',      c.inscrits,
+        'waitlisted',      c.attente,
+        'cancelled',       c.annulations,
+        'attended',        c.presents,
+        'attendance_rate', CASE WHEN s.tenue THEN round(c.presents::numeric / NULLIF(c.inscrits, 0), 4) END,
+        'registration_pace', COALESCE((SELECT serie FROM rythme), '[]'::jsonb),
+        'loyalty', (SELECT jsonb_build_object('new', nouveaux, 'returning', revenants, 'regular', assidus) FROM fidelite),
+        'profile', analytics.webinar_profile(ARRAY[s.id]),
+        'connections', jsonb_build_object(
+            'source',     (SELECT source FROM source_courbe),
+            'per_minute', (SELECT jsonb_agg(jsonb_build_object('minute', minute, 'connected', connectes) ORDER BY minute) FROM courbe),
+            'peak',       (SELECT max(connectes) FROM courbe),
+            'unique_participants', CASE WHEN (SELECT source FROM source_courbe) IS NOT NULL
+                                        THEN (SELECT count(DISTINCT cle) FROM passages) END),
+        'durations', jsonb_build_object(
+            'measured',       (SELECT count(*) FROM durees_connues),
+            'average_minutes', (SELECT round(avg(minutes), 1) FROM durees_connues),
+            'median_minutes',  (SELECT round((percentile_cont(0.5) WITHIN GROUP (ORDER BY minutes))::numeric, 1) FROM durees_connues),
+            'buckets', CASE WHEN EXISTS (SELECT 1 FROM durees_connues) THEN jsonb_build_array(
+                jsonb_build_object('from_minutes', 0,  'to_minutes', 15,   'count', (SELECT count(*) FROM durees_connues WHERE minutes < 15)),
+                jsonb_build_object('from_minutes', 15, 'to_minutes', 30,   'count', (SELECT count(*) FROM durees_connues WHERE minutes >= 15 AND minutes < 30)),
+                jsonb_build_object('from_minutes', 30, 'to_minutes', 60,   'count', (SELECT count(*) FROM durees_connues WHERE minutes >= 30 AND minutes < 60)),
+                jsonb_build_object('from_minutes', 60, 'to_minutes', 90,   'count', (SELECT count(*) FROM durees_connues WHERE minutes >= 60 AND minutes < 90)),
+                jsonb_build_object('from_minutes', 90, 'to_minutes', NULL, 'count', (SELECT count(*) FROM durees_connues WHERE minutes >= 90)))
+            END),
+        'replay_views', CASE WHEN (SELECT ids FROM replays) IS NOT NULL THEN (
+            SELECT count(*) FROM analytics.page_views pv, replays rp
+             WHERE pv.content_schema = 'live' AND pv.content_table = 'streams'
+               AND pv.content_id = ANY (rp.ids)) END)
+    FROM s, comptes c;
+$$;
+
+COMMENT ON FUNCTION analytics.webinar_session_stats(uuid) IS
+    'Bilan d''une séance de webinaire (NULL si la séance n''existe pas). Forme : {session_id, event_id, sequence_number, title, starts_at, ends_at, timezone, status, is_held, registered, waitlisted, cancelled, attended, attendance_rate (NULL avant la séance ou sans inscrit), registration_pace: [{days_before, cumulative}] de J-60 au plus à J-0, loyalty: {new, returning, regular}, profile (voir analytics.webinar_profile), connections: {source (zoom_segments, zoom_participants ou NULL), per_minute: [{minute (relative au début prévu), connected}] ou NULL, peak, unique_participants}, durations: {measured, average_minutes, median_minutes, buckets: [{from_minutes, to_minutes (NULL : au-delà), count}] ou NULL}, replay_views (NULL sans replay)}. Définitions en tête du § 13 de 130_analytics.sql.';
+
+CREATE OR REPLACE FUNCTION analytics.webinar_cycle_stats(p_event_id uuid)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+    WITH e AS (
+        SELECT ev.id, ev.timezone FROM event.events ev WHERE ev.id = p_event_id
+    ),
+    seances AS (
+        SELECT se.id, se.starts_at, (se.status <> 'cancelled' AND se.ends_at < now()) AS tenue
+        FROM programme.sessions se
+        WHERE se.event_id = p_event_id AND se.status <> 'cancelled'
+    ),
+    regs AS (
+        SELECT r.person_id, r.session_id, sc.tenue,
+               (r.joined_at IS NOT NULL OR r.status = 'attended') AS present
+        FROM programme.registrations r
+        JOIN seances sc ON sc.id = r.session_id
+        WHERE r.status <> 'cancelled'
+    ),
+    frequence AS (
+        SELECT n AS seances_suivies, count(*) AS personnes
+        FROM (SELECT person_id, count(*) FILTER (WHERE present) AS n FROM regs GROUP BY person_id) x
+        WHERE n > 0
+        GROUP BY n
+    )
+    SELECT jsonb_build_object(
+        'event_id',            e.id,
+        'timezone',            e.timezone,
+        'sessions_count',      (SELECT count(*) FROM seances),
+        'held_sessions',       (SELECT count(*) FROM seances WHERE tenue),
+        'registrations',       (SELECT count(*) FROM regs),
+        'unique_registrants',  (SELECT count(DISTINCT person_id) FROM regs),
+        'attendances',         (SELECT count(*) FROM regs WHERE present),
+        'unique_attendees',    (SELECT count(DISTINCT person_id) FROM regs WHERE present),
+        'attendance_rate',     (SELECT round((count(*) FILTER (WHERE present))::numeric / NULLIF(count(*), 0), 4)
+                                  FROM regs WHERE tenue),
+        'sessions', COALESCE((SELECT jsonb_agg(
+                        analytics.webinar_session_stats(sc.id) - 'profile' - 'connections'
+                        ORDER BY sc.starts_at) FROM seances sc), '[]'::jsonb),
+        'attendance_frequency', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+                        'sessions_attended', seances_suivies, 'persons', personnes)
+                        ORDER BY seances_suivies) FROM frequence), '[]'::jsonb),
+        'profile', analytics.webinar_profile(ARRAY(SELECT id FROM seances)))
+    FROM e;
+$$;
+
+COMMENT ON FUNCTION analytics.webinar_cycle_stats(uuid) IS
+    'Bilan d''un cycle de webinaires (NULL si l''édition n''existe pas). Forme : {event_id, timezone, sessions_count, held_sessions, registrations, unique_registrants, attendances, unique_attendees, attendance_rate (présences / inscriptions des séances tenues), sessions: [bilan de chaque séance non annulée, sans profile ni connections, voir analytics.webinar_session_stats], attendance_frequency: [{sessions_attended, persons}], profile (voir analytics.webinar_profile, par personne sur tout le cycle)}.';

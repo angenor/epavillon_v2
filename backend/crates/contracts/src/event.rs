@@ -28,6 +28,7 @@ pub const AGGREGATE_EDITION: &str = "edition";
 pub const AGGREGATE_CALL: &str = "call";
 pub const AGGREGATE_PROGRAMME: &str = "programme";
 pub const AGGREGATE_TRACK: &str = "track";
+pub const AGGREGATE_WEBINAR: &str = "webinar";
 
 pub const EDITION_CREATED: &str = "event.edition.created";
 pub const EDITION_UPDATED: &str = "event.edition.updated";
@@ -38,6 +39,10 @@ pub const PROGRAMME_PUBLISHED: &str = "event.programme.published";
 /// La journée ne se suit plus en ligne : sa réunion est annulée. Charge vide,
 /// l'agrégat est le fil.
 pub const TRACK_STREAMING_DISABLED: &str = "event.track.streaming_disabled";
+/// Les séances d'un webinaire sont à créer ou à recaler : création, règle de
+/// récurrence, heure, durée ou exceptions changées. L'agrégat est l'édition du
+/// webinaire.
+pub const WEBINAR_SCHEDULED: &str = "event.webinar.scheduled";
 
 /// Personne ne la consomme aujourd'hui. Elle porte la trace de l'entité dont
 /// B4, B5 et B6 dépendent tous.
@@ -136,4 +141,16 @@ pub struct ProgrammePublished {
     pub selection: SessionSelection,
     /// Ce que l'émetteur a compté au moment d'annoncer.
     pub published_count: i64,
+}
+
+/// Consommé par le module programme, qui relit `event.webinar_occurrences()`
+/// et crée ou recale les **seules séances futures** : une séance tenue garde
+/// son créneau, ses inscrits et sa présence. Garde de rejeu par
+/// `platform.inbox_events`. La règle ne voyage pas : la fonction SQL la lit à
+/// jour, et deux annonces rapprochées produisent le même calendrier.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WebinarScheduled {
+    pub event_id: Uuid,
+    /// Vrai à la création : toutes les séances sont à créer.
+    pub is_new: bool,
 }

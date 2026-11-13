@@ -2187,3 +2187,131 @@ ON CONFLICT (taxonomy_code, code) DO NOTHING;
 
 COMMENT ON COLUMN programme.sessions.cancellation_reason_code IS
     'reference.taxonomy_terms.code (taxonomie session_cancellation_reason), posée par la régie. NULL pour une annulation venue du dossier.';
+
+-- -----------------------------------------------------------------------------
+-- 10. WEBINAIRES : la page d'une séance, l'origine d'une inscription, la
+-- présence importée (12/11/2026)
+--
+-- Une séance de webinaire est une ligne ordinaire de programme.sessions (voir
+-- 060 § 10) : sans dossier, salle « en-ligne », `format = 'online'`,
+-- `is_streamed = false` (hors règle « un seul direct », qui vaut pour le flux
+-- de l'équipe technique), `summary` = sous-titre, `description` = contexte,
+-- `registration_form_id` = formulaire du cycle. Ce qui suit porte les blocs
+-- de la page publique que le dossier d'une COP porterait (objectifs, public
+-- cible, langues), absents ici faute de dossier.
+-- -----------------------------------------------------------------------------
+CREATE TABLE programme.webinar_session_pages (
+    session_id          uuid        PRIMARY KEY REFERENCES programme.sessions(id) ON DELETE CASCADE,
+    -- Libellé d'édition posé au-dessus du titre (« Finance climat »).
+    edition_label       platform.i18n_text,
+    -- Titre court de la frise du cycle ; le titre entier ne tient pas sur une ligne.
+    short_title         platform.i18n_text,
+    -- Numéro dans la numérotation propre au programme (« webinaire PACO n° 12 »),
+    -- qui court d'un cycle à l'autre ; distinct de sessions.sequence_number,
+    -- rang dans le cycle.
+    series_number       smallint    CHECK (series_number > 0),
+    general_objective   platform.i18n_text,
+    -- Une entrée par objectif, dans l'ordre réglé au back-office.
+    specific_objectives platform.i18n_text[] NOT NULL DEFAULT '{}',
+    -- NULL : le public cible du cycle (event.webinar_settings.target_audiences).
+    target_audiences    platform.i18n_text[],
+    -- Codes de reference.locales, comme programme.proposals.language_codes.
+    language_codes      text[]      NOT NULL DEFAULT '{fr}',
+    updated_at          timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ck_webinar_session_pages_languages CHECK (cardinality(language_codes) >= 1)
+);
+
+CREATE TRIGGER tg_webinar_session_pages_updated_at
+    BEFORE UPDATE ON programme.webinar_session_pages
+    FOR EACH ROW EXECUTE FUNCTION platform.tg_set_updated_at();
+
+COMMENT ON TABLE programme.webinar_session_pages IS
+    'Blocs de la page publique d''une séance de webinaire : libellé d''édition, titre court, numéro dans le programme, objectifs, public cible propre (NULL : celui du cycle), langues.';
+
+-- « Contenu et axes thématiques » : un titre et une phrase par thème, dans
+-- l'ordre réglé. Rédigés pour la séance, pas une taxonomie : ils ne se
+-- filtrent ni ne se comptent (les thématiques classantes restent
+-- reference.entity_terms, `activity_theme`).
+CREATE TABLE programme.webinar_session_themes (
+    id          uuid        PRIMARY KEY DEFAULT platform.uuid_v7(),
+    session_id  uuid        NOT NULL REFERENCES programme.sessions(id) ON DELETE CASCADE,
+    title       platform.i18n_text NOT NULL,
+    body        platform.i18n_text,
+    sort_order  smallint    NOT NULL DEFAULT 0,
+    created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX ix_webinar_session_themes_session ON programme.webinar_session_themes (session_id, sort_order);
+
+COMMENT ON TABLE programme.webinar_session_themes IS
+    'Axes thématiques d''une séance de webinaire (titre et phrase), dans l''ordre d''affichage. Texte rédigé, pas une classification.';
+
+-- La photo d'un panéliste vit sur sa ligne (050, rôle `avatar` de
+-- session_speakers) : la ligne supprimée emporte son rattachement.
+CREATE TRIGGER tg_session_speakers_drop_attachments
+    AFTER DELETE ON programme.session_speakers
+    FOR EACH ROW EXECUTE FUNCTION media.tg_drop_owner_attachments();
+
+-- ORIGINE D'UNE INSCRIPTION : le lien de partage suivi qui l'a apportée
+-- (`?via=linkedin`), lu dans l'adresse par le site et non demandé à la
+-- personne. Complète `answers ->> 'referral_source'`, qui est ce qu'elle dit.
+-- Code libre et court : l'équipe crée ses liens sans migration.
+ALTER TABLE programme.registrations
+    ADD COLUMN acquisition_via text
+        CONSTRAINT ck_registrations_acquisition_via
+        CHECK (acquisition_via IS NULL OR acquisition_via ~ '^[a-z0-9][a-z0-9_-]{0,39}$');
+
+COMMENT ON COLUMN programme.registrations.acquisition_via IS
+    'Lien de partage suivi qui a apporté l''inscription (paramètre via de l''adresse), en minuscules ; NULL : arrivée directe. Compté par analytics.webinar_*_stats.';
+
+-- PRÉSENCE CONSTATÉE APRÈS COUP : rapport Teams importé, rapport ou
+-- notifications Zoom (live.attendance_segments, 080). Pose la première entrée
+-- (jamais retardée : LEAST) et la durée totale, recalculée par l'appelant sur
+-- tous les segments. Le statut n'est pas touché : la présence se lit sur
+-- `joined_at`, comme pour un clic sur « Rejoindre », et passer en `attended`
+-- relancerait la validation des réponses (tg_registrations_validate) sur des
+-- inscriptions anciennes.
+CREATE OR REPLACE FUNCTION programme.record_attendance(
+    p_registration_id    uuid,
+    p_first_joined_at    timestamptz,
+    p_attendance_minutes integer
+)
+RETURNS void
+LANGUAGE sql
+AS $$
+    UPDATE programme.registrations
+       SET joined_at = LEAST(joined_at, p_first_joined_at),
+           attendance_minutes = GREATEST(p_attendance_minutes, 0)
+     WHERE id = p_registration_id
+       AND p_first_joined_at IS NOT NULL;
+$$;
+
+COMMENT ON FUNCTION programme.record_attendance(uuid, timestamptz, integer) IS
+    'Présence importée d''une inscription : première entrée (jamais retardée) et durée totale en minutes. Appelée par live.tg_attendance_segments_record.';
+
+-- FORMULAIRE COMMUN DES WEBINAIRES (maquette validée le 12/11) : profil compté
+-- dans le bilan remis aux partenaires, et accord d'enregistrement exigé (le
+-- site refuse une inscription sans lui ; `boolean` obligatoire ne vérifie ici
+-- que la présence de la réponse). Un cycle qui ne pose pas les questions de
+-- profil (`asks_profile` faux) prend le formulaire `default`.
+INSERT INTO programme.registration_forms (code, name, description, is_default, allows_anonymous)
+VALUES ('webinar_default', '{"fr":"Inscription à un webinaire","en":"Webinar registration"}',
+        '{"fr":"Questions de profil communes aux webinaires, comptées dans le bilan du cycle","en":"Profile questions shared by webinars, counted in the cycle report"}',
+        false, true)
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO programme.registration_form_fields (form_id, code, label, field_type, is_required, options, sort_order, is_active)
+SELECT f.id, v.code, v.label::platform.i18n_text, v.field_type::programme.form_field_type, v.is_required, v.options::jsonb, v.sort_order, true
+FROM programme.registration_forms f
+CROSS JOIN (VALUES
+    ('gender',              '{"fr":"Genre","en":"Gender"}',                              'single_choice', true,  '{"taxonomy":"respondent_gender"}',   10),
+    ('age_range',           '{"fr":"Tranche d''âge","en":"Age range"}',                 'single_choice', true,  '{"taxonomy":"age_range"}',           20),
+    ('city',                '{"fr":"Ville","en":"City"}',                                'text',          true,  '{}',                                 30),
+    ('country',             '{"fr":"Pays","en":"Country"}',                              'country',       true,  '{}',                                 40),
+    ('professional_status', '{"fr":"Statut professionnel","en":"Professional status"}',  'single_choice', true,  '{"taxonomy":"professional_status"}', 50),
+    ('organization',        '{"fr":"Organisation","en":"Organisation"}',                 'text',          false, '{}',                                 60),
+    ('recording_consent',   '{"fr":"J''accepte que la séance soit enregistrée et diffusée en replay","en":"I agree that the session is recorded and published as a replay"}',
+                            'boolean',       true,  '{}',                                 70)
+) AS v(code, label, field_type, is_required, options, sort_order)
+WHERE f.code = 'webinar_default'
+ON CONFLICT (form_id, code) DO NOTHING;

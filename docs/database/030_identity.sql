@@ -251,6 +251,7 @@ CREATE INDEX ix_one_time_tokens_cleanup ON identity.one_time_tokens (expires_at)
 --   organization:<uuid>         → référent d'une organisation
 --   event:<uuid>                → comité de sélection d'une COP donnée
 --   negotiation_space:<uuid>    → accès à un espace de négociation
+--   webinars                    → tous les webinaires, et eux seuls (12/11/2026)
 -- Les permissions sont des chaînes `module.ressource.action`, agrégées depuis
 -- les rôles : le code applicatif teste une permission, jamais un nom de rôle.
 -- -----------------------------------------------------------------------------
@@ -277,7 +278,15 @@ CREATE TABLE identity.role_permissions (
     PRIMARY KEY (role_code, permission_code)
 );
 
-CREATE TYPE identity.scope_type AS ENUM ('global', 'organization', 'event', 'negotiation_space');
+-- `webinars` (12/11/2026) : portée SANS identifiant, comme `global`, mais
+-- bornée aux événements qui sont des webinaires (event.is_webinar, 060). Le
+-- responsable des webinaires crée un cycle ou une réunion ponctuelle (permission
+-- `event.webinar.manage` testée sur cette portée) puis le gère comme un
+-- administrateur d'événement le ferait : `has_permission(…, 'event', <id>)`
+-- répond vrai pour lui si <id> est un webinaire, faux pour une COP. La
+-- redéfinition qui porte cette règle vit dans 060_events.sql, une fois les
+-- tables de l'événement créées.
+CREATE TYPE identity.scope_type AS ENUM ('global', 'organization', 'event', 'negotiation_space', 'webinars');
 
 CREATE TABLE identity.role_assignments (
     id           uuid        PRIMARY KEY DEFAULT platform.uuid_v7(),
@@ -303,9 +312,10 @@ CREATE TABLE identity.role_assignments (
     revoked_reason text,
     note         text,
 
+    -- `global` et `webinars` n'ont pas de cible : leur portée est un ensemble.
     CONSTRAINT ck_role_assignment_scope
-        CHECK ((scope_type = 'global' AND scope_id IS NULL)
-            OR (scope_type <> 'global' AND scope_id IS NOT NULL)),
+        CHECK ((scope_type IN ('global', 'webinars') AND scope_id IS NULL)
+            OR (scope_type NOT IN ('global', 'webinars') AND scope_id IS NOT NULL)),
     CONSTRAINT ck_role_assignment_window
         CHECK (valid_until IS NULL OR valid_until > valid_from),
     -- Ni auteur ni motif de révocation sur une attribution en cours : une
@@ -359,6 +369,8 @@ CREATE TRIGGER tg_role_assignments_check_scope
 
 -- Vérification d'une permission, portée comprise. Une attribution globale
 -- couvre toutes les portées ; une attribution ciblée ne vaut que pour sa cible.
+-- REDÉFINIE dans 060_events.sql (12/11/2026) avec la branche `webinars`, qui lit
+-- event.is_webinar() : une fonction SQL ne se crée pas sur une table absente.
 CREATE OR REPLACE FUNCTION identity.has_permission(
     p_person_id  uuid,
     p_permission text,
@@ -404,6 +416,9 @@ COMMENT ON FUNCTION identity.has_permission IS
 --     vide là où il fallait un refus d'accès ;
 --   - `event_id = ANY(NULL)` vaut NULL, donc le filtre canonique ne renvoyait
 --     rien SANS erreur — un contrôle d'accès qui échoue en silence.
+--
+-- REDÉFINIE dans 060_events.sql (12/11/2026) : la portée `webinars` y ajoute
+-- tous les webinaires à `event_ids`.
 --
 -- Le filtre canonique, côté API comme en SQL :
 --     WHERE is_global OR event_id = ANY(event_ids)
@@ -598,7 +613,13 @@ INSERT INTO identity.roles (code, label, description, allowed_scopes, is_system)
     ('negotiator',    '{"fr":"Négociateur","en":"Negotiator"}',                   '{"fr":"Accède à l''espace de négociation","en":"Access to the negotiation space"}', '{global,negotiation_space}', true),
     ('trainer',       '{"fr":"Formateur","en":"Trainer"}',                        NULL, '{global}', false),
     ('editor',        '{"fr":"Éditeur","en":"Editor"}',                           '{"fr":"Modère les publications des organisations","en":"Moderates organization publications"}', '{global}', false),
-    ('standard',      '{"fr":"Utilisateur","en":"Standard user"}',                NULL, '{global}', true)
+    ('standard',      '{"fr":"Utilisateur","en":"Standard user"}',                NULL, '{global}', true),
+    -- RESPONSABLE DES WEBINAIRES (12/11/2026) : la réponse complète au cas PACO
+    -- évoqué plus haut. `admin` sur un événement ne suffisait pas : il fallait
+    -- une attribution par cycle, et personne ne pouvait en créer un nouveau sans
+    -- être administrateur global. Portée `webinars` seule : tous les webinaires,
+    -- aucune COP (has_permission, 060).
+    ('webinar_manager', '{"fr":"Responsable des webinaires","en":"Webinar manager"}', '{"fr":"Crée et gère les cycles de webinaires et les réunions ponctuelles, et eux seuls","en":"Creates and manages webinar cycles and one-off meetings, and nothing else"}', '{webinars}', false)
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO identity.permissions (code, label, module_code) VALUES
@@ -620,6 +641,9 @@ INSERT INTO identity.permissions (code, label, module_code) VALUES
     ('org.organization.merge',      '{"fr":"Fusionner des organisations","en":"Merge organizations"}', 'org'),
     ('event.event.manage',          '{"fr":"Gérer les événements","en":"Manage events"}', 'event'),
     ('event.call.manage',           '{"fr":"Gérer les appels à propositions","en":"Manage calls for proposals"}', 'event'),
+    -- Créer un cycle de webinaires ou une réunion ponctuelle (12/11/2026),
+    -- testée en portée `webinars`. Le reste se teste sur l'événement créé.
+    ('event.webinar.manage',        '{"fr":"Créer et gérer les webinaires","en":"Create and manage webinars"}', 'event'),
     ('programme.proposal.submit',   '{"fr":"Soumettre une proposition","en":"Submit a proposal"}', 'programme'),
     ('programme.proposal.read_all', '{"fr":"Consulter toutes les propositions","en":"Read all proposals"}', 'programme'),
     ('programme.review.write',      '{"fr":"Noter et commenter une proposition","en":"Score and comment a proposal"}', 'programme'),
@@ -711,6 +735,14 @@ INSERT INTO identity.role_permissions (role_code, permission_code) VALUES
     ('org_member', 'programme.proposal.submit'),
     ('org_applicant', 'programme.proposal.submit'),
     ('negotiator', 'negotiation.space.access'),
+    -- Webinaires (12/11/2026). Le responsable reçoit sur la portée `webinars`
+    -- ce qu'un administrateur d'événement détient sur le sien, moins l'appel, les
+    -- dossiers et les incidents : un webinaire n'en a pas.
+    ('admin', 'event.webinar.manage'),
+    ('webinar_manager', 'event.webinar.manage'), ('webinar_manager', 'event.event.manage'),
+    ('webinar_manager', 'programme.session.schedule'), ('webinar_manager', 'programme.registration.manage'),
+    ('webinar_manager', 'live.meeting.manage'), ('webinar_manager', 'engagement.campaign.send'),
+    ('webinar_manager', 'analytics.dashboard.read'),
     ('editor', 'publication.article.moderate'),
     ('standard', 'org.organization.read')
 ON CONFLICT DO NOTHING;

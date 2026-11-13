@@ -31,6 +31,9 @@ pub enum ScopeType {
     Organization,
     Event,
     NegotiationSpace,
+    /// Tous les webinaires et eux seuls, sans identifiant : la base l'étend à
+    /// toute portée `event` dont la cible est un webinaire (`event.is_webinar`).
+    Webinars,
 }
 
 impl ScopeType {
@@ -40,6 +43,7 @@ impl ScopeType {
             Self::Organization => "organization",
             Self::Event => "event",
             Self::NegotiationSpace => "negotiation_space",
+            Self::Webinars => "webinars",
         }
     }
 
@@ -51,6 +55,7 @@ impl ScopeType {
             "organization" => Some(Self::Organization),
             "event" => Some(Self::Event),
             "negotiation_space" => Some(Self::NegotiationSpace),
+            "webinars" => Some(Self::Webinars),
             _ => None,
         }
     }
@@ -64,6 +69,9 @@ pub enum Scope {
     Organization(Uuid),
     Event(Uuid),
     NegotiationSpace(Uuid),
+    /// Créer un webinaire (`event.webinar.manage`). Le gérer ensuite se teste
+    /// en `Event(id)` : la base accepte un webinaire, refuse une COP.
+    Webinars,
 }
 
 impl Scope {
@@ -73,12 +81,13 @@ impl Scope {
             Self::Organization(_) => ScopeType::Organization,
             Self::Event(_) => ScopeType::Event,
             Self::NegotiationSpace(_) => ScopeType::NegotiationSpace,
+            Self::Webinars => ScopeType::Webinars,
         }
     }
 
     pub fn scope_id(self) -> Option<Uuid> {
         match self {
-            Self::Global => None,
+            Self::Global | Self::Webinars => None,
             Self::Organization(id) | Self::Event(id) | Self::NegotiationSpace(id) => Some(id),
         }
     }

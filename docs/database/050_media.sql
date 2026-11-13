@@ -1163,6 +1163,13 @@ INSERT INTO media.attachable_roles
     -- pour ce rôle-là, plus étroite que celle de la couverture de la séance
     -- (backend/crates/modules/media/src/domain/guards.rs).
     ('programme',   'sessions',      'gallery',   '{"fr":"Galerie de l''activité","en":"Activity gallery"}', true, '{image/*}',             15728640, NULL),
+    -- WEBINAIRES (12/11/2026). Photo d'un panéliste sur sa ligne de séance : un
+    -- webinaire n'a pas de dossier, donc pas de `proposal_speakers` où la poser.
+    -- Vidéo de la séance : l'enregistrement déposé à la main quand il n'est pas
+    -- sur YouTube, lu comme replay (live.streams.recording_asset_id). 2 Gio : une
+    -- séance de deux heures en 720p.
+    ('programme',   'session_speakers', 'avatar', '{"fr":"Photo du panéliste","en":"Panellist picture"}', false, '{image/*}',          5242880, NULL),
+    ('programme',   'sessions',      'video',     '{"fr":"Vidéo de la séance","en":"Session video"}', false, '{video/*}',            2147483648, NULL),
     ('publication', 'articles',      'cover',     '{"fr":"Image de couverture","en":"Cover image"}',  false, '{image/*}',                      10485760, NULL),
     -- La page publique d'un fil (30/10, journées spéciales et atelier
     -- préparatoire, 060 § 4 ter). La couverture est la photo du bandeau, recadrée

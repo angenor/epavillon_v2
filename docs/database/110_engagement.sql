@@ -1067,6 +1067,9 @@ INSERT INTO engagement.notification_types (code, module_code, label, default_cha
     ('programme.session.rescheduled',   'programme',   '{"fr":"Session reprogrammée","en":"Session rescheduled"}',              '{in_app,email}', 'critical',  '{titre_session,nouvelle_date}'),
     -- Régie du jour (02/11) : l'annulation est défaite après le courriel, on écrit « finalement maintenue ».
     ('programme.session.restored',      'programme',   '{"fr":"Session finalement maintenue","en":"Session going ahead after all"}', '{email}',   'critical',  '{titre_session}'),
+    -- Webinaires (12/11/2026) : le replay publié est envoyé aux inscrits, en
+    -- premier lieu aux absents (critère `absentees` de mailing_audience).
+    ('programme.session.replay_published', 'programme', '{"fr":"Le replay est disponible","en":"The replay is available"}', '{email}', 'normal',    '{prenom,titre_session,date_session,lien_replay}'),
     ('live.session.started',            'live',        '{"fr":"La session commence","en":"Session starting"}',                  '{in_app,push}',  'normal',    '{titre_session,lien_participation}'),
     ('publication.article.moderated',   'publication', '{"fr":"Article modéré","en":"Article moderated"}',                      '{in_app,email}', 'important', '{titre_article,decision}'),
     ('negotiation.document.published',  'negotiation', '{"fr":"Nouveau document de négociation","en":"New negotiation document"}', '{in_app}',    'normal',    '{titre_document}'),
@@ -1384,7 +1387,7 @@ CREATE TABLE engagement.mailings (
     body_html       text        NOT NULL DEFAULT '',
 
     -- Critères nommés et combinables (union), évalués par mailing_audience() :
-    -- [{"kind": "submitters" | "speakers" | "registrants" | "roles",
+    -- [{"kind": "submitters" | "speakers" | "registrants" | "absentees" | "roles",
     --   "proposal_statuses": [...], "registration_statuses": [...],
     --   "role_codes": [...], "session_id": "..."}]
     audience        jsonb       NOT NULL DEFAULT '[]'::jsonb,
@@ -1724,11 +1727,31 @@ AS $$
                     ELSE r.status::text = ANY (crit.registration_statuses) END)
 
         UNION ALL
+        -- Inscrits absents (12/11/2026, webinaires : envoi du replay) : une
+        -- place tenue, aucune entrée constatée (`joined_at`, que la présence
+        -- importée pose aussi), à une séance terminée. Hors liste d'attente :
+        -- qui n'avait pas de place n'a pas manqué la séance.
+        SELECT r.person_id, r.organization_id, 'absentees'
+        FROM crit
+        JOIN programme.sessions s
+          ON s.event_id = p_event_id
+         AND (crit.session_id IS NULL OR s.id = crit.session_id)
+         AND s.ends_at < now()
+         AND s.status <> 'cancelled'
+        JOIN programme.registrations r ON r.session_id = s.id
+        WHERE crit.kind = 'absentees'
+          AND r.status IN ('registered', 'no_show')
+          AND r.joined_at IS NULL
+
+        UNION ALL
         -- L'équipe de l'édition : rôles attribués sur cette édition, en cours.
         SELECT ra.person_id, NULL::uuid, 'roles'
         FROM crit
+        -- Un webinaire compte aussi les responsables des webinaires (portée
+        -- `webinars`, sans cible).
         JOIN identity.role_assignments ra
-          ON ra.scope_type = 'event' AND ra.scope_id = p_event_id
+          ON ((ra.scope_type = 'event' AND ra.scope_id = p_event_id)
+              OR (ra.scope_type = 'webinars' AND event.is_webinar(p_event_id)))
          AND ra.revoked_at IS NULL
          AND ra.valid_from <= now()
          AND (ra.valid_until IS NULL OR ra.valid_until > now())

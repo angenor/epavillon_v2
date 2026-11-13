@@ -75,6 +75,9 @@ INSERT INTO platform.feature_flags (key, description, is_enabled, rollout_percen
     ('messaging.enabled',           'Messagerie directe et mise en relation entre membres (tables du module engagement).', false, 0),
     ('directory.enabled',           'Annuaire des organisations et des personnes, et profils publics — l''espace Communauté.', false, 0),
     ('tools.enabled',               'Espace Outils.', false, 0),
+    -- Webinaires (12/11/2026) : pages publiques /webinaires et leur back-office.
+    -- Éteint jusqu'à la bascule depuis /paco.
+    ('webinars.enabled',            'Espace Webinaires : cycles périodiques et réunions ponctuelles de l''IFDD.', false, 0),
     ('tools.ai_assistant',          'Assistant IA et recherche documentaire (RAG), à l''intérieur des Outils.', false, 0),
     ('tools.surveys',               'Outil de sondages, à l''intérieur des Outils.', false, 0),
     ('calendar.external_sync',      'Synchronisation Google Agenda / Apple Calendar (phase ultérieure).', false, 0),
@@ -414,7 +417,15 @@ INSERT INTO event.event_series (code, kind, name, description, slug, track_code)
     ('ifdd_webinars', 'webinar_series',
      '{"fr":"Rendez-vous de l''IFDD","en":"IFDD meetings"}',
      '{"fr":"Activités ponctuelles ou cycles thématiques organisés directement par l''IFDD, en ligne ou hybrides.","en":"Standalone or recurring activities organised by IFDD."}',
-     'rendez-vous-ifdd', NULL)
+     'rendez-vous-ifdd', NULL),
+    -- Série partagée des RÉUNIONS PONCTUELLES (webinaires, 12/11/2026, 060 § 10) :
+    -- une édition par réunion, une séance chacune. Un cycle a sa propre série
+    -- (`webinar_series`), créée avec lui. `standalone` est réservé aux webinaires :
+    -- les listes d'éditions des COP l'excluent.
+    ('webinaires_ponctuels', 'standalone',
+     '{"fr":"Réunions ponctuelles","en":"One-off meetings"}',
+     '{"fr":"Webinaires et réunions en ligne de l''IFDD tenus une seule fois.","en":"IFDD webinars and online meetings held once."}',
+     'reunions-ponctuelles', NULL)
 ON CONFLICT (code) DO NOTHING;
 
 -- -----------------------------------------------------------------------------

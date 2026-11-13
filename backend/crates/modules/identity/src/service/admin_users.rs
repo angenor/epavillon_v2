@@ -469,6 +469,8 @@ pub async fn role_options(
             ScopeType::NegotiationSpace => {
                 can_assign_global || !portees_de(ScopeType::NegotiationSpace).is_empty()
             }
+            // Portée sans cible : seul un attributeur global la confie.
+            ScopeType::Webinars => can_assign_global,
         })
     };
 

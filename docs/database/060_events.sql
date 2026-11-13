@@ -1142,3 +1142,484 @@ WHERE e.status NOT IN ('draft', 'cancelled');
 
 COMMENT ON VIEW event.v_public_editions IS
     'Les éditions publiques prêtes à l''affichage : série, pays, les trois déclinaisons d''image (32:9, 16:9, 1:1), état temporel et appel à propositions. Trier par starts_at.';
+
+-- -----------------------------------------------------------------------------
+-- 10. WEBINAIRES : cycles périodiques et réunions ponctuelles (12/11/2026)
+--
+-- L'équivalent propre des « webinaires PACO » de la v1, servis à part par
+-- Apache, avec une page d'administration codée en dur pour que leur responsable
+-- n'accède pas au reste de la plateforme.
+--
+-- REPRÉSENTATION : aucune table « webinaire » parallèle aux éditions.
+--   - un CYCLE est une série (`event_series.kind = 'webinar_series'`) portant UNE
+--     SEULE édition, celle du cycle (`participation_mode = 'online'`, sans
+--     pavillon, sans appel) ; ses bornes sont celles de ses séances ;
+--   - une RÉUNION PONCTUELLE est une édition de la série partagée
+--     `webinaires_ponctuels` (`kind = 'standalone'`, 900_seed.sql), avec une
+--     seule séance ;
+--   - une SÉANCE est une ligne de programme.sessions, sans dossier, dans la
+--     salle « en-ligne » créée par tg_create_default_venue().
+-- Ce qui distingue un webinaire d'une autre édition est la présence de sa
+-- ligne de réglages (event.webinar_settings) : event.is_webinar() ne lit
+-- qu'elle. Le reste (inscriptions sans compte, intervenants, co-organisation,
+-- replay, rappels, envois, statistiques de présence) est celui des COP.
+--
+-- LA RÉCURRENCE EST CALCULÉE EN SQL (event.webinar_occurrences) et non dans le
+-- navigateur ni dans le service : l'aperçu du back-office, le consommateur de
+-- `event.webinar.scheduled` (module programme, qui crée et recale les séances
+-- futures) et les tests lisent la même fonction. L'heure locale est convertie
+-- par AT TIME ZONE à la date de chaque séance : un cycle « dernier jeudi du
+-- mois à 10:00, heure de Paris » reste à 10:00 de part et d'autre du passage à
+-- l'heure d'hiver, ce qu'un décalage UTC figé à la création ne fait pas.
+--
+-- `event.webinar.scheduled` (charge : contracts::event::WebinarScheduled) est
+-- émis par le service à la création et à chaque changement de règle, comme
+-- tous les événements de ce module : aucun déclencheur de ce fichier n'émet.
+-- -----------------------------------------------------------------------------
+CREATE TABLE event.webinar_settings (
+    event_id          uuid        PRIMARY KEY REFERENCES event.events(id) ON DELETE CASCADE,
+
+    -- RÈGLE DE RÉCURRENCE. Un vocabulaire fermé lu par le générateur, d'où un
+    -- CHECK et non une taxonomie : ajouter une forme demande du code.
+    --   weekly                chaque <weekday>, toutes les <week_interval> semaines
+    --   monthly_last_weekday  le dernier <weekday> du mois
+    --   monthly_nth_weekday   le <month_rank>e <weekday> du mois (1 à 4)
+    --   dates                 les dates de `dates`, telles quelles (et le ponctuel)
+    recurrence_kind   text        NOT NULL
+                                  CHECK (recurrence_kind IN ('weekly', 'monthly_last_weekday',
+                                                             'monthly_nth_weekday', 'dates')),
+    -- Jour ISO : 1 lundi … 7 dimanche (extract(isodow)).
+    weekday           smallint    CHECK (weekday BETWEEN 1 AND 7),
+    week_interval     smallint    NOT NULL DEFAULT 1 CHECK (week_interval BETWEEN 1 AND 8),
+    month_rank        smallint    CHECK (month_rank BETWEEN 1 AND 4),
+    -- Bornes de la règle, dates LOCALES du fuseau de l'édition. La fin se donne
+    -- par une date ou par un nombre de séances (« 4 séances à partir du »).
+    first_date        date,
+    last_date         date,
+    occurrence_count  smallint    CHECK (occurrence_count BETWEEN 1 AND 200),
+    dates             date[]      NOT NULL DEFAULT '{}',
+    -- Heure LOCALE de début, dans event.events.timezone ; jamais un instant UTC.
+    local_start_time  time        NOT NULL,
+    duration_minutes  smallint    NOT NULL CHECK (duration_minutes BETWEEN 15 AND 480),
+
+    -- CONNEXION. `zoom` : la plateforme crée une réunion par séance (module
+    -- live). `teams` : le lien est collé à la main ; `gateway` le garde caché
+    -- derrière un lien personnel du site qui enregistre l'entrée, `external`
+    -- renvoie l'inscription vers un formulaire Microsoft et le site ne connaît
+    -- pas les inscrits.
+    provider          text        NOT NULL DEFAULT 'zoom' CHECK (provider IN ('zoom', 'teams')),
+    zoom_format       text        NOT NULL DEFAULT 'meeting' CHECK (zoom_format IN ('meeting', 'webinar')),
+    teams_mode        text        CHECK (teams_mode IN ('gateway', 'external')),
+    -- Lien Teams par défaut des séances. JAMAIS rendu par une route publique en
+    -- mode `gateway` : c'est tout l'objet de la passerelle.
+    teams_join_url    platform.url,
+    teams_registration_url platform.url,
+    records_to_cloud  boolean     NOT NULL DEFAULT true,
+    auto_publish_replay boolean   NOT NULL DEFAULT true,
+
+    -- INSCRIPTION, recopiée sur chaque séance créée (jauge, liste d'attente,
+    -- clôture), modifiable ensuite séance par séance.
+    capacity          integer     CHECK (capacity IS NULL OR capacity > 0),
+    waitlist_enabled  boolean     NOT NULL DEFAULT true,
+    -- Clôture des inscriptions, en minutes avant le début ; NULL : jusqu'au début.
+    registration_closes_before_minutes integer CHECK (registration_closes_before_minutes BETWEEN 0 AND 43200),
+    -- Questions de profil communes (formulaire `webinar_default`, 075) ;
+    -- faux : nom, adresse et pays seulement.
+    asks_profile      boolean     NOT NULL DEFAULT true,
+
+    -- PAGE PUBLIQUE du cycle. Le titre et le contexte sont ceux de l'édition.
+    subtitle          platform.i18n_text,
+    -- Même forme que programme.proposals.target_audiences ; chaque séance les
+    -- reprend, et peut les remplacer (programme.webinar_session_pages).
+    target_audiences  platform.i18n_text[] NOT NULL DEFAULT '{}',
+    -- Faux : la page n'est accessible que par son adresse (réunion de points
+    -- focaux) ; absente des listes et de la recherche.
+    is_listed         boolean     NOT NULL DEFAULT true,
+
+    created_at        timestamptz NOT NULL DEFAULT now(),
+    updated_at        timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT ck_webinar_settings_rule CHECK (
+        (recurrence_kind = 'dates' AND cardinality(dates) BETWEEN 1 AND 200)
+        OR (recurrence_kind IN ('weekly', 'monthly_last_weekday')
+            AND weekday IS NOT NULL AND first_date IS NOT NULL
+            AND (last_date IS NOT NULL OR occurrence_count IS NOT NULL))
+        OR (recurrence_kind = 'monthly_nth_weekday'
+            AND weekday IS NOT NULL AND month_rank IS NOT NULL AND first_date IS NOT NULL
+            AND (last_date IS NOT NULL OR occurrence_count IS NOT NULL))),
+    CONSTRAINT ck_webinar_settings_period
+        CHECK (last_date IS NULL OR first_date IS NULL OR last_date >= first_date),
+    -- Ni réglage Teams sur un cycle Zoom, ni mode manquant sur un cycle Teams ;
+    -- le mode externe exige son formulaire.
+    CONSTRAINT ck_webinar_settings_teams CHECK (
+        (provider = 'zoom' AND teams_mode IS NULL AND teams_join_url IS NULL AND teams_registration_url IS NULL)
+        OR (provider = 'teams' AND teams_mode IS NOT NULL
+            AND (teams_mode = 'gateway' OR teams_registration_url IS NOT NULL)))
+);
+
+CREATE TRIGGER tg_webinar_settings_updated_at
+    BEFORE UPDATE ON event.webinar_settings
+    FOR EACH ROW EXECUTE FUNCTION platform.tg_set_updated_at();
+
+CREATE TRIGGER tg_webinar_settings_audit
+    AFTER INSERT OR UPDATE OR DELETE ON event.webinar_settings
+    FOR EACH ROW EXECUTE FUNCTION platform.tg_audit();
+
+COMMENT ON TABLE event.webinar_settings IS
+    'Réglages d''un webinaire (cycle ou réunion ponctuelle) : règle de récurrence en heure locale, durée, connexion Zoom ou Teams, inscription, page publique. Sa présence fait d''une édition un webinaire (event.is_webinar).';
+COMMENT ON COLUMN event.webinar_settings.local_start_time IS
+    'Heure locale de début dans event.events.timezone. Convertie à la date de chaque séance (heure d''été comprise) par event.webinar_occurrences().';
+COMMENT ON COLUMN event.webinar_settings.teams_join_url IS
+    'Lien Teams par défaut des séances. En mode gateway, jamais rendu au public : chaque inscrit reçoit un lien personnel du site.';
+COMMENT ON COLUMN event.webinar_settings.is_listed IS
+    'Faux : page accessible par son adresse seulement, absente des listes et de la recherche.';
+
+-- UNE DATE DÉPLACÉE OU RETIRÉE sans toucher à la règle : la séance du 31/12,
+-- veille du jour de l'an, passe au 17/12 ; celle d'un jour férié disparaît.
+-- Clé : la date que la règle produit. `new_date` NULL : retirée.
+CREATE TABLE event.webinar_date_exceptions (
+    event_id        uuid        NOT NULL REFERENCES event.webinar_settings(event_id) ON DELETE CASCADE,
+    original_date   date        NOT NULL,
+    new_date        date,
+    -- Heure locale propre à la séance déplacée ; NULL : celle du cycle.
+    new_start_time  time,
+    note            platform.i18n_text,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, original_date),
+    CONSTRAINT ck_webinar_date_exceptions_time
+        CHECK (new_start_time IS NULL OR new_date IS NOT NULL)
+);
+
+COMMENT ON TABLE event.webinar_date_exceptions IS
+    'Exception à la règle d''un cycle : date produite par la règle, déplacée (new_date) ou retirée (new_date NULL). Une exception dont la date ne sort plus de la règle est ignorée.';
+
+-- Partenaires PAR DÉFAUT du cycle, pris dans l'annuaire des organisations ;
+-- chaque séance les reçoit dans programme.session_organizations (rôle partner)
+-- et peut en changer. Même vocabulaire de rôles qu'un fil (track_partner_role).
+CREATE TABLE event.webinar_partners (
+    event_id        uuid        NOT NULL REFERENCES event.webinar_settings(event_id) ON DELETE CASCADE,
+    organization_id uuid        NOT NULL CONSTRAINT xmod_fk_webinar_partners_org
+                                REFERENCES org.organizations(id) ON DELETE RESTRICT,
+    role_term_id    uuid        NOT NULL REFERENCES reference.taxonomy_terms(id) ON DELETE RESTRICT,
+    sort_order      smallint    NOT NULL DEFAULT 0,
+    added_at        timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, organization_id)
+);
+
+CREATE INDEX ix_webinar_partners_org ON event.webinar_partners (organization_id);
+
+COMMENT ON TABLE event.webinar_partners IS
+    'Partenaires par défaut d''un cycle de webinaires (« Avec »), recopiés sur chaque séance créée. Une organisation au plus une fois par cycle.';
+
+-- Garde de rôle partagée avec les partenaires d'un fil : même colonne, même vocabulaire.
+CREATE TRIGGER tg_webinar_partners_check_role
+    BEFORE INSERT OR UPDATE OF role_term_id ON event.webinar_partners
+    FOR EACH ROW EXECUTE FUNCTION event.tg_check_track_partner_role();
+
+INSERT INTO org.organization_references (ref_schema, ref_table, ref_column, strategy, dedupe_on) VALUES
+    ('event', 'webinar_partners', 'organization_id', 'reassign', '{event_id}')
+ON CONFLICT DO NOTHING;
+
+CREATE OR REPLACE FUNCTION event.is_webinar(p_event_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT EXISTS (SELECT 1 FROM event.webinar_settings w WHERE w.event_id = p_event_id);
+$$;
+
+COMMENT ON FUNCTION event.is_webinar(uuid) IS
+    'Vrai si l''édition est un webinaire (elle a ses réglages). Lue par identity.has_permission pour la portée webinars : faux pour NULL et pour toute COP.';
+
+-- UN WEBINAIRE RESTE UN WEBINAIRE. La portée `webinars` ouvre toute édition qui
+-- a ses réglages : sans cette garde, poser des réglages sur une COP, ou faire
+-- passer l'édition d'un cycle dans la série d'une COP, donnerait la COP au
+-- responsable des webinaires. Vérifié à la pose des réglages et à toute
+-- modification de l'édition qui touche ce qui la définit.
+CREATE OR REPLACE FUNCTION event.check_webinar_event(p_event_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_kind   event.series_kind;
+    v_series uuid;
+    v_mode   event.participation_mode;
+    v_pav    boolean;
+BEGIN
+    SELECT s.kind, e.series_id, e.participation_mode, e.has_pavilion
+      INTO v_kind, v_series, v_mode, v_pav
+      FROM event.events e
+      LEFT JOIN event.event_series s ON s.id = e.series_id
+     WHERE e.id = p_event_id;
+
+    IF v_kind IS NULL OR v_kind NOT IN ('webinar_series', 'standalone') THEN
+        RAISE EXCEPTION 'Un webinaire appartient à une série de webinaires ou à la série des réunions ponctuelles.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF v_mode <> 'online' OR v_pav THEN
+        RAISE EXCEPTION 'Un webinaire se tient en ligne, sans pavillon.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Un cycle = une série = une édition : la page /webinaires/<slug> ne
+    -- choisit pas entre deux éditions. Les ponctuels partagent leur série.
+    IF v_kind = 'webinar_series' AND EXISTS (
+        SELECT 1 FROM event.events e
+          JOIN event.webinar_settings w ON w.event_id = e.id
+         WHERE e.series_id = v_series AND e.id <> p_event_id) THEN
+        RAISE EXCEPTION 'Cette série porte déjà son cycle de webinaires.'
+            USING ERRCODE = 'unique_violation';
+    END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION event.tg_webinar_settings_check_event()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM event.check_webinar_event(NEW.event_id);
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER tg_webinar_settings_check_event
+    BEFORE INSERT OR UPDATE OF event_id ON event.webinar_settings
+    FOR EACH ROW EXECUTE FUNCTION event.tg_webinar_settings_check_event();
+
+CREATE OR REPLACE FUNCTION event.tg_events_keep_webinar()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF event.is_webinar(NEW.id) THEN
+        PERFORM event.check_webinar_event(NEW.id);
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER tg_events_keep_webinar
+    AFTER UPDATE OF series_id, participation_mode, has_pavilion ON event.events
+    FOR EACH ROW EXECUTE FUNCTION event.tg_events_keep_webinar();
+
+-- LE GÉNÉRATEUR, sans table : une règle en paramètres, ses séances en lignes.
+-- Sert aussi l'aperçu d'un cycle pas encore créé. Dates locales, instants
+-- calculés dans `p_timezone` à la date de chaque séance. Au plus 200 lignes,
+-- comme `occurrence_count` : une règle sans fin ne déroule pas un siècle.
+CREATE OR REPLACE FUNCTION event.webinar_rule_occurrences(
+    p_kind             text,
+    p_weekday          integer,
+    p_week_interval    integer,
+    p_month_rank       integer,
+    p_first_date       date,
+    p_last_date        date,
+    p_count            integer,
+    p_dates            date[],
+    p_start_time       time,
+    p_duration_minutes integer,
+    p_timezone         text
+)
+RETURNS TABLE (local_date date, starts_at timestamptz, ends_at timestamptz)
+LANGUAGE sql
+STABLE
+AS $$
+    WITH bornes AS (
+        SELECT LEAST(COALESCE(p_count, 200), 200)::int AS n_max,
+               -- Fin de balayage : la date donnée, sinon assez loin pour le
+               -- nombre demandé (une semaine ou un mois par séance, plus un).
+               COALESCE(p_last_date,
+                        CASE p_kind
+                            WHEN 'weekly' THEN p_first_date
+                                 + (COALESCE(p_count, 200) * COALESCE(p_week_interval, 1) * 7)
+                            ELSE (p_first_date + make_interval(months => COALESCE(p_count, 200) + 1))::date
+                        END) AS fin
+    ),
+    candidats AS (
+        -- Chaque <weekday>, à partir du premier qui suit `first_date`.
+        SELECT g::date AS d
+          FROM bornes b,
+               generate_series(
+                   (p_first_date + ((p_weekday - extract(isodow FROM p_first_date)::int + 7) % 7))::timestamp,
+                   b.fin::timestamp,
+                   make_interval(days => 7 * COALESCE(p_week_interval, 1))) AS g
+         WHERE p_kind = 'weekly'
+        UNION ALL
+        -- Le dernier <weekday> de chaque mois.
+        SELECT (fm.dernier - ((extract(isodow FROM fm.dernier)::int - p_weekday + 7) % 7))::date
+          FROM bornes b,
+               generate_series(date_trunc('month', p_first_date::timestamp), b.fin::timestamp, interval '1 month') AS m,
+               LATERAL (SELECT (m + interval '1 month' - interval '1 day')::date AS dernier) fm
+         WHERE p_kind = 'monthly_last_weekday'
+        UNION ALL
+        -- Le <month_rank>e <weekday> de chaque mois : au plus le 28, toujours dans le mois.
+        SELECT (m::date + ((p_weekday - extract(isodow FROM m)::int + 7) % 7) + (p_month_rank - 1) * 7)::date
+          FROM bornes b,
+               generate_series(date_trunc('month', p_first_date::timestamp), b.fin::timestamp, interval '1 month') AS m
+         WHERE p_kind = 'monthly_nth_weekday'
+        UNION ALL
+        SELECT DISTINCT unnest(p_dates) WHERE p_kind = 'dates'
+    ),
+    retenus AS (
+        SELECT c.d
+          FROM candidats c, bornes b
+         WHERE p_kind = 'dates'
+            OR (c.d >= p_first_date AND c.d <= b.fin)
+         ORDER BY c.d
+         LIMIT (SELECT CASE WHEN p_kind = 'dates' THEN 200 ELSE n_max END FROM bornes)
+    )
+    SELECT r.d,
+           (r.d + p_start_time) AT TIME ZONE p_timezone,
+           ((r.d + p_start_time) AT TIME ZONE p_timezone) + make_interval(mins => p_duration_minutes)
+      FROM retenus r
+     ORDER BY r.d;
+$$;
+
+COMMENT ON FUNCTION event.webinar_rule_occurrences IS
+    'Séances d''une règle de récurrence (weekly, monthly_last_weekday, monthly_nth_weekday, dates) : date locale, début et fin en timestamptz, heure locale tenue dans le fuseau à chaque date (heure d''été comprise). Au plus 200 lignes. Sert l''aperçu avant création.';
+
+-- Les séances d'un webinaire enregistré : sa règle, son fuseau, ses exceptions.
+-- Une date retirée reste dans le résultat (`is_removed`, sans instants ni
+-- rang) pour que l'aperçu la montre barrée ; le consommateur qui crée les
+-- séances ne garde que `NOT is_removed`. `sequence_number` numérote les
+-- séances tenues dans l'ordre chronologique (programme.sessions.sequence_number).
+CREATE OR REPLACE FUNCTION event.webinar_occurrences(p_event_id uuid)
+RETURNS TABLE (
+    sequence_number integer,
+    original_date   date,
+    local_date      date,
+    starts_at       timestamptz,
+    ends_at         timestamptz,
+    is_moved        boolean,
+    is_removed      boolean
+)
+LANGUAGE sql
+STABLE
+AS $$
+    WITH regle AS (
+        SELECT w.*, e.timezone::text AS tz
+          FROM event.webinar_settings w
+          JOIN event.events e ON e.id = w.event_id
+         WHERE w.event_id = p_event_id
+    ),
+    brutes AS (
+        SELECT o.local_date AS original_date, x.new_date, x.new_start_time,
+               (x.original_date IS NOT NULL) AS a_exception,
+               r.local_start_time, r.duration_minutes, r.tz
+          FROM regle r
+          CROSS JOIN LATERAL event.webinar_rule_occurrences(
+              r.recurrence_kind, r.weekday, r.week_interval, r.month_rank,
+              r.first_date, r.last_date, r.occurrence_count, r.dates,
+              r.local_start_time, r.duration_minutes, r.tz) o
+          LEFT JOIN event.webinar_date_exceptions x
+                 ON x.event_id = r.event_id AND x.original_date = o.local_date
+    ),
+    placees AS (
+        SELECT b.original_date,
+               CASE WHEN b.a_exception THEN b.new_date ELSE b.original_date END AS local_date,
+               b.a_exception AND b.new_date IS NULL AS is_removed,
+               b.a_exception AND b.new_date IS NOT NULL AS is_moved,
+               COALESCE(b.new_start_time, b.local_start_time) AS heure,
+               b.duration_minutes, b.tz
+          FROM brutes b
+    ),
+    instants AS (
+        SELECT p.original_date, p.local_date, p.is_moved, p.is_removed,
+               CASE WHEN NOT p.is_removed THEN (p.local_date + p.heure) AT TIME ZONE p.tz END AS starts_at,
+               p.duration_minutes
+          FROM placees p
+    )
+    SELECT CASE WHEN NOT i.is_removed
+                THEN (row_number() OVER (PARTITION BY i.is_removed ORDER BY i.starts_at, i.original_date))::int
+           END,
+           i.original_date,
+           i.local_date,
+           i.starts_at,
+           i.starts_at + make_interval(mins => i.duration_minutes),
+           i.is_moved,
+           i.is_removed
+      FROM instants i
+     ORDER BY COALESCE(i.local_date, i.original_date), i.original_date;
+$$;
+
+COMMENT ON FUNCTION event.webinar_occurrences(uuid) IS
+    'Séances d''un webinaire : règle de event.webinar_settings dans le fuseau de l''édition, exceptions appliquées. Une date retirée reste (is_removed, sans instants ni rang). Lue par l''aperçu du back-office et par le consommateur de event.webinar.scheduled.';
+
+-- -----------------------------------------------------------------------------
+-- 10 bis. La portée `webinars` dans l'autorisation (030_identity.sql, § 3)
+--
+-- Les deux fonctions d'autorisation sont REDÉFINIES ICI, en entier, parce que
+-- leur nouvelle branche lit event.is_webinar(), qui n'existe pas quand 030 se
+-- charge. Toute modification de l'une se reporte ici, dernière définition.
+--
+-- has_permission : une attribution `webinars` vaut pour la portée `webinars`
+-- elle-même (créer un cycle) et pour toute portée `event` dont la cible est un
+-- webinaire (le gérer). Jamais pour une COP, jamais pour la portée globale.
+-- -----------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION identity.has_permission(
+    p_person_id  uuid,
+    p_permission text,
+    p_scope_type identity.scope_type DEFAULT 'global',
+    p_scope_id   uuid DEFAULT NULL
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+        FROM identity.role_assignments ra
+        JOIN identity.role_permissions rp ON rp.role_code = ra.role_code
+        WHERE ra.person_id = p_person_id
+          AND rp.permission_code = p_permission
+          AND ra.revoked_at IS NULL
+          AND ra.valid_from <= now()
+          AND (ra.valid_until IS NULL OR ra.valid_until > now())
+          AND (
+                ra.scope_type = 'global'
+             OR (ra.scope_type = p_scope_type AND ra.scope_id IS NOT DISTINCT FROM p_scope_id)
+             OR (ra.scope_type = 'webinars' AND p_scope_type = 'event'
+                 AND event.is_webinar(p_scope_id))
+          )
+    );
+$$;
+
+COMMENT ON FUNCTION identity.has_permission IS
+    'Test d''autorisation unique de la plateforme. Le code applicatif teste une permission, jamais un rôle. Portée webinars : vaut pour elle-même et pour tout événement webinaire (event.is_webinar), jamais pour une COP. Dernière définition : 060_events.sql.';
+
+-- administered_events : le responsable des webinaires administre tous les
+-- webinaires, présents et à venir ; la liste est relue à chaque appel. Sa
+-- branche suit `event.webinar.manage`, que le rôle détient au lieu de
+-- `programme.proposal.read_all` (un webinaire n'a pas de dossier).
+CREATE OR REPLACE FUNCTION identity.administered_events(p_person_id uuid)
+RETURNS TABLE (is_global boolean, event_ids uuid[])
+LANGUAGE sql
+STABLE
+AS $$
+    WITH droits AS (
+        SELECT ra.scope_type, ra.scope_id, rp.permission_code
+        FROM identity.role_assignments ra
+        JOIN identity.role_permissions rp ON rp.role_code = ra.role_code
+        WHERE ra.person_id = p_person_id
+          AND rp.permission_code IN ('programme.proposal.read_all', 'event.webinar.manage')
+          AND ra.revoked_at IS NULL
+          AND ra.valid_from <= now()
+          AND (ra.valid_until IS NULL OR ra.valid_until > now())
+    )
+    SELECT
+        COALESCE((SELECT bool_or(d.scope_type = 'global') FROM droits d
+                   WHERE d.permission_code = 'programme.proposal.read_all'), false),
+        -- DISTINCT : cumuler `admin` et `programmer` sur la même édition ne doit
+        -- pas la faire compter deux fois dans le périmètre.
+        COALESCE((SELECT array_agg(DISTINCT x.event_id) FROM (
+                      SELECT d.scope_id AS event_id FROM droits d
+                       WHERE d.scope_type = 'event' AND d.permission_code = 'programme.proposal.read_all'
+                      UNION
+                      SELECT w.event_id FROM event.webinar_settings w
+                       WHERE EXISTS (SELECT 1 FROM droits d
+                                      WHERE d.scope_type = 'webinars'
+                                        AND d.permission_code = 'event.webinar.manage')
+                  ) x), '{}'::uuid[]);
+$$;
+
+COMMENT ON FUNCTION identity.administered_events IS
+    'Périmètre d''administration : global, ou liste des événements confiés (la portée webinars y ajoute tous les webinaires). Renvoie toujours une ligne, jamais de NULL : aucun droit s''écrit (false, {}). Filtre obligatoire de toutes les listes du back-office. Dernière définition : 060_events.sql.';

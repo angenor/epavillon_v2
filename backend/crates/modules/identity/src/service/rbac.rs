@@ -215,6 +215,10 @@ pub fn scope_ref(
     resolue: Option<ResolvedScope>,
 ) -> ScopeRef {
     match scope_id {
+        None if scope_type == ScopeType::Webinars => ScopeRef {
+            scope_type,
+            ..ScopeRef::global()
+        },
         None => ScopeRef::global(),
         Some(id) => ScopeRef {
             scope_type,

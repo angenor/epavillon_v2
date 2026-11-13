@@ -218,9 +218,12 @@ CREATE TABLE live.meetings (
     -- Une réunion autonome doit au moins porter un intitulé lisible.
     CONSTRAINT ck_meetings_context
         CHECK (session_id IS NOT NULL OR topic IS NOT NULL),
-    -- Une réunion présente chez le fournisseur possède forcément son identifiant.
+    -- Une réunion présente chez le fournisseur possède forcément son identifiant,
+    -- sauf une réunion saisie à la main (`not_required`, 12/11/2026) : le lien
+    -- Teams d'un webinaire est collé, aucune API ne lui donne d'identifiant.
     CONSTRAINT ck_meetings_external_shape
-        CHECK (status IN ('draft', 'failed', 'cancelled') OR external_id IS NOT NULL),
+        CHECK (status IN ('draft', 'failed', 'cancelled') OR external_id IS NOT NULL
+               OR sync_status = 'not_required'),
     CONSTRAINT ck_meetings_period
         CHECK (actual_end_at IS NULL OR actual_start_at IS NULL OR actual_end_at >= actual_start_at),
     -- Une réunion sert une séance OU une journée : les deux à la fois enverraient
@@ -339,16 +342,21 @@ COMMENT ON COLUMN live.meetings.sync_due_at IS
     'Heure à laquelle la synchronisation part chez Zoom ; NULL : tout de suite. Zoom limite à 100 créations ou modifications de réunion par jour et par hôte (remise à zéro à 00:00 UTC). Un déplacement d''une réunion déjà créée la pose à cinq minutes, sans la repousser si elle est déjà dans le futur : déplacer plusieurs fois de suite ne compte qu''une modification. Un refus de quota avec Retry-After la pose à l''heure dite (ligne en failed), sans consommer d''essai. Remise à NULL par une synchronisation réussie, un échec ordinaire, la relance et le bouton « Envoyer à Zoom maintenant » du back-office.';
 
 -- Contrat d'exposition : ce que l'API a le droit de renvoyer au navigateur.
+-- Le lien d'une réunion Teams n'en fait pas partie (12/11/2026) : un webinaire
+-- Teams en passerelle le cache derrière un lien personnel du site, qui
+-- enregistre l'entrée puis redirige. L'API le lit dans la table, au moment de
+-- rediriger un inscrit reconnu.
 CREATE VIEW live.meetings_public AS
 SELECT m.id, m.session_id, m.event_id, m.provider, m.topic,
        m.scheduled_start_at, m.duration_minutes, m.timezone,
        m.actual_start_at, m.actual_end_at,
-       m.join_url, m.registration_url, m.requires_registration, m.status,
+       CASE WHEN m.provider = 'teams' THEN NULL::platform.url ELSE m.join_url END AS join_url,
+       m.registration_url, m.requires_registration, m.status,
        m.track_id
 FROM live.meetings m;
 
 COMMENT ON VIEW live.meetings_public IS
-    'Projection sans secret de live.meetings. Interdire tout SELECT * sur la table depuis les couches exposées.';
+    'Projection sans secret de live.meetings. Interdire tout SELECT * sur la table depuis les couches exposées. join_url est NULL pour Teams (passerelle des webinaires).';
 
 -- -----------------------------------------------------------------------------
 -- 2 bis. La séance suit sa réunion (31/10/2026, voir l'en-tête)
@@ -964,8 +972,10 @@ CREATE TABLE live.streams (
     CONSTRAINT ck_streams_context
         CHECK (num_nonnulls(session_id, event_id) >= 1),
     -- Un flux diffusable porte de quoi être affiché.
+    -- Un replay peut n'être qu'un fichier déposé (12/11/2026, webinaires).
     CONSTRAINT ck_streams_playable
-        CHECK (status IN ('scheduled', 'cancelled') OR embed_id IS NOT NULL OR watch_url IS NOT NULL),
+        CHECK (status IN ('scheduled', 'cancelled') OR embed_id IS NOT NULL OR watch_url IS NOT NULL
+               OR recording_asset_id IS NOT NULL),
     CONSTRAINT ck_streams_period
         CHECK (ended_at IS NULL OR started_at IS NULL OR ended_at >= started_at),
     CONSTRAINT ck_streams_replay_shape
@@ -1640,7 +1650,7 @@ COMMENT ON COLUMN live.streams.recording_asset_id IS
 -- le même ordre (leurs commentaires y restent), avec deux colonnes en queue.
 -- Toute modification de la vue se reporte dans les deux fichiers — sauf les
 -- colonnes venues APRÈS la rediffusion (logo et type de l'organisation, 30/09 ;
--- dossiers d'une séance commune, 01/11 ; sigle bien connu, 02/11 ; organisation hôte, 03/11) : elles n'existent qu'ici, car les poser dans 075 les placerait avant
+-- dossiers d'une séance commune, 01/11 ; sigle bien connu, 02/11 ; organisation hôte, 03/11 ; fichier de replay, 12/11) : elles n'existent qu'ici, car les poser dans 075 les placerait avant
 -- `replay_url` et l'ordre des colonnes différerait de celui de la production.
 --
 -- UNE SEULE REDIFFUSION PAR SÉANCE (LATERAL … LIMIT 1) : une ligne de la vue est
@@ -1650,7 +1660,8 @@ COMMENT ON COLUMN live.streams.recording_asset_id IS
 -- Disponible = une ligne `replay` non annulée, ou un direct devenu consultable
 -- (`replay_url` posé) ; `replay_available_at` nul ou passé ; une adresse
 -- effective. L'adresse : `replay_url`, à défaut `watch_url`, à défaut l'URL
--- d'intégration construite par live.build_embed_url().
+-- d'intégration construite par live.build_embed_url(), à défaut (12/11/2026,
+-- webinaires) l'adresse du fichier déposé (`recording_asset_id`), prêt et public.
 -- Durée en secondes : celle de l'enregistrement archivé (media.assets), de la
 -- ligne ou de son direct d'origine, à défaut la durée de diffusion constatée.
 -- La rediffusion est publique, comme le direct sur le site (tranché le 26/09).
@@ -1748,7 +1759,8 @@ SELECT
         WHERE sp.session_id = s.id
     ), '[]'::jsonb) AS proposals,
     COALESCE(o.acronym_well_known, false) AS organization_acronym_well_known,
-    COALESCE(o.hosts_pavilion, false)     AS organization_hosts_pavilion
+    COALESCE(o.hosts_pavilion, false)     AS organization_hosts_pavilion,
+    COALESCE(rp.is_file, false)           AS replay_is_file
 FROM programme.sessions s
 LEFT JOIN event.rooms r          ON r.id = s.room_id
 LEFT JOIN org.organizations o    ON o.id = s.organization_id
@@ -1756,7 +1768,9 @@ LEFT JOIN reference.countries c  ON c.id = o.country_id
 LEFT JOIN programme.proposals p  ON p.id = s.proposal_id
 LEFT JOIN LATERAL (
     SELECT COALESCE(ls.replay_url::text, ls.watch_url::text,
-                    live.build_embed_url(ls.provider, ls.embed_id)) AS url,
+                    live.build_embed_url(ls.provider, ls.embed_id), f.url) AS url,
+           (COALESCE(ls.replay_url::text, ls.watch_url::text,
+                     live.build_embed_url(ls.provider, ls.embed_id)) IS NULL) AS is_file,
            COALESCE(round(a.duration_seconds)::int,
                     round(oa.duration_seconds)::int,
                     round(extract(epoch FROM ls.ended_at - ls.started_at))::int,
@@ -1765,12 +1779,18 @@ LEFT JOIN LATERAL (
       LEFT JOIN media.assets a  ON a.id  = ls.recording_asset_id
       LEFT JOIN live.streams og ON og.id = ls.replay_of_id
       LEFT JOIN media.assets oa ON oa.id = og.recording_asset_id
+      -- Le fichier déposé (webinaires, 12/11/2026) : servi seulement prêt,
+      -- non supprimé et public, comme une image de la page.
+      LEFT JOIN LATERAL (
+          SELECT media.object_url(a.bucket, a.object_key) AS url
+           WHERE a.status = 'ready' AND a.deleted_at IS NULL AND a.visibility = 'public'
+      ) f ON true
      WHERE ls.session_id = s.id
        AND ls.status <> 'cancelled'
        AND (ls.kind = 'replay' OR ls.replay_url IS NOT NULL)
        AND (ls.replay_available_at IS NULL OR ls.replay_available_at <= now())
        AND COALESCE(ls.replay_url::text, ls.watch_url::text,
-                    live.build_embed_url(ls.provider, ls.embed_id)) IS NOT NULL
+                    live.build_embed_url(ls.provider, ls.embed_id), f.url) IS NOT NULL
      ORDER BY ls.is_primary DESC, ls.replay_available_at DESC NULLS LAST, ls.id DESC
      LIMIT 1
 ) rp ON true
@@ -1788,5 +1808,102 @@ COMMENT ON COLUMN programme.v_public_schedule.proposals IS
     'Séance commune : dossiers réunis (titre d''origine, couverture, organisation porteuse avec logo, pays et sigle bien connu), dans l''ordre d''affichage ; [] pour une séance ordinaire.';
 COMMENT ON COLUMN programme.v_public_schedule.organization_acronym_well_known IS
     'Le sigle de l''organisation porteuse est bien connu du public : là où la place manque, le site n''affiche que lui. Faux sans organisation.';
+COMMENT ON COLUMN programme.v_public_schedule.replay_is_file IS
+    'La rediffusion est un fichier déposé (vidéo de la médiathèque, lue par un lecteur vidéo), et non une vidéo hébergée (YouTube…). Faux sans rediffusion.';
 COMMENT ON COLUMN programme.v_public_schedule.organization_hosts_pavilion IS
     'L''organisation porteuse est l''hôte du pavillon (l''IFDD) : le site signale l''activité par le cercle de l''OIF. Faux sans organisation.';
+
+-- -----------------------------------------------------------------------------
+-- 8. WEBINAIRES : présence par segments de connexion (12/11/2026)
+--
+-- Le bilan d'un webinaire veut la courbe des connexions minute par minute et
+-- la durée de présence de chacun. Ce qui existait ne le donne pas :
+-- live.meeting_participants ne garde que la première entrée et la dernière
+-- sortie d'un inscrit, live.meeting_presences la dernière entrée et la
+-- dernière sortie d'une connexion. Ici, UNE LIGNE PAR PASSAGE dans la salle,
+-- quelle que soit la source :
+--   zoom_webhook  `meeting.participant_joined` / `_left`, au fil de l'eau ;
+--   zoom_report   rapport de participants Zoom relu après la séance ;
+--   teams_report  rapport de présence Teams importé à la main. Il ne donne
+--                 que première entrée, dernière sortie et durée : une ligne par
+--                 personne, sans courbe (analytics ne trace la courbe qu'avec
+--                 les sources Zoom).
+-- L'import est rejouable : un passage se reconnaît à (réunion, source,
+-- participant, entrée). Chaque écriture recalcule la présence de l'inscription
+-- rapprochée (programme.record_attendance).
+-- -----------------------------------------------------------------------------
+CREATE TABLE live.attendance_segments (
+    id               uuid        PRIMARY KEY DEFAULT platform.uuid_v7(),
+    meeting_id       uuid        NOT NULL REFERENCES live.meetings(id) ON DELETE CASCADE,
+    -- Inscription rapprochée (lien personnel Zoom, ou adresse du rapport Teams) ;
+    -- NULL : hôte, panéliste ou entrée non reconnue, comptés dans la courbe.
+    registration_id  uuid        CONSTRAINT xmod_fk_attendance_segments_registration
+                                 REFERENCES programme.registrations(id) ON DELETE SET NULL,
+    -- Zoom `participant_uuid` (à défaut `user_id`, l'adresse) ; Teams : l'adresse,
+    -- à défaut le nom affiché.
+    participant_key  text        NOT NULL CHECK (length(participant_key) BETWEEN 1 AND 320),
+    -- Nom et adresse tels que le fournisseur les donne : seuls moyens de
+    -- rapprocher un rapport Teams d'une inscription.
+    display_name     text,
+    email            platform.email,
+    source           text        NOT NULL CHECK (source IN ('zoom_webhook', 'zoom_report', 'teams_report')),
+    joined_at        timestamptz NOT NULL,
+    -- NULL : encore dans la salle (notification de sortie pas encore reçue).
+    left_at          timestamptz,
+    imported_at      timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ck_attendance_segments_period CHECK (left_at IS NULL OR left_at >= joined_at),
+    CONSTRAINT ux_attendance_segments UNIQUE (meeting_id, source, participant_key, joined_at)
+);
+
+CREATE INDEX ix_attendance_segments_registration ON live.attendance_segments (registration_id)
+    WHERE registration_id IS NOT NULL;
+
+COMMENT ON TABLE live.attendance_segments IS
+    'Passages dans la salle d''une réunion (entrée, sortie) : notifications ou rapport Zoom, rapport Teams importé. Source des durées et de la courbe des connexions des webinaires.';
+COMMENT ON COLUMN live.attendance_segments.email IS
+    'Adresse donnée par le fournisseur, donnée personnelle : sert au rapprochement et à rien d''autre ; jamais exportée.';
+
+-- La présence de l'inscription suit ses segments : première entrée, durée
+-- totale des passages fusionnés (deux onglets ouverts ne comptent pas double).
+-- Un passage sans sortie ne compte rien tant qu'elle n'est pas connue.
+CREATE OR REPLACE FUNCTION live.tg_attendance_segments_record()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_reg     uuid;
+    v_first   timestamptz;
+    v_minutes integer;
+BEGIN
+    FOR v_reg IN
+        SELECT DISTINCT x FROM unnest(ARRAY[
+            CASE WHEN TG_OP <> 'DELETE' THEN NEW.registration_id END,
+            CASE WHEN TG_OP <> 'INSERT' THEN OLD.registration_id END]) AS x
+        WHERE x IS NOT NULL
+    LOOP
+        SELECT min(sg.joined_at),
+               COALESCE(round(extract(epoch FROM (
+                   SELECT sum(upper(r) - lower(r))
+                     FROM unnest(range_agg(tstzrange(sg.joined_at, COALESCE(sg.left_at, sg.joined_at), '[]'))) AS r
+               )) / 60), 0)::int
+          INTO v_first, v_minutes
+          FROM live.attendance_segments sg
+         WHERE sg.registration_id = v_reg;
+
+        PERFORM programme.record_attendance(v_reg, v_first, v_minutes);
+    END LOOP;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER tg_attendance_segments_record
+    AFTER INSERT OR UPDATE OR DELETE ON live.attendance_segments
+    FOR EACH ROW EXECUTE FUNCTION live.tg_attendance_segments_record();
+
+-- Un hôte Zoom à part pour les webinaires sépare leur quota (100 créations ou
+-- modifications de réunion par jour et par hôte) et leurs réunions simultanées
+-- de ceux des COP. Sans valeur, ils partagent l'hôte des activités.
+INSERT INTO platform.settings (key, value, description) VALUES
+    ('live.zoom.webinar_host_user', 'null',
+     'Compte hôte Zoom des séances de webinaires (identifiant ou adresse). null : l''hôte des activités des COP.')
+ON CONFLICT (key) DO NOTHING;
