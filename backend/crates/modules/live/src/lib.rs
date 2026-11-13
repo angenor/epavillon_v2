@@ -67,6 +67,7 @@ pub use state::LiveState;
 pub fn routes(cfg: &mut ServiceConfig) {
     routes::admin::configurer(cfg);
     routes::meeting::chemins_admin(cfg);
+    routes::webinaires::chemins_admin(cfg);
     routes::meeting::chemins_de_journee(cfg);
     routes::intervenants::configurer(cfg);
 }
@@ -100,7 +101,7 @@ pub fn zoom_webhook_configure(config: &Config) -> bool {
         .is_some_and(|z| z.webhook_secret_token.is_some())
 }
 
-/// Les neuf travaux de la file « live », aucun sans Zoom : les travaux
+/// Les onze travaux Zoom de la file « live », aucun sans Zoom : les travaux
 /// déposés attendent alors en file, sans échouer, qu'il soit configuré. Plus
 /// celui de la fenêtre des messages d'incident, toujours servi, dans sa file.
 pub fn job_handlers(db: Db, config: &Config) -> Vec<Arc<dyn JobHandler>> {
@@ -122,7 +123,10 @@ pub fn job_handlers(db: Db, config: &Config) -> Vec<Arc<dyn JobHandler>> {
             db.clone(),
             zoom.clone(),
         )),
-        Arc::new(jobs::cancel_meeting::CancelMeeting::new(db.clone(), zoom)),
+        Arc::new(jobs::cancel_meeting::CancelMeeting::new(
+            db.clone(),
+            zoom.clone(),
+        )),
         Arc::new(jobs::annulation_differee::CancelSessionMeeting::new(
             db.clone(),
         )),
@@ -130,20 +134,25 @@ pub fn job_handlers(db: Db, config: &Config) -> Vec<Arc<dyn JobHandler>> {
         Arc::new(jobs::intervenants::SpeakerPlacesJob::new(db.clone())),
         Arc::new(jobs::intervenants::SpeakerLinksSweep::new(db.clone())),
         Arc::new(jobs::annonce::AnnounceMeetingStart::new(db.clone())),
-        Arc::new(jobs::webhook::ProcessWebhook::new(db)),
+        Arc::new(jobs::webhook::ProcessWebhook::new(db.clone())),
+        Arc::new(jobs::presence::WebinarAttendance::new(db, zoom)),
     ]);
     travaux
 }
 
-/// Le consommateur des inscriptions. Aucun sans Zoom : une réunion créée sans
-/// personne pour la pousser chez Zoom ne servirait à rien.
+/// Les consommateurs Zoom n'existent pas sans Zoom : une réunion créée sans
+/// personne pour la pousser chez Zoom ne servirait à rien. Celui des
+/// webinaires est toujours là : une réunion Teams se passe de fournisseur.
 pub fn event_consumers(config: &Config) -> Vec<Arc<dyn EventConsumer>> {
-    if config.zoom.is_none() {
-        return Vec::new();
+    let zoom = config.zoom.is_some();
+    let mut consommateurs: Vec<Arc<dyn EventConsumer>> =
+        vec![Arc::new(consumers::webinaires::WebinairesConsumer { zoom })];
+    if zoom {
+        consommateurs.extend([
+            Arc::new(consumers::registrations::RegistrationsConsumer) as Arc<dyn EventConsumer>,
+            Arc::new(consumers::sessions::SessionsConsumer),
+            Arc::new(consumers::journees::JourneesConsumer),
+        ]);
     }
-    vec![
-        Arc::new(consumers::registrations::RegistrationsConsumer),
-        Arc::new(consumers::sessions::SessionsConsumer),
-        Arc::new(consumers::journees::JourneesConsumer),
-    ]
+    consommateurs
 }

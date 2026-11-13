@@ -16,7 +16,7 @@ use crate::domain::meeting::{
     PublicSessionMeeting, OUVERTURE_AVANT_MINUTES,
 };
 use crate::repo::cross::programme;
-use crate::repo::{lecture, meetings};
+use crate::repo::{lecture, meetings, teams};
 use crate::service::{entree_libre, inscrits};
 use crate::state::LiveState;
 use crate::zoom::{self, jwt};
@@ -68,8 +68,7 @@ pub async fn acces(
     session_id: Uuid,
     maintenant: OffsetDateTime,
 ) -> Result<MeetingAccess> {
-    let zoom = state.zoom()?;
-    let mut tx = lecture(state.pool()).await?;
+    let mut tx = state.db().write(ctx).await?;
 
     let seance = programme::seance(&mut tx, session_id)
         .await?
@@ -78,6 +77,21 @@ pub async fn acces(
     if matches!(seance.status.as_str(), "cancelled" | "postponed") {
         return Err(ApiError::new(ErrorCode::LiveMeetingCancelled));
     }
+    if let Some(t) = teams::active(&mut tx, session_id).await? {
+        let inscription = if seance.registration_required {
+            Some(
+                programme::inscription_active_de(&mut tx, session_id, person_id)
+                    .await?
+                    .ok_or_else(|| ApiError::new(ErrorCode::LiveMeetingRegistrationRequired))?,
+            )
+        } else {
+            None
+        };
+        let acces = acces_teams(&mut tx, t, inscription, Some(person_id), maintenant).await?;
+        tx.commit().await?;
+        return Ok(acces);
+    }
+    let zoom = state.zoom()?;
     if let Some(track_id) = programme::journee_de_seance(&mut tx, session_id).await? {
         tx.commit().await?;
         return acces_journee(
@@ -127,7 +141,6 @@ pub async fn acces_par_jeton(
     jeton: &str,
     maintenant: OffsetDateTime,
 ) -> Result<MeetingAccess> {
-    let zoom = state.zoom()?;
     let mut tx = state.db().write(ctx).await?;
     let seance = programme::seance(&mut tx, session_id)
         .await?
@@ -143,6 +156,12 @@ pub async fn acces_par_jeton(
     )
     .await?
     .ok_or_else(|| ApiError::new(ErrorCode::LiveMeetingRegistrationRequired))?;
+    if let Some(t) = teams::active(&mut tx, session_id).await? {
+        let acces = acces_teams(&mut tx, t, Some(inscription), None, maintenant).await?;
+        tx.commit().await?;
+        return Ok(acces);
+    }
+    let zoom = state.zoom()?;
     let place = meetings::place(&mut tx, inscription).await?;
     if place.is_some() {
         programme::noter_la_presence(&mut tx, inscription).await?;
@@ -223,6 +242,49 @@ pub async fn acces_journee(
     }
     tx.commit().await?;
     acces_depuis(zoom, place, maintenant)
+}
+
+/// L'entrée dans une réunion Teams (passerelle des webinaires) : le lien
+/// collé, rendu au seul inscrit reconnu, sans appeler aucun fournisseur. Les
+/// champs du Meeting SDK restent vides ; le site suit `join_url`. Le passage
+/// est noté comme une première entrée.
+async fn acces_teams(
+    conn: &mut sqlx::PgConnection,
+    reunion: teams::ReunionTeams,
+    inscription: Option<Uuid>,
+    personne: Option<Uuid>,
+    maintenant: OffsetDateTime,
+) -> Result<MeetingAccess> {
+    let lien = reunion
+        .join_url
+        .ok_or_else(|| ApiError::new(ErrorCode::LiveMeetingNotReady))?;
+    let (user_name, user_email) = match (inscription, personne) {
+        (Some(id), _) => {
+            let i = programme::inscription(conn, id)
+                .await?
+                .ok_or_else(|| ApiError::new(ErrorCode::LiveMeetingRegistrationRequired))?;
+            programme::noter_la_presence(conn, id).await?;
+            (i.display_name, i.email)
+        }
+        (None, Some(p)) => {
+            let p = crate::repo::cross::identity::personne(conn, p)
+                .await?
+                .ok_or_else(ApiError::not_found)?;
+            (p.display_name, p.email)
+        }
+        (None, None) => return Err(ApiError::new(ErrorCode::LiveMeetingRegistrationRequired)),
+    };
+    Ok(MeetingAccess {
+        meeting_number: String::new(),
+        password: String::new(),
+        registrant_token: None,
+        user_name,
+        user_email,
+        sdk_key: String::new(),
+        signature: String::new(),
+        expires_at: maintenant + Duration::hours(2),
+        join_url: lien,
+    })
 }
 
 /// Les données du Meeting SDK, depuis une place prête.
@@ -423,6 +485,15 @@ pub async fn reconstruire(
         return Ok(tableau);
     }
 
+    // Une séance de webinaire sur Teams repasse sur Zoom : la réunion Teams
+    // s'efface, et la réunion Zoom naît avec les places de ses inscrits.
+    let existante = match existante {
+        Some(r) if !r.est_zoom() => {
+            meetings::annuler_reunion(&mut tx, session_id).await?;
+            None
+        }
+        autre => autre,
+    };
     let (meeting_id, creee) = match existante {
         Some(r) => {
             if let Some(n) = &external_id {
@@ -472,6 +543,12 @@ pub async fn envoyer_maintenant(
         None => meetings::reunion_active(&mut tx, session_id).await?,
     }
     .ok_or_else(ApiError::not_found)?;
+    if !reunion.est_zoom() {
+        return Err(ApiError::with_message(
+            ErrorCode::Conflict,
+            "La séance se tient sur Teams : rien à envoyer à Zoom.",
+        ));
+    }
     meetings::relancer_reunion(&mut tx, reunion.id).await?;
     let tableau = tableau(&mut tx, session_id)
         .await?

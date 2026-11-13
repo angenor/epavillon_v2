@@ -54,10 +54,28 @@ pub async fn poser(conn: &mut PgConnection, event: &OutboxEvent) -> Result<()> {
 }
 
 /// Le lien du bouton : la salle de l'activité, qui entre sans second clic, ou
-/// la page de sa journée, qui porte le direct.
+/// la page de sa journée, qui porte le direct. Une séance de webinaire mène à
+/// sa page d'entrée, Zoom ou Teams : le lien de la réunion n'est jamais écrit.
 fn lien(app: &str, a: &ActivitePourCourriel, jeton: Option<&str>) -> String {
     let base = app.trim_end_matches('/');
     let anglais = a.locale.starts_with("en");
+    if a.plateforme_webinaire.is_some() {
+        let page = if anglais {
+            format!(
+                "{base}/en/webinars/{}/{}/live",
+                a.event_slug, a.session_slug
+            )
+        } else {
+            format!(
+                "{base}/webinaires/{}/{}/direct",
+                a.event_slug, a.session_slug
+            )
+        };
+        return match jeton {
+            Some(j) => format!("{page}?jeton={j}"),
+            None => page,
+        };
+    }
     match (&a.track_slug, anglais) {
         (Some(t), false) => format!("{base}/programmations/{}/journees/{t}", a.event_slug),
         (Some(t), true) => format!("{base}/en/programmes/{}/days/{t}", a.event_slug),
@@ -116,6 +134,12 @@ pub fn confirmation(
                 "You are on the waiting list: on the day, the first to arrive get in.".to_owned(),
             );
         }
+        if a.plateforme_webinaire.as_deref() == Some("teams") {
+            avant.push(
+                "The session takes place on Microsoft Teams. This link goes through the ePavillon, which records your entry and then takes you into Teams."
+                    .to_owned(),
+            );
+        }
         avant.push("Join the live stream on the day:".to_owned());
     } else {
         avant.push(format!("Bonjour {},", a.first_name));
@@ -131,6 +155,12 @@ pub fn confirmation(
         if attente {
             avant.push(
                 "Vous êtes sur liste d'attente : le jour même, les premiers arrivés entrent."
+                    .to_owned(),
+            );
+        }
+        if a.plateforme_webinaire.as_deref() == Some("teams") {
+            avant.push(
+                "La séance se tient sur Microsoft Teams. Ce lien passe par le ePavillon, qui note votre entrée puis vous fait entrer dans Teams."
                     .to_owned(),
             );
         }
@@ -200,6 +230,12 @@ impl JobHandler for SendRegistration {
         if a.track_registration_id.is_some() || !ETATS.contains(&a.status.as_str()) {
             return Ok(());
         }
+        // Teams « external » : l'inscription se fait chez Microsoft, qui confirme.
+        if a.plateforme_webinaire.as_deref() == Some("teams")
+            && a.teams_mode.as_deref() == Some("external")
+        {
+            return Ok(());
+        }
         if a.lien_personnel && c.token.is_none() {
             return Ok(());
         }
@@ -256,7 +292,28 @@ mod tests {
             track_registration_id: None,
             track_slug: journee.map(str::to_owned),
             lien_personnel: false,
+            plateforme_webinaire: None,
+            teams_mode: None,
         }
+    }
+
+    #[test]
+    fn une_seance_de_webinaire_mene_a_sa_page_d_entree() {
+        let mut a = activite("fr", None);
+        a.plateforme_webinaire = Some("teams".to_owned());
+        a.teams_mode = Some("gateway".to_owned());
+        let m = confirmation(&a, Some("abc"), false, "https://site.org/", "j", None);
+        assert!(m
+            .text
+            .contains("https://site.org/webinaires/cdp31/finance-climat/direct?jeton=abc"));
+        assert!(m.text.contains("passe par le ePavillon"));
+        a.locale = "en".to_owned();
+        a.plateforme_webinaire = Some("zoom".to_owned());
+        let m = confirmation(&a, None, false, "https://site.org", "j", None);
+        assert!(m
+            .text
+            .contains("https://site.org/en/webinars/cdp31/finance-climat/live\n"));
+        assert!(!m.text.contains("Teams"));
     }
 
     #[test]

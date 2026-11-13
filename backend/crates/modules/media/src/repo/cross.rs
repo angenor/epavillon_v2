@@ -18,6 +18,7 @@
 //! | `programme.proposals` | à quelle organisation appartient le dossier visé |
 //! | `programme.proposal_speakers` | de quel dossier relève la ligne d'intervenant visée |
 //! | `programme.sessions` | quelle organisation anime la séance visée |
+//! | `programme.session_speakers` | de quelle séance relève la ligne de panéliste visée (webinaires, 12/11) |
 //! | `identity.people` | l'objet vise-t-il la personne connectée |
 //! | `content.highlights` | à quelle édition se rattache le contenu visé |
 //! | `negotiation.documents` | le document de négociation visé existe-t-il |
@@ -153,6 +154,25 @@ pub async fn seance(pool: &PgPool, session_id: Uuid) -> Result<Option<DossierVis
     Ok(ligne.map(|l| DossierVise {
         event_id: l.event_id,
         organization_id: l.organization_id,
+        deposant: None,
+    }))
+}
+
+/// La séance d'une ligne de panéliste (`programme.session_speakers`).
+pub async fn seance_de_la_ligne(pool: &PgPool, speaker_id: Uuid) -> Result<Option<DossierVise>> {
+    let ligne = sqlx::query!(
+        "SELECT s.event_id
+           FROM programme.session_speakers sp
+           JOIN programme.sessions s ON s.id = sp.session_id
+          WHERE sp.id = $1",
+        speaker_id
+    )
+    .fetch_optional(pool)
+    .await?;
+
+    Ok(ligne.map(|l| DossierVise {
+        event_id: l.event_id,
+        organization_id: None,
         deposant: None,
     }))
 }

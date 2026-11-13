@@ -201,7 +201,13 @@ impl ZoomClient {
 
     /// `POST /users/{hôte}/meetings`.
     pub async fn creer_reunion(&self, corps: &Value) -> ZoomResult<Value> {
-        let chemin = format!("/users/{}/meetings", segment(&self.config.host_user));
+        self.creer_reunion_pour(&self.config.host_user, corps).await
+    }
+
+    /// Sous un autre hôte que celui de la configuration (webinaires, réglage
+    /// `live.zoom.webinar_host_user`).
+    pub async fn creer_reunion_pour(&self, hote: &str, corps: &Value) -> ZoomResult<Value> {
+        let chemin = format!("/users/{}/meetings", segment(hote));
         self.appeler(Method::POST, &chemin, &[], Some(corps))
             .await?
             .ok_or_else(|| ZoomError::Passagere("création sans réponse".to_owned()))
@@ -352,7 +358,11 @@ impl ZoomClient {
     /// Les réunions programmées de l'hôte (en cours et à venir) : de quoi
     /// retrouver une réunion créée par un essai dont la réponse s'est perdue.
     pub async fn reunions_a_venir(&self) -> ZoomResult<Vec<Value>> {
-        let chemin = format!("/users/{}/meetings", segment(&self.config.host_user));
+        self.reunions_a_venir_de(&self.config.host_user).await
+    }
+
+    pub async fn reunions_a_venir_de(&self, hote: &str) -> ZoomResult<Vec<Value>> {
+        let chemin = format!("/users/{}/meetings", segment(hote));
         let mut reunions = Vec::new();
         let mut suite = String::new();
         loop {
@@ -372,13 +382,14 @@ impl ZoomClient {
         Ok(reunions)
     }
 
-    /// Annule la réunion ; Zoom prévient les inscrits par courriel.
-    pub async fn supprimer_reunion(&self, numero: &str) -> ZoomResult<()> {
+    /// Annule la réunion ; Zoom prévient les inscrits par courriel si `prevenir`.
+    pub async fn supprimer_reunion(&self, numero: &str, prevenir: bool) -> ZoomResult<()> {
         let chemin = format!("/meetings/{}", segment(numero));
+        let avis = if prevenir { "true" } else { "false" };
         self.appeler(
             Method::DELETE,
             &chemin,
-            &[("cancel_meeting_reminder", "true")],
+            &[("cancel_meeting_reminder", avis)],
             None,
         )
         .await
@@ -401,6 +412,44 @@ impl ZoomClient {
         self.appeler(Method::PUT, &chemin, &[], Some(&corps))
             .await
             .map(|_| ())
+    }
+}
+
+impl ZoomClient {
+    /// `GET /report/meetings/{id}/participants` : une ligne par passage, toutes
+    /// pages lues. Exige la portée `report:read:admin` : sans elle, Zoom refuse
+    /// (4xx) et l'appelant s'en passe. `occurrence` : l'UUID de l'occurrence,
+    /// encodé deux fois s'il commence par `/` ou contient `//` (règle de Zoom).
+    pub async fn participants_du_rapport(&self, occurrence: &str) -> ZoomResult<Vec<Value>> {
+        let id = if occurrence.starts_with('/') || occurrence.contains("//") {
+            segment(&segment(occurrence))
+        } else {
+            segment(occurrence)
+        };
+        let chemin = format!("/report/meetings/{id}/participants");
+        let mut lignes = Vec::new();
+        let mut suite = String::new();
+        loop {
+            let mut requete = vec![("page_size", "300")];
+            if !suite.is_empty() {
+                requete.push(("next_page_token", suite.as_str()));
+            }
+            let Some(page) = self.appeler(Method::GET, &chemin, &requete, None).await? else {
+                break;
+            };
+            lignes.extend(
+                page["participants"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+            match page["next_page_token"].as_str() {
+                Some(t) if !t.is_empty() => suite = t.to_owned(),
+                _ => break,
+            }
+        }
+        Ok(lignes)
     }
 }
 

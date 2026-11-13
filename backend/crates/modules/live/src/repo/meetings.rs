@@ -23,6 +23,14 @@ pub struct ReunionResume {
     pub id: Uuid,
     pub external_id: Option<String>,
     pub sync_status: String,
+    /// `zoom`, ou `teams` pour un webinaire (lien collé, rien à synchroniser).
+    pub provider: String,
+}
+
+impl ReunionResume {
+    pub fn est_zoom(&self) -> bool {
+        self.provider == "zoom"
+    }
 }
 
 /// La réunion vivante d'une séance (`ux_meetings_active_per_session`).
@@ -32,7 +40,8 @@ pub async fn reunion_active(
 ) -> Result<Option<ReunionResume>> {
     let ligne = sqlx::query_as!(
         ReunionResume,
-        r#"SELECT id, external_id, sync_status::text AS "sync_status!"
+        r#"SELECT id, external_id, sync_status::text AS "sync_status!",
+                  provider::text AS "provider!"
              FROM live.meetings
             WHERE session_id = $1 AND status NOT IN ('cancelled', 'failed')"#,
         session_id
@@ -463,6 +472,16 @@ pub async fn lien_animateur(
 }
 
 pub async fn annuler_reunion(conn: &mut PgConnection, session_id: Uuid) -> Result<()> {
+    annuler(conn, session_id, true).await
+}
+
+/// La séance change de plateforme (webinaire, 12/11) : la réunion Zoom est
+/// supprimée sans que Zoom prévienne ses inscrits, la séance a toujours lieu.
+pub async fn annuler_pour_changer(conn: &mut PgConnection, session_id: Uuid) -> Result<()> {
+    annuler(conn, session_id, false).await
+}
+
+async fn annuler(conn: &mut PgConnection, session_id: Uuid, prevenir: bool) -> Result<()> {
     let annulee = sqlx::query!(
         "UPDATE live.meetings
             SET status = 'cancelled', sync_status = 'not_required'
@@ -473,8 +492,11 @@ pub async fn annuler_reunion(conn: &mut PgConnection, session_id: Uuid) -> Resul
     .fetch_optional(&mut *conn)
     .await?;
     if let Some(m) = annulee.filter(|m| m.external_id.is_some()) {
-        let mut job = NewJob::new(CANCEL_MEETING, json!({ "meeting_id": m.id }))
-            .idempotent(format!("{}:annulation", m.id));
+        let mut job = NewJob::new(
+            CANCEL_MEETING,
+            json!({ "meeting_id": m.id, "prevenir": prevenir }),
+        )
+        .idempotent(format!("{}:annulation", m.id));
         job.queue = FILE;
         jobs::enqueue(conn, job).await?;
     }
@@ -506,7 +528,8 @@ pub async fn annuler_reunion_journee(conn: &mut PgConnection, track_id: Uuid) ->
 /// cinq minutes plus tard. Zoom compte cent modifications par jour et par hôte :
 /// une activité déplacée plusieurs fois de suite n'en coûte qu'une, l'heure
 /// prévue ne reculant pas tant qu'elle est à venir. Une réunion pas encore
-/// créée chez Zoom part tout de suite.
+/// créée chez Zoom part tout de suite. Une réunion Teams (lien collé) prend
+/// l'horaire sans rien mettre en file.
 ///
 /// Le statut ne change pas sous un travail qui tient la ligne (voir
 /// `relancer_reunion`), ni pendant l'attente d'un quota : le travail prévu
@@ -530,11 +553,14 @@ pub async fn recaler_reunion(
          UPDATE live.meetings m
             SET scheduled_start_at = $2, duration_minutes = $3,
                 sync_due_at = CASE
+                    WHEN m.provider <> 'zoom' THEN NULL
                     WHEN m.sync_due_at > now() THEN m.sync_due_at
                     WHEN m.external_id IS NOT NULL THEN now() + interval '5 minutes'
                 END,
-                sync_status = CASE WHEN avant.garde THEN m.sync_status ELSE 'pending' END,
-                last_sync_error = CASE WHEN avant.garde THEN m.last_sync_error END
+                sync_status = CASE WHEN avant.garde OR m.provider <> 'zoom' THEN m.sync_status
+                                   ELSE 'pending' END,
+                last_sync_error = CASE WHEN avant.garde OR m.provider <> 'zoom'
+                                       THEN m.last_sync_error END
            FROM avant
           WHERE m.id = avant.id",
         session_id,
@@ -713,7 +739,8 @@ pub async fn reunion_active_journee(
 ) -> Result<Option<ReunionResume>> {
     let ligne = sqlx::query_as!(
         ReunionResume,
-        r#"SELECT id, external_id, sync_status::text AS "sync_status!"
+        r#"SELECT id, external_id, sync_status::text AS "sync_status!",
+                  provider::text AS "provider!"
              FROM live.meetings
             WHERE track_id = $1 AND status NOT IN ('cancelled', 'failed')"#,
         track_id
@@ -865,11 +892,14 @@ pub async fn recaler_reunion_journee(
          UPDATE live.meetings m
             SET scheduled_start_at = $2, duration_minutes = $3,
                 sync_due_at = CASE
+                    WHEN m.provider <> 'zoom' THEN NULL
                     WHEN m.sync_due_at > now() THEN m.sync_due_at
                     WHEN m.external_id IS NOT NULL THEN now() + interval '5 minutes'
                 END,
-                sync_status = CASE WHEN avant.garde THEN m.sync_status ELSE 'pending' END,
-                last_sync_error = CASE WHEN avant.garde THEN m.last_sync_error END
+                sync_status = CASE WHEN avant.garde OR m.provider <> 'zoom' THEN m.sync_status
+                                   ELSE 'pending' END,
+                last_sync_error = CASE WHEN avant.garde OR m.provider <> 'zoom'
+                                       THEN m.last_sync_error END
            FROM avant
           WHERE m.id = avant.id",
         track_id,

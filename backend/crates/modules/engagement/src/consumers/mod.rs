@@ -9,3 +9,4 @@ pub mod journees;
 pub mod notifications;
 pub mod regie;
 pub mod reminders;
+pub mod webinaires;

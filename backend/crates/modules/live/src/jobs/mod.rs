@@ -8,6 +8,7 @@ pub mod cancel_participant;
 pub mod fenetre;
 pub mod filet;
 pub mod intervenants;
+pub mod presence;
 pub mod sync_meeting;
 pub mod sync_participant;
 pub mod webhook;

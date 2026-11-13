@@ -163,6 +163,17 @@ pub async fn exiger_le_droit(
             Ok(None)
         }
 
+        Garde::SeanceDeLaLigne { permission } => {
+            let Some(seance) = cross::seance_de_la_ligne(pool, porteuse.owner_id).await? else {
+                return Err(ApiError::not_found());
+            };
+            let autorise =
+                has_permission(pool, acteur, permission, Scope::Event(seance.event_id)).await?;
+            let perimetre = kernel::auth::administered_events(pool, acteur).await?;
+            refuser_sauf(autorise && perimetre.allows(seance.event_id))?;
+            Ok(None)
+        }
+
         Garde::EnvoiAdministre { permission } => {
             let Some(event_id) = cross::edition_de_lenvoi(pool, porteuse.owner_id).await? else {
                 return Err(ApiError::not_found());

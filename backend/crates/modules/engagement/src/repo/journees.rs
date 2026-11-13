@@ -143,6 +143,11 @@ pub struct ActivitePourCourriel {
     pub track_slug: Option<String>,
     /// Sans compte : la confirmation qui compte est celle qui porte le jeton.
     pub lien_personnel: bool,
+    /// Séance d'un webinaire (12/11) : `zoom` ou `teams`, celle de sa réunion,
+    /// à défaut celle du cycle. Nulle hors webinaire.
+    pub plateforme_webinaire: Option<String>,
+    /// `gateway` ou `external` pour un cycle Teams.
+    pub teams_mode: Option<String>,
 }
 
 pub async fn activite_pour_courriel(
@@ -161,11 +166,19 @@ pub async fn activite_pour_courriel(
                   r.track_registration_id,
                   r.manage_token_hash IS NOT NULL AS "lien_personnel!",
                   (SELECT t.slug::text FROM event.programme_tracks t
-                    WHERE t.id = programme.day_track_of(s.id)) AS track_slug
+                    WHERE t.id = programme.day_track_of(s.id)) AS track_slug,
+                  CASE WHEN w.event_id IS NOT NULL THEN
+                      COALESCE((SELECT m.provider::text FROM live.meetings m
+                                 WHERE m.session_id = s.id
+                                   AND m.status NOT IN ('cancelled', 'failed')),
+                               w.provider)
+                  END AS plateforme_webinaire,
+                  w.teams_mode
              FROM programme.registrations r
              JOIN identity.people p ON p.id = r.person_id
              JOIN programme.sessions s ON s.id = r.session_id
              JOIN event.events e ON e.id = s.event_id
+             LEFT JOIN event.webinar_settings w ON w.event_id = s.event_id
             WHERE r.id = $1"#,
         registration_id
     )
@@ -187,5 +200,7 @@ pub async fn activite_pour_courriel(
         track_registration_id: l.track_registration_id,
         track_slug: l.track_slug,
         lien_personnel: l.lien_personnel,
+        plateforme_webinaire: l.plateforme_webinaire,
+        teams_mode: l.teams_mode,
     }))
 }

@@ -119,6 +119,22 @@ pub async fn ecrire_pour_seance(
     .await
 }
 
+/// Les rappels par défaut d'un webinaire (12/11) : la veille et une heure
+/// avant, pour toute l'édition. Posés une fois ; une règle déjà écrite par
+/// l'équipe n'est pas touchée.
+pub async fn poser_celle_des_webinaires(conn: &mut PgConnection, event_id: Uuid) -> Result<bool> {
+    let posee = sqlx::query_scalar!(
+        r#"INSERT INTO engagement.reminder_rules (event_id, offsets)
+           VALUES ($1, '{1 day, 1 hour}'::interval[])
+           ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING
+        RETURNING id"#,
+        event_id
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(posee.is_some())
+}
+
 /// Une règle par son identifiant.
 pub async fn par_id(pool: &PgPool, rule_id: Uuid) -> Result<Option<ReminderRule>> {
     let ligne = sqlx::query!(

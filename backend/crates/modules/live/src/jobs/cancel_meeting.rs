@@ -1,5 +1,6 @@
 //! `live.cancel_meeting` : la séance est annulée, la réunion Zoom aussi. Zoom
-//! prévient lui-même les inscrits par courriel.
+//! prévient lui-même les inscrits par courriel, sauf quand la séance change
+//! seulement de plateforme (`prevenir` faux, webinaires).
 
 use async_trait::async_trait;
 use kernel::db::Db;
@@ -45,7 +46,8 @@ impl JobHandler for CancelMeeting {
         let Some(numero) = numero else {
             return Ok(());
         };
-        match self.zoom.client.supprimer_reunion(&numero).await {
+        let prevenir = job.payload["prevenir"].as_bool().unwrap_or(true);
+        match self.zoom.client.supprimer_reunion(&numero, prevenir).await {
             Ok(()) => Ok(()),
             Err(e) if e.est_passagere() => Err(e.into()),
             Err(ZoomError::Refusee { statut: 404, .. }) => Ok(()),

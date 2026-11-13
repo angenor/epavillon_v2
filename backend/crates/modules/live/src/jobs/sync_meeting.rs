@@ -124,6 +124,7 @@ pub fn corps_de_creation(
 }
 
 struct AReserver {
+    event_id: Option<Uuid>,
     external_id: Option<String>,
     topic: Option<String>,
     agenda: Option<String>,
@@ -156,7 +157,7 @@ impl JobHandler for SyncMeeting {
                   AND (sync_status IN ('pending', 'failed')
                        OR (sync_status = 'in_progress' AND updated_at < now() - interval '10 minutes'))
                   AND (sync_due_at IS NULL OR sync_due_at <= now())
-            RETURNING external_id, topic, agenda, scheduled_start_at, duration_minutes,
+            RETURNING event_id, external_id, topic, agenda, scheduled_start_at, duration_minutes,
                       timezone::text AS "timezone!",
                       (provider_payload ? 'creation_envoyee') AS "creation_envoyee!""#,
             meeting_id
@@ -169,8 +170,16 @@ impl JobHandler for SyncMeeting {
         let Some(r) = reservee else {
             return Ok(());
         };
+        let hote = match r.event_id {
+            Some(e) => {
+                let mut conn = self.db.pool().acquire().await?;
+                crate::repo::cross::webinaires::hote_zoom(&mut conn, e).await?
+            }
+            None => None,
+        }
+        .unwrap_or_else(|| self.zoom.config.host_user.clone());
 
-        match self.appeler_zoom(job, meeting_id, &r).await {
+        match self.appeler_zoom(job, meeting_id, &r, &hote).await {
             Ok(reunion) => self.enregistrer(job, meeting_id, &r, &reunion).await,
             Err(e) if e.reessayer_dans().is_some() => {
                 let delai = delai_avant(&e, 1, meeting_id);
@@ -223,6 +232,7 @@ impl SyncMeeting {
         job: &ClaimedJob,
         meeting_id: Uuid,
         r: &AReserver,
+        hote: &str,
     ) -> std::result::Result<Value, ZoomError> {
         let client = &self.zoom.client;
         let marque = reference(meeting_id);
@@ -231,8 +241,8 @@ impl SyncMeeting {
             Some(n) => n.clone(),
             None => {
                 if r.creation_envoyee {
-                    if let Some(n) = self.retrouver(&marque).await? {
-                        return self.relire(&n, r, true).await;
+                    if let Some(n) = self.retrouver(&marque, hote).await? {
+                        return self.relire(&n, r, true, hote).await;
                     }
                 }
                 self.noter_lenvoi(job, meeting_id)
@@ -250,15 +260,19 @@ impl SyncMeeting {
                     r.duration_minutes,
                     &r.timezone,
                 );
-                return client.creer_reunion(&corps).await;
+                return client.creer_reunion_pour(hote, &corps).await;
             }
         };
-        self.relire(&numero, r, false).await
+        self.relire(&numero, r, false, hote).await
     }
 
     /// Une réunion de l'hôte dont l'ordre du jour porte la référence de la ligne.
-    async fn retrouver(&self, marque: &str) -> std::result::Result<Option<String>, ZoomError> {
-        let reunions = self.zoom.client.reunions_a_venir().await?;
+    async fn retrouver(
+        &self,
+        marque: &str,
+        hote: &str,
+    ) -> std::result::Result<Option<String>, ZoomError> {
+        let reunions = self.zoom.client.reunions_a_venir_de(hote).await?;
         Ok(reunions
             .iter()
             .find(|m| m["agenda"].as_str().is_some_and(|a| a.contains(marque)))
@@ -289,11 +303,12 @@ impl SyncMeeting {
         numero: &str,
         r: &AReserver,
         creee_par_nous: bool,
+        hote: &str,
     ) -> std::result::Result<Value, ZoomError> {
         let client = &self.zoom.client;
         let reunion = client.lire_reunion(numero).await?;
         if !creee_par_nous {
-            verifier_lhote(&reunion, &self.zoom.config.host_user)?;
+            verifier_lhote(&reunion, hote)?;
         }
 
         let mut correction = serde_json::Map::new();

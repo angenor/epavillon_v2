@@ -133,6 +133,8 @@ pub fn job_handlers(db: Db, config: &Config, mailer: Arc<dyn Mailer>) -> Vec<Arc
             config,
             mailer.clone(),
         )),
+        // Webinaires (12/11) : le replay aux absents, dès qu'il est en ligne.
+        Arc::new(jobs::replay::WebinarReplay::new(db.clone())),
         // Les envois du back-office et leurs essais, sur la file « email ». Ils
         // lisent les pièces jointes sur le stockage par le noyau, comme
         // `negotiation` lit ses PDF : aucun crate de module n'est appelé.
@@ -159,7 +161,7 @@ pub fn job_handlers(db: Db, config: &Config, mailer: Arc<dyn Mailer>) -> Vec<Arc
 
 /// Consommateurs d'outbox du module.
 ///
-/// **Deux, et leurs noms ne se renomment pas** : ils entrent dans
+/// **Leurs noms ne se renomment pas** : ils entrent dans
 /// `platform.inbox_events`, et les changer ferait rejouer tout l'historique.
 pub fn event_consumers(db: Db, _mailer: Arc<dyn Mailer>) -> Vec<Arc<dyn EventConsumer>> {
     vec![
@@ -167,5 +169,6 @@ pub fn event_consumers(db: Db, _mailer: Arc<dyn Mailer>) -> Vec<Arc<dyn EventCon
         Arc::new(consumers::journees::JourneesConsumer::new(db.clone())),
         Arc::new(consumers::notifications::NotificationsConsumer::new(db)),
         Arc::new(consumers::regie::RegieConsumer),
+        Arc::new(consumers::webinaires::WebinairesConsumer),
     ]
 }

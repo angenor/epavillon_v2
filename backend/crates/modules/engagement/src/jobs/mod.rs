@@ -20,6 +20,9 @@
 //! (`inscription`), enfilée par le consommateur des avis à sa création.
 //! Cinquième (04/11) : l'avis à l'équipe d'une activité annulée par son
 //! organisation (`annulation`), enfilé par le consommateur des avis.
+//! Sixième (12/11) : la veille du replay d'un webinaire (`replay`), enfilée
+//! par le consommateur `engagement.webinaires`, qui se renfile tant que le
+//! replay n'est pas en ligne.
 
 pub mod annulation;
 pub mod inscription;
@@ -28,5 +31,6 @@ pub mod journees;
 pub mod notification_email;
 pub mod partitions;
 pub mod regie_notice;
+pub mod replay;
 pub mod send_mailing;
 pub mod send_reminder;

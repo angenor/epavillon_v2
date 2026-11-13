@@ -5,5 +5,7 @@ pub mod inscrits;
 pub mod intervenants;
 pub mod list;
 pub mod meeting;
+pub mod presence;
 pub mod webhook;
+pub mod webinaires;
 pub mod write;

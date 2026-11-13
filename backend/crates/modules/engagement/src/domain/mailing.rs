@@ -29,8 +29,16 @@ pub fn jetons_connus() -> String {
         .join(", ")
 }
 
-/// Les quatre familles de destinataires, telles que `mailing_audience()` les lit.
-pub const KINDS: [&str; 4] = ["submitters", "speakers", "registrants", "roles"];
+/// Les familles de destinataires, telles que `mailing_audience()` les lit.
+/// `absentees` (webinaires, 12/11) : inscrits sans entrée constatée à une
+/// séance terminée, à qui l'on envoie le replay.
+pub const KINDS: [&str; 5] = [
+    "submitters",
+    "speakers",
+    "registrants",
+    "absentees",
+    "roles",
+];
 
 /// Un critère de destinataires (`MailingCriterion`). Les filtres vides valent
 /// « le défaut du critère », écrit dans `engagement.mailing_audience()`.

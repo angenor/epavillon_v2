@@ -25,6 +25,7 @@
 //! | `programme.proposals`, `programme.sessions`, `event.rooms` | le dossier d'un courriel écrit depuis sa fiche : titre, déposant et contact, séance retenue et sa salle (01/11) |
 //! | `programme.control_room_actions`, `programme.sessions` | l'annulation décidée en régie tient-elle encore au moment d'écrire aux inscrits (02/11) ; lue sous verrou partagé, jamais écrite |
 //! | `programme.proposals`, `programme.proposal_transitions`, `programme.sessions`, `org.organizations`, `identity.people` | l'activité qu'une organisation vient d'annuler : titre, créneau, salle, qui, quand et pourquoi, pour écrire à l'équipe (04/11) |
+//! | `event.webinar_settings`, `programme.sessions`, `programme.v_public_schedule`, `programme.registrations`, `event.events` | cette séance est-elle d'un webinaire, son replay est-il en ligne, le cycle veut-il l'envoyer, et à quels absents (12/11) |
 //!
 //! Rien d'autre.
 
@@ -678,6 +679,83 @@ pub async fn prevenus_par_la_regie(
         prefixe
     )
     .fetch_all(&mut *conn)
+    .await?;
+    Ok(ids)
+}
+
+// ---------------------------------------------------------------------------
+// Webinaires (12/11) : rappels par défaut, replay envoyé aux absents.
+// ---------------------------------------------------------------------------
+
+/// L'édition est-elle un webinaire ?
+pub async fn est_un_webinaire(conn: &mut sqlx::PgConnection, event_id: Uuid) -> Result<bool> {
+    let oui = sqlx::query_scalar!(r#"SELECT event.is_webinar($1) AS "oui!""#, event_id)
+        .fetch_one(conn)
+        .await?;
+    Ok(oui)
+}
+
+/// Une séance de webinaire vue de l'envoi du replay.
+#[derive(Debug, Clone)]
+pub struct SeanceDeWebinaire {
+    pub event_id: Uuid,
+    pub ends_at: OffsetDateTime,
+    pub status: String,
+    /// Le cycle publie et envoie le replay de lui-même.
+    pub auto_publish_replay: bool,
+    /// Un replay est en ligne : `v_public_schedule.replay_url` posé.
+    pub replay_en_ligne: bool,
+    pub event_slug: String,
+    pub slug: String,
+    pub titre_fr: String,
+    pub titre_en: String,
+    pub date_fr: String,
+    pub date_en: String,
+    pub timezone: String,
+}
+
+/// `None` : séance inconnue, ou d'une édition qui n'est pas un webinaire.
+pub async fn seance_de_webinaire(
+    pool: &PgPool,
+    session_id: Uuid,
+) -> Result<Option<SeanceDeWebinaire>> {
+    let ligne = sqlx::query_as!(
+        SeanceDeWebinaire,
+        r#"SELECT s.event_id, s.ends_at, s.status::text AS "status!",
+                  w.auto_publish_replay,
+                  EXISTS (SELECT 1 FROM programme.v_public_schedule v
+                           WHERE v.id = s.id AND v.replay_url IS NOT NULL) AS "replay_en_ligne!",
+                  e.slug::text AS "event_slug!", s.slug::text AS "slug!",
+                  platform.t(s.title, 'fr') AS "titre_fr!",
+                  platform.t(s.title, 'en') AS "titre_en!",
+                  to_char(s.starts_at AT TIME ZONE s.timezone, 'DD/MM/YYYY "à" HH24"h"MI')
+                      AS "date_fr!",
+                  to_char(s.starts_at AT TIME ZONE s.timezone, 'YYYY-MM-DD "at" HH24:MI')
+                      AS "date_en!",
+                  s.timezone::text AS "timezone!"
+             FROM programme.sessions s
+             JOIN event.events e ON e.id = s.event_id
+             JOIN event.webinar_settings w ON w.event_id = s.event_id
+            WHERE s.id = $1"#,
+        session_id
+    )
+    .fetch_optional(pool)
+    .await?;
+    Ok(ligne)
+}
+
+/// Les absents d'une séance terminée : une place tenue, aucune entrée
+/// constatée. Même règle que le critère `absentees` de `mailing_audience()`.
+pub async fn absents(pool: &PgPool, session_id: Uuid) -> Result<Vec<Uuid>> {
+    let ids = sqlx::query_scalar!(
+        r#"SELECT DISTINCT r.person_id
+             FROM programme.registrations r
+             JOIN programme.sessions s ON s.id = r.session_id
+            WHERE r.session_id = $1 AND s.ends_at < now() AND s.status <> 'cancelled'
+              AND r.status IN ('registered', 'no_show') AND r.joined_at IS NULL"#,
+        session_id
+    )
+    .fetch_all(pool)
     .await?;
     Ok(ids)
 }

@@ -6,6 +6,8 @@
 //! que se joue-t-il aujourd'hui, qui est inscrit à quelle séance) et
 //! n'y écrit jamais, sauf par une fonction du modèle :
 //! `programme.record_join()`, la première présence notée depuis Zoom.
+//! `webinaires.rs` (12/11) : la plateforme d'un cycle et les inscriptions à
+//! rapprocher d'un rapport de présence.
 //!
 //! **`platform` et `reference` n'y sont pas**, et c'est délibéré : le principe
 //! III les nomme comme noyau partagé. Les y ranger ferait perdre au dossier son
@@ -18,3 +20,4 @@ pub mod identity;
 pub mod intervenants;
 pub mod org;
 pub mod programme;
+pub mod webinaires;

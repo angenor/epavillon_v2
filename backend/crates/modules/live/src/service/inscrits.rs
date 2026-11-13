@@ -47,6 +47,8 @@ pub async fn synchroniser(conn: &mut PgConnection, registration_id: Uuid) -> Res
         return Ok(());
     }
     let reunion = match meetings::reunion_active(conn, inscription.seance.id).await? {
+        // Teams (webinaire) : aucune place à prendre, le lien passe par le site.
+        Some(r) if !r.est_zoom() => return Ok(()),
         Some(r) => r.id,
         // Une séance non diffusée n'a de réunion que si le back-office l'a créée.
         // La réunion naît avec la première inscription : toutes celles déjà
@@ -62,7 +64,7 @@ pub async fn synchroniser(conn: &mut PgConnection, registration_id: Uuid) -> Res
 
 /// La réunion naît, et toutes les inscriptions déjà posées sur la séance la
 /// rejoignent, pas seulement celle qui l'a fait naître.
-async fn naitre_avec_ses_inscrits(conn: &mut PgConnection, seance: &Seance) -> Result<Uuid> {
+pub async fn naitre_avec_ses_inscrits(conn: &mut PgConnection, seance: &Seance) -> Result<Uuid> {
     let reunion = assurer_reunion(conn, seance, None).await?;
     for id in programme::inscriptions_actives(conn, seance.id).await? {
         if let Some(autre) = programme::inscription(conn, id).await? {

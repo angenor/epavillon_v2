@@ -24,21 +24,24 @@ pub struct SpeakerZoomAccess {
     pub join_url: String,
 }
 
-/// La réunion qui diffuse la séance, créée s'il le faut ; aucune pour une
-/// séance qui ne se suit pas en ligne.
+/// La réunion Zoom de la séance : créée s'il le faut pour une séance diffusée,
+/// celle qui existe sinon (webinaire) ; aucune sur Teams.
 pub async fn reunion_de(conn: &mut PgConnection, session_id: Uuid) -> Result<Option<Uuid>> {
     let Some(seance) = programme::seance(conn, session_id).await? else {
         return Ok(None);
     };
-    if !seance.is_streamed || seance.status == "cancelled" {
+    if seance.status == "cancelled" {
         return Ok(None);
     }
-    inscrits::assurer_reunion_du_direct(conn, &seance).await?;
+    if seance.is_streamed {
+        inscrits::assurer_reunion_du_direct(conn, &seance).await?;
+    }
+    // Non diffusée (un webinaire) : la réunion Zoom qui existe déjà, aucune créée.
     let reunion = match programme::journee_de_seance(conn, session_id).await? {
         Some(track_id) => meetings::reunion_active_journee(conn, track_id).await?,
         None => meetings::reunion_active(conn, session_id).await?,
     };
-    Ok(reunion.map(|r| r.id))
+    Ok(reunion.filter(|r| r.est_zoom()).map(|r| r.id))
 }
 
 /// La place de l'intervenant dans la réunion : la sienne si elle vit, reprise

@@ -106,6 +106,12 @@ async fn seance(conn: &mut PgConnection, event: &OutboxEvent) -> Result<()> {
         contracts::programme::SESSION_CREATED
         | contracts::programme::SESSION_PLANNED
         | contracts::programme::SESSION_SCHEDULED => {
+            // Webinaire (12/11) : sa règle par défaut avant de matérialiser.
+            if let Some(event_id) = uuid_de(event, "event_id") {
+                if crate::repo::cross::est_un_webinaire(conn, event_id).await? {
+                    crate::repo::rules::poser_celle_des_webinaires(conn, event_id).await?;
+                }
+            }
             let crees = schedule::materialiser(conn, session_id, None).await?;
             tracing::debug!(%session_id, crees, "rappels matérialisés à la programmation");
         }

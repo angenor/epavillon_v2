@@ -7,7 +7,9 @@ pub mod intervenants;
 pub mod kinds;
 pub mod meetings;
 pub mod poste;
+pub mod presence;
 pub mod streams;
+pub mod teams;
 pub mod webhooks;
 
 use kernel::error::Result;

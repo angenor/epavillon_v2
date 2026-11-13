@@ -69,6 +69,11 @@ pub enum Garde {
     /// l'accès : c'est le geste de l'équipe qui tient l'édition.
     SeanceAdministree { permission: &'static str },
 
+    /// La garde de [`Garde::SeanceAdministree`], sur la séance de la ligne
+    /// d'intervenant visée (`programme.session_speakers`, webinaires) : un
+    /// panéliste n'a pas de dossier où poser sa photo.
+    SeanceDeLaLigne { permission: &'static str },
+
     /// La permission **sur la portée de l'édition de l'envoi**, ET le périmètre
     /// d'administration : les pièces jointes d'un courriel du back-office. Le
     /// dépôt est toujours privé : un fichier joint n'est jamais servi au public.
@@ -192,6 +197,14 @@ const TABLE: &[((&str, &str), Garde)] = &[
         },
     ),
     (
+        // Photo d'un panéliste de webinaire, sur sa ligne de séance (12/11) :
+        // l'équipe qui programme la séance, comme pour la séance elle-même.
+        ("programme", "session_speakers"),
+        Garde::SeanceDeLaLigne {
+            permission: "programme.session.schedule",
+        },
+    ),
+    (
         // Pièces jointes d'un envoi de courriels (28/10). Même droit que l'envoi.
         ("engagement", "mailings"),
         Garde::EnvoiAdministre {
@@ -222,15 +235,25 @@ const TABLE: &[((&str, &str), Garde)] = &[
 /// l'équipe de l'IFDD seule. Une ligne ici **remplace** la garde du couple pour
 /// ce rôle ; un rôle absent d'ici garde celle du couple. Lister sans rôle reste
 /// gardé par le couple : ce que l'on peut changer, on peut le lire.
-const TABLE_PAR_ROLE: &[((&str, &str, &str), Garde)] = &[(
-    // Galerie d'une activité. Même permission que le planificateur qui
-    // modifie la séance, mais sans la porte de l'adhésion : les organisations
-    // n'ajoutent pas de photo, pour l'instant.
-    ("programme", "sessions", "gallery"),
-    Garde::SeanceAdministree {
-        permission: "programme.session.schedule",
-    },
-)];
+const TABLE_PAR_ROLE: &[((&str, &str, &str), Garde)] = &[
+    (
+        // Galerie d'une activité. Même permission que le planificateur qui
+        // modifie la séance, mais sans la porte de l'adhésion : les organisations
+        // n'ajoutent pas de photo, pour l'instant.
+        ("programme", "sessions", "gallery"),
+        Garde::SeanceAdministree {
+            permission: "programme.session.schedule",
+        },
+    ),
+    (
+        // Vidéo d'une séance de webinaire, lue comme replay (12/11) : l'équipe
+        // seule, l'organisation qui anime n'y dépose rien.
+        ("programme", "sessions", "video"),
+        Garde::SeanceAdministree {
+            permission: "programme.session.schedule",
+        },
+    ),
+];
 
 impl Garde {
     /// Les types que la garde admet seule, sans rôle. `None` : c'est la ligne de
@@ -299,6 +322,7 @@ mod tests {
             ("programme", "proposals"),
             ("programme", "sessions"),
             ("programme", "proposal_speakers"),
+            ("programme", "session_speakers"),
             ("identity", "people"),
             ("content", "highlights"),
             ("publication", "articles"),
@@ -399,6 +423,24 @@ mod tests {
             garde_pour("identity", "people"),
             Some(Garde::PersonneElleMeme { .. })
         ));
+    }
+
+    /// La photo d'un panéliste et la vidéo d'une séance de webinaire sont le
+    /// geste de l'équipe qui programme, sans la porte de l'adhésion.
+    #[test]
+    fn panelistes_et_video_de_seance_sont_gardes_par_la_programmation() {
+        assert_eq!(
+            garde_pour_role("programme", "session_speakers", Some("avatar")),
+            Some(Garde::SeanceDeLaLigne {
+                permission: "programme.session.schedule",
+            })
+        );
+        assert_eq!(
+            garde_pour_role("programme", "sessions", Some("video")),
+            Some(Garde::SeanceAdministree {
+                permission: "programme.session.schedule",
+            })
+        );
     }
 
     /// Chaque garde de rôle s'appuie sur un couple déclaré : sinon, le test qui

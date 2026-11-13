@@ -87,7 +87,10 @@ pub async fn traiter(conn: &mut PgConnection, id: Uuid) -> Result<()> {
             true
         }
         "meeting.ended" => {
-            webhooks::terminer(conn, meeting_id, instant(&objet["end_time"])).await?;
+            let fin = instant(&objet["end_time"]);
+            webhooks::terminer(conn, meeting_id, fin).await?;
+            // Webinaire : ses passages sont relus une fois les sorties arrivées.
+            crate::jobs::presence::poser(conn, meeting_id, fin).await?;
             true
         }
         "meeting.participant_joined" => {
