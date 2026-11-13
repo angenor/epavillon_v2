@@ -49,3 +49,22 @@ Demande du 12/11/2026 : équivalent propre des « webinaires PACO » de la v1 (`
 
 ## Avancement
 - 12/11 : maquettes validées ; plan ci-dessus ; lot 0 (modèle, rôle, contrat) lancé.
+- 13/11 : quatre lots commités (modèle, live/engagement/media, event/programme/analytics/API, site et back-office), puis assemblage (journal du 13/11).
+
+### Ce qui marche (essai complet du 13/11, base jetable, Zoom coupé)
+- Création au back-office d'un cycle Teams « passerelle » (5 séances posées par le consommateur `event.webinar.scheduled`) et d'une réunion ponctuelle Zoom ; contenu d'une séance (titre, sous-titre, contexte, objectif, public) ; publication du webinaire.
+- Pages publiques `/webinaires`, cycle, séance ; inscription en fenêtre (compte connecté, questions de profil, accord d'enregistrement) ; une adresse de ponctuel sous `/webinaires/{slug}` rend « Cycle introuvable », voulu.
+- `/`, `/programmations`, `/events/public`, `/events`, `/admin/events` et `/schedule` sans édition n'ont aucun webinaire ; `/events/{slug}` reste lisible.
+- Renvoi à un inscrit (`link` : lien personnel neuf ; `replay` : avis à la personne seule, sans effet tant que le replay n'est pas en ligne).
+- Rappels, annulation, déplacement, avis de régie : liens `/webinaires/{cycle}/{séance}` (`/en/webinars/…` dans les courriels anglais).
+- Panélistes d'une séance Zoom de webinaire : place Zoom donnée par le balayage de la veille.
+- Contrat engendré : zéro route en attente ; 375 px sans défilement horizontal (liste, cycle, séance, back-office).
+
+### Ce qui reste
+- **Haute** : migration `ops/migrations/2026-11-12-webinaires.sql` à jouer en production avec la mise en ligne ; puis allumer `webinars.enabled` **avec `rollout_percent = 100`** (sans lui, le drapeau reste éteint pour le site).
+- **Moyenne** : Zoom jamais appelé dans l'essai (identifiants coupés) : création de réunion par séance, lien personnel, présence par webhooks à éprouver sur le compte réel (quota de 100 par jour et par hôte partagé avec la COP sans `live.zoom.webinar_host_user`).
+- **Moyenne** : réunion ponctuelle, onglet Contenu : deux barres d'enregistrement (séance, réglages). Enregistrer l'une recharge l'autre et perd ses changements non enregistrés (vécu : « Publié » coché puis perdu).
+- **Basse** : questions de profil obligatoires dans le formulaire semé (`webinar_default`), alors que l'interrupteur du cycle les dit « facultatives pour la personne » ; à trancher (un « Je préfère ne pas répondre » existe pour le genre seulement).
+- **Basse** : fenêtre d'inscription titrée « S'inscrire à l'activité » ; fil d'Ariane « Webinaires / Webinaires » sur la page d'un cycle ; « À propos du cycle » ne reprend que le titre sans description.
+- **Basse** : format réel du rapport de présence Teams à confirmer sur un vrai fichier ; portée « report:read » Zoom non vérifiée (`live.zoom.attendance_report` semé éteint).
+- Bascule `/paco` (Apache) vers `/webinaires/paco` le moment venu ; pas de reprise des données v1.
