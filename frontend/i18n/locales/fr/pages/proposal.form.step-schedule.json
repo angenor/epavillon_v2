@@ -11,7 +11,7 @@
   },
   "duration": {
     "label": "Durée",
-    "hint": "Temps total, échanges avec la salle compris. De {min} à {max} minutes pour cet appel.",
+    "hint": "Temps total, échanges avec la salle compris.",
     "placeholder": "Choisir une durée",
     "value": "{minutes} minutes",
     "default": "durée habituelle du pavillon"

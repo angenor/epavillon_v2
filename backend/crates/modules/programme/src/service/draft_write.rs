@@ -495,7 +495,7 @@ fn composer(
     }
 
     let format = format_admis(brouillon, regles)?;
-    let duree = duree_admise(brouillon, regles)?;
+    let duree = duree_admise(brouillon)?;
     let creneau = creneau_admis(brouillon, regles, duree)?;
 
     Ok(ChampsDuDossier {
@@ -583,24 +583,22 @@ fn format_admis(brouillon: &ProposalDraft, regles: &ReglesDeLAppel) -> Result<St
     }
 }
 
-/// Plancher de toute activité, quelle que soit la borne basse de l'appel : le
-/// 06/11, « COP Bike Ride » ne se corrigeait plus sous les 45 minutes de la
-/// CdP31. Le formulaire garde les bornes de l'appel, la vérification celle-ci.
+/// Plus aucune borne d'appel (13/11, demande du commanditaire : une activité
+/// réglée à plus de 150 minutes ne pouvait plus corriger sa description). Ne
+/// restent que les bornes de la colonne `duration_minutes`, pour qu'un refus de
+/// la base arrive avec un message.
 const DUREE_MINIMALE: i16 = 10;
+const DUREE_MAXIMALE: i16 = 600;
 
-/// La durée tient entre `DUREE_MINIMALE` et la borne haute **de l'appel**.
-fn duree_admise(brouillon: &ProposalDraft, regles: &ReglesDeLAppel) -> Result<Option<i16>> {
+fn duree_admise(brouillon: &ProposalDraft) -> Result<Option<i16>> {
     let Some(duree) = brouillon.duration_minutes else {
         return Ok(None);
     };
 
-    if duree < DUREE_MINIMALE || duree > regles.max_duration_minutes {
+    if !(DUREE_MINIMALE..=DUREE_MAXIMALE).contains(&duree) {
         return Err(ApiError::with_message(
             ErrorCode::ValidationFailed,
-            format!(
-                "La durée doit être comprise entre {} et {} minutes.",
-                DUREE_MINIMALE, regles.max_duration_minutes
-            ),
+            "La durée doit être d'au moins 10 minutes et d'au plus 10 heures.",
         )
         .field("duration_minutes"));
     }

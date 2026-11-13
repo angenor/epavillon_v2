@@ -34,9 +34,8 @@ import type { SelectOption } from '~/types/ui'
  * la saisie ne demandera que de retirer `readonly`.
  *
  * CRÉNEAU ET DURÉE SONT OBLIGATOIRES depuis le 17/08 (arbitrage du
- * commanditaire), et les bornes viennent de l'APPEL : durée entre
- * `min_duration_minutes` et `max_duration_minutes`, activité comprise entre
- * `daily_start_time` et `daily_end_time`. Ces quatre colonnes ont été ajoutées au
+ * commanditaire). La durée n'a plus de borne d'appel (13/11) ; l'activité reste
+ * comprise entre `daily_start_time` et `daily_end_time` de l'appel. Ces quatre colonnes ont été ajoutées au
  * modèle le même jour ; les écrire en dur ici aurait figé « 9 h – 17 h » pour
  * toutes les éditions à venir, y compris celles qui n'ont pas de stand.
  *
@@ -90,23 +89,14 @@ const editionRange = computed(() =>
 // ---------------------------------------------------------------------------
 
 /**
- * LES DURÉES PROPOSÉES SORTENT DE L'APPEL, pas d'une liste écrite ici :
- * `min_duration_minutes` et `max_duration_minutes` sont des colonnes depuis le
- * 17/08. On égrène des quarts d'heure entre les deux bornes — un pas de quinze
- * minutes est celui d'une grille de programmation, et il évite le champ libre où
- * l'on saisit « 1h37 ».
+ * Quarts d'heure jusqu'à quatre heures, puis heures pleines jusqu'à dix : plus
+ * aucune borne d'appel depuis le 13/11. Le pas évite le champ libre où l'on
+ * saisit « 1h37 ».
  */
 const durationOptions = computed<SelectOption[]>(() => {
   const values: number[] = []
-  for (
-    let minutes = props.call.min_duration_minutes;
-    minutes <= props.call.max_duration_minutes;
-    minutes += 15
-  ) {
-    values.push(minutes)
-  }
-  // La borne haute tombe rarement sur un quart d'heure du pas : on l'ajoute.
-  if (!values.includes(props.call.max_duration_minutes)) values.push(props.call.max_duration_minutes)
+  for (let minutes = 15; minutes <= 240; minutes += 15) values.push(minutes)
+  for (let minutes = 300; minutes <= 600; minutes += 60) values.push(minutes)
   // Une durée reprise d'un brouillon plus ancien doit rester sélectionnable,
   // même si l'appel a resserré ses bornes depuis.
   if (draft.value.duration_minutes && !values.includes(draft.value.duration_minutes)) {
@@ -179,10 +169,7 @@ const endLabel = computed(() => {
         :options="durationOptions"
         :label="t('proposal.form.step-schedule.duration.label')"
         required
-        :hint="t('proposal.form.step-schedule.duration.hint', {
-          min: props.call.min_duration_minutes,
-          max: props.call.max_duration_minutes,
-        })"
+        :hint="t('proposal.form.step-schedule.duration.hint')"
         :error="errorOf('duration_minutes')"
         :placeholder="t('proposal.form.step-schedule.duration.placeholder')"
         @update:model-value="draft.duration_minutes = Number($event)"

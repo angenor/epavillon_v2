@@ -159,8 +159,9 @@ export function draftDocumentOf(entry: ProposalDocumentEntry, index: number): Dr
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-/** Plancher de toute activité, même sous la borne basse de l'appel (miroir de l'API). */
+/** Bornes de la colonne, miroir de l'API : plus aucune borne d'appel depuis le 13/11. */
 const MIN_DURATION_MINUTES = 10
+const MAX_DURATION_MINUTES = 600
 
 /**
  * Le TEXTE d'un fragment de texte riche, balisage retiré.
@@ -468,9 +469,6 @@ function validateSchedule(
 ): DraftIssue[] {
   const issues: DraftIssue[] = []
 
-  // La borne haute vient de l'appel ; la basse est `MIN_DURATION_MINUTES`, comme
-  // côté API : le formulaire propose les durées de l'appel, la vérification
-  // accepte plus court (« COP Bike Ride », 06/11).
   if (draft.duration_minutes === null) {
     issues.push({
       step: 'schedule',
@@ -480,14 +478,14 @@ function validateSchedule(
     })
   } else if (
     draft.duration_minutes < MIN_DURATION_MINUTES ||
-    draft.duration_minutes > call.max_duration_minutes
+    draft.duration_minutes > MAX_DURATION_MINUTES
   ) {
     issues.push({
       step: 'schedule',
       field: 'duration_minutes',
       severity: 'error',
       messageKey: 'proposal.form.step-schedule.errors.durationRange',
-      params: { min: MIN_DURATION_MINUTES, max: call.max_duration_minutes },
+      params: { min: MIN_DURATION_MINUTES, max: MAX_DURATION_MINUTES },
     })
   }
 

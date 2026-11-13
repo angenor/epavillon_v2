@@ -11,7 +11,7 @@
   },
   "duration": {
     "label": "Duration",
-    "hint": "Total time, including discussion with the audience. Between {min} and {max} minutes for this call.",
+    "hint": "Total time, including discussion with the audience.",
     "placeholder": "Choose a duration",
     "value": "{minutes} minutes",
     "default": "the pavilion's usual duration"
