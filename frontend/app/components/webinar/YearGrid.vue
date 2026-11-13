@@ -24,7 +24,7 @@ const localePath = useLocalePath()
 const months = computed(() =>
   yearGrid(props.timeline, props.year).map((item, month) => {
     const label = new Intl.DateTimeFormat(intlLocale.value, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(Number(props.year), month, 15)))
-    if (!item) return { key: month, label, item: null, kind: 'off' as const, to: null, day: '' }
+    if (!item) return { key: month, label, item: null, kind: 'off' as const, to: null, day: '', short: '' }
     const kind = item.slug === props.nextSlug ? ('next' as const) : item.has_replay ? ('past' as const) : ('later' as const)
     return {
       key: month,
@@ -33,6 +33,8 @@ const months = computed(() =>
       kind,
       to: item.slug ? localePath({ name: 'webinar-cycle-session', params: { cycle: props.cycleSlug, session: item.slug } }) : null,
       day: new Intl.DateTimeFormat(intlLocale.value, { day: 'numeric', timeZone: item.timezone }).format(new Date(item.starts_at)),
+      // Une occurrence prévue n'a pas de titre : « Séance n° 2 » plutôt que le nom du cycle.
+      short: item.session_id ? tr(item.short_title) : t('webinar.strip.planned', { n: timelineRank(props.timeline, item) }),
     }
   }),
 )
@@ -62,8 +64,8 @@ const tone = {
           <b class="font-condensed text-[1.35rem] leading-none font-bold sm:text-[1.6rem]" :class="month.kind === 'past' ? 'text-text-on-inverse' : month.kind === 'next' ? '' : 'text-heading'">
             {{ month.day || ' ' }}
           </b>
-          <span class="line-clamp-2 max-sm:hidden">{{ month.item ? tr(month.item.short_title) : t('webinar.cycle.noSession') }}</span>
-          <span v-if="month.item" class="sr-only">{{ tr(month.item.title) }}</span>
+          <span class="line-clamp-2 max-sm:hidden">{{ month.item ? month.short : t('webinar.cycle.noSession') }}</span>
+          <span v-if="month.item && month.item.session_id" class="sr-only">{{ tr(month.item.title) }}</span>
         </component>
       </li>
     </ol>

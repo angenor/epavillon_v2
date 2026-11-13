@@ -42,6 +42,8 @@ interface Props {
   /** La séance ; vide pour une journée. */
   sessionId?: string
   sessionTitle?: string
+  /** Titre de la fenêtre ; « S'inscrire à l'activité » par défaut. */
+  dialogTitle?: string
   open: boolean
   /** Fuseau de l'édition, pour dater une ouverture ou une clôture ; à défaut, celui du navigateur. */
   timezone?: TimeZoneName
@@ -51,7 +53,7 @@ interface Props {
   via?: string | null
 }
 
-const props = withDefaults(defineProps<Props>(), { sessionId: '', sessionTitle: '', timezone: undefined, timezoneLabel: undefined, day: null, via: null })
+const props = withDefaults(defineProps<Props>(), { sessionId: '', sessionTitle: '', dialogTitle: '', timezone: undefined, timezoneLabel: undefined, day: null, via: null })
 const emit = defineEmits<{
   'update:open': [value: boolean]
   done: [result: RegistrationResult, asGuest: boolean]
@@ -463,7 +465,7 @@ const outcome = computed<Outcome | null>(() => {
 <template>
   <UiModal
     :open="open"
-    :title="props.day ? dayTitle : k('title')"
+    :title="props.day ? dayTitle : props.dialogTitle || k('title')"
     :kicker="props.day ? k(editing ? 'day.kickerEdit' : 'day.kicker') : undefined"
     :description="props.day ? dayWhen : sessionTitle"
     :description-lines="props.day ? undefined : 2"

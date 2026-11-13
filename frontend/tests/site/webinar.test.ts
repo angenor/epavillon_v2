@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { WebinarReplayCard } from '../../app/types/webinar.ts'
-import { bentoSpans, filterReplays, foldSearch, monthlyPauses, replayYears, themeIcons, webinarRoomOpen, webinarStateAt, yearGrid } from '../../app/utils/webinar.ts'
+import { bentoSpans, filterReplays, foldSearch, monthlyPauses, replayYears, themeIcons, timelineRank, webinarRoomOpen, webinarStateAt, yearGrid } from '../../app/utils/webinar.ts'
 
 const session = { starts_at: '2026-11-26T14:00:00Z', ends_at: '2026-11-26T15:30:00Z', timezone: 'UTC' }
 
@@ -82,4 +82,14 @@ test('un pictogramme par thème, sans doublon', () => {
   ])
   assert.equal(new Set(icons).size, icons.length)
   assert.equal(icons[0], 'coins')
+})
+
+test("une occurrence prévue prend son rang dans le cycle, une séance numérotée garde le sien", () => {
+  const item = (series_number: number | null, starts_at: string) => ({
+    session_id: null, slug: null, short_title: { fr: 'Cycle' }, title: { fr: 'Cycle' },
+    starts_at, ends_at: starts_at, timezone: 'UTC', series_number, has_replay: false,
+  })
+  const timeline = [item(7, '2026-11-26T09:00:00Z'), item(null, '2026-12-31T09:00:00Z')]
+  assert.equal(timelineRank(timeline, timeline[0]!), 7)
+  assert.equal(timelineRank(timeline, timeline[1]!), 2)
 })

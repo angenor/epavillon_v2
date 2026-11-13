@@ -1,4 +1,5 @@
 {
+  "registerDialog": "Register for the webinar",
   "time": {
     "gmt": "GMT",
     "to": "to",
@@ -60,6 +61,7 @@
     "bar": "Session registration"
   },
   "strip": {
+    "planned": "Session {n}",
     "label": "Sessions of the {cycle} series",
     "upcoming": "upcoming",
     "previous": "Earlier sessions",

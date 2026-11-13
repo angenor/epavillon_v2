@@ -192,6 +192,7 @@ function downloadCalendar(): void {
         v-model:open="dialogOpen"
         :session-id="session.id"
         :session-title="tr(session.title)"
+        :dialog-title="t('webinar.registerDialog')"
         :timezone="session.timezone"
         :timezone-label="zoneName(session.timezone)"
         :via="props.via"

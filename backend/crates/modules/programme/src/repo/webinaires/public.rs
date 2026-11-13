@@ -147,7 +147,9 @@ pub async fn cycle<'e>(executor: impl PgExecutor<'e>, event_id: Uuid) -> Result<
            SELECT jsonb_build_object(
                'cycle', jsonb_build_object(
                    'event_id', e.id, 'slug', e.slug, 'title', e.title, 'color', NULL,
-                   'tagline', w.subtitle, 'about', e.description,
+                   -- Nulle tant qu'elle ne fait que reprendre le titre (création) : le site masque le bloc.
+                   'tagline', w.subtitle,
+                   'about', CASE WHEN e.description::jsonb <> e.title::jsonb THEN e.description END,
                    'banner', media.attached_image('event', 'events', e.id, 'banner'),
                    'recurrence', CASE WHEN w.recurrence_kind = 'dates' THEN NULL ELSE jsonb_build_object(
                        'frequency', CASE WHEN w.recurrence_kind = 'weekly' THEN 'weekly' ELSE 'monthly' END,

@@ -179,3 +179,11 @@ export function audienceIcon(audience: string): string {
   const folded = foldSearch(audience)
   return AUDIENCE_ICONS.find(([pattern]) => pattern.test(folded))?.[1] ?? 'users'
 }
+
+/**
+ * Le rang d'une séance dans la frise : son numéro dans la série s'il est posé,
+ * sa place dans le cycle sinon. Une occurrence prévue n'a pas encore de titre.
+ */
+export function timelineRank(timeline: WebinarTimelineItem[], item: WebinarTimelineItem): number {
+  return item.series_number ?? timeline.indexOf(item) + 1
+}

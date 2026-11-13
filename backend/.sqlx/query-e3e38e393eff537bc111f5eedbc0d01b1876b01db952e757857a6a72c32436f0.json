@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE event.events\n              SET title = COALESCE($2::jsonb, title::jsonb),\n                  -- Une description qui ne fait que reprendre le titre le suit.\n                  description = CASE WHEN description::jsonb = title::jsonb\n                                     THEN COALESCE($2::jsonb, description::jsonb)\n                                     ELSE description::jsonb END,\n                  slug = COALESCE($3, slug::text),\n                  status = COALESCE($4::text::event.event_status, status),\n                  participation_mode = COALESCE($5::text::event.participation_mode, participation_mode)\n            WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e3e38e393eff537bc111f5eedbc0d01b1876b01db952e757857a6a72c32436f0"
+}

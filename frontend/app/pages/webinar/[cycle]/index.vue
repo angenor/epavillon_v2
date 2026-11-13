@@ -93,7 +93,7 @@ useHead(() => ({
     </div>
 
     <template v-else>
-      <UiMediaBanner :image="page.cycle.banner" :back-to="listTo" :back-label="t('webinar.list.title')" :trail="t('webinar.list.title')" class="lg:pb-34!">
+      <UiMediaBanner :image="page.cycle.banner" :back-to="listTo" :back-label="t('webinar.list.title')" class="lg:pb-34!">
         <div class="mt-5 flex flex-wrap gap-2">
           <UiBannerPill><UiIcon name="refresh" size="0.9375rem" :stroke-width="2" />{{ k('tag') }}</UiBannerPill>
           <UiBannerPill><UiIcon name="video" size="0.9375rem" :stroke-width="2" />{{ t('webinar.ticket.platform', { platform: platformName(page.cycle.platform.provider) }) }}</UiBannerPill>

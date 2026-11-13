@@ -347,6 +347,10 @@ pub async fn modifier_edition(
     sqlx::query!(
         r#"UPDATE event.events
               SET title = COALESCE($2::jsonb, title::jsonb),
+                  -- Une description qui ne fait que reprendre le titre le suit.
+                  description = CASE WHEN description::jsonb = title::jsonb
+                                     THEN COALESCE($2::jsonb, description::jsonb)
+                                     ELSE description::jsonb END,
                   slug = COALESCE($3, slug::text),
                   status = COALESCE($4::text::event.event_status, status),
                   participation_mode = COALESCE($5::text::event.participation_mode, participation_mode)

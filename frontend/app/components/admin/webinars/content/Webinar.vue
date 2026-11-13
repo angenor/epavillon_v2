@@ -63,7 +63,17 @@ const fromDetail = (d: WebinarDetail): Draft => clone<Draft>({
 
 const base = computed(() => fromDetail(props.detail))
 const draft = ref<Draft>(fromDetail(props.detail))
-watch(() => props.detail, (next) => (draft.value = fromDetail(next)))
+// Rechargé parce qu'une AUTRE barre a enregistré (ponctuel : contenu de la séance) :
+// un champ changé ici et pas encore enregistré garde sa valeur, les autres suivent.
+watch(
+  () => props.detail,
+  (next, previous) => {
+    const before = fromDetail(previous)
+    const fresh = fromDetail(next)
+    const kept = (Object.keys(fresh) as (keyof Draft)[]).filter((key) => JSON.stringify(draft.value[key]) !== JSON.stringify(before[key]))
+    draft.value = { ...fresh, ...Object.fromEntries(kept.map((key) => [key, draft.value[key]])) }
+  },
+)
 
 const has = (part: Part): boolean => props.parts.includes(part)
 const changed = computed(() =>

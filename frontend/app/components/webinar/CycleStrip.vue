@@ -19,7 +19,10 @@ const props = defineProps<Props>()
 
 const { t } = useI18n()
 const { tr } = useI18nText()
-const { date } = useDateTime()
+const { date, intlLocale } = useDateTime()
+// Une occurrence prévue n'a pas de titre : sa date courte (« 31 déc. ») plutôt que le nom du cycle.
+const shortDay = (item: WebinarTimelineItem): string =>
+  new Intl.DateTimeFormat(intlLocale.value, { day: 'numeric', month: 'short', timeZone: item.timezone }).format(new Date(item.starts_at))
 const localePath = useLocalePath()
 
 const NuxtLink = resolveComponent('NuxtLink')
@@ -34,12 +37,13 @@ const entries = computed(() => {
     year = itemYear
     const isCurrent = item.slug === props.current
     const future = props.now === null ? !item.has_replay : Date.parse(item.ends_at) > props.now
-    const label = `${tr(item.title)}, ${date(item.starts_at, item.timezone)}${future && !isCurrent ? `, ${t('webinar.strip.upcoming')}` : ''}`
+    const planned = item.session_id === null
+    const label = `${planned ? '' : `${tr(item.title)}, `}${date(item.starts_at, item.timezone)}${future && !isCurrent ? `, ${t('webinar.strip.upcoming')}` : ''}`
     return {
       key: item.session_id ?? item.starts_at,
       separator,
       to: item.slug ? localePath({ name: 'webinar-cycle-session', params: { cycle: props.cycle.slug, session: item.slug } }) : null,
-      short: tr(item.short_title),
+      short: planned ? shortDay(item) : tr(item.short_title),
       label,
       isCurrent,
       future,

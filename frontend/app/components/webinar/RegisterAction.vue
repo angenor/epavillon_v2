@@ -42,6 +42,7 @@ const external = computed(() =>
         v-model:open="open"
         :session-id="props.card.session_id"
         :session-title="tr(props.card.title)"
+        :dialog-title="t('webinar.registerDialog')"
         :timezone="props.card.timezone"
         :timezone-label="zoneName(props.card.timezone)"
         :via="via"

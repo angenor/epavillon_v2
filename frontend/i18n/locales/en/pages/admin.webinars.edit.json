@@ -161,7 +161,7 @@
     "waitlistHint": "Once seats run out, people join a waiting list and move up automatically when a seat frees up.",
     "always": "Always asked: first name, last name, email, country of residence, organisation, and consent to the recording. An ePavillon account prefills what is known.",
     "profile": "Profile questions",
-    "profileHint": "Gender, age range, employment status. Optional for the person; they feed the statistics.",
+    "profileHint": "Gender, age range, professional status: required to register, they feed the webinar statistics.",
     "replayTitle": "Replay",
     "replayCycle": "Publish the replay after each session",
     "replayStandalone": "Publish the replay after the meeting",

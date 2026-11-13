@@ -161,7 +161,7 @@
     "waitlistHint": "Au-delà des places, les personnes s'inscrivent en attente et montent d'elles-mêmes si une place se libère.",
     "always": "Toujours demandés : prénom, nom, courriel, pays de résidence, organisation, et l'accord pour l'enregistrement. Un compte du ePavillon préremplit ce qui est connu.",
     "profile": "Questions de profil",
-    "profileHint": "Genre, tranche d'âge, situation professionnelle. Facultatives pour la personne ; elles nourrissent les statistiques.",
+    "profileHint": "Genre, tranche d'âge, statut professionnel : obligatoires à l'inscription, ils nourrissent les statistiques du webinaire.",
     "replayTitle": "Replay",
     "replayCycle": "Publier le replay après chaque séance",
     "replayStandalone": "Publier le replay après la réunion",
