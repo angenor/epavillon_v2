@@ -18,6 +18,22 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000)
 }
 
+/**
+ * Le jour où s'ouvre le programme : celui de l'adresse s'il porte des
+ * activités ; pendant la conférence, aujourd'hui ou le prochain jour qui en
+ * porte (15/11 : le calendrier restait sur la semaine 1 en pleine semaine 2) ;
+ * sinon le premier jour.
+ */
+export function openingDay(days: readonly IsoDate[], requested: IsoDate | null, today: IsoDate | null): IsoDate | null {
+  if (requested && days.includes(requested)) return requested
+  const first = days[0] ?? null
+  const last = days.at(-1) ?? null
+  if (today && first && last && today > first && today <= last) {
+    return days.find((day) => day >= today) ?? first
+  }
+  return first
+}
+
 /** Le lundi de la semaine qui contient ce jour. */
 export function weekStart(day: IsoDate): IsoDate {
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addDays, calendarDays, hourRange, layoutDay, restDayOf, spanOf, weekBreaks, weekStart, type SessionSpan } from '../../app/utils/programme-week.ts'
+import { addDays, calendarDays, hourRange, layoutDay, openingDay, restDayOf, spanOf, weekBreaks, weekStart, type SessionSpan } from '../../app/utils/programme-week.ts'
 import type { PublicScheduleRow } from '../../app/types/views.ts'
 
 const seance = (starts_at: string, ends_at: string) => ({ starts_at, ends_at }) as PublicScheduleRow
@@ -58,4 +58,16 @@ test('aucun jour de repos hors du programme', () => {
 
 test('un trait précède la première colonne de chaque semaine', () => {
   assert.deepEqual([...weekBreaks(calendarDays(cdp31, '2026-11-15'))], [1, 5])
+})
+
+test('openingDay : le jour demandé, sinon aujourd’hui pendant la conférence, sinon le premier', () => {
+  const days = ['2026-11-09', '2026-11-10', '2026-11-16', '2026-11-17']
+  assert.equal(openingDay(days, '2026-11-10', '2026-11-16'), '2026-11-10')
+  assert.equal(openingDay(days, '2026-11-12', '2026-11-16'), '2026-11-16')
+  assert.equal(openingDay(days, null, '2026-11-15'), '2026-11-16')
+  assert.equal(openingDay(days, null, '2026-11-17'), '2026-11-17')
+  assert.equal(openingDay(days, null, '2026-11-01'), '2026-11-09')
+  assert.equal(openingDay(days, null, '2026-11-30'), '2026-11-09')
+  assert.equal(openingDay(days, null, null), '2026-11-09')
+  assert.equal(openingDay([], null, '2026-11-16'), null)
 })

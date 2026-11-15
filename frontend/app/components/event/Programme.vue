@@ -136,11 +136,13 @@ const sideDays = computed(() =>
 
 const programmeDays = computed(() => [...new Set([...data.value.schedule.map(dayOf), ...sideDays.value])].sort())
 
-/** Le jour ouvert : celui de l'URL s'il porte des activités, sinon le premier. */
-const selectedDay = computed<IsoDate>(() => {
-  const days = programmeDays.value
-  return day.value && days.includes(day.value) ? day.value : (days[0] ?? dayKeyInZone(selectedEdition.value.starts_at, timezone.value))
-})
+// L'horloge ne vit que dans le navigateur : l'heure du rendu serveur serait périmée à l'hydratation.
+const today = ref<IsoDate | null>(null)
+
+/** Le jour ouvert : celui de l'URL, sinon aujourd'hui pendant la conférence, sinon le premier (`openingDay`). */
+const selectedDay = computed<IsoDate>(
+  () => openingDay(programmeDays.value, day.value ?? null, today.value) ?? dayKeyInZone(selectedEdition.value.starts_at, timezone.value),
+)
 
 /** Le nom d'une journée retrouve toutes ses activités : chercher « finance durable » montre son bloc. */
 function matches(session: PublicScheduleRow): boolean {
@@ -156,8 +158,6 @@ function matchesTrack(track: PublicScheduleTrack): boolean {
   return foldText([tr(track.title), track.venue_name ? tr(track.venue_name) : ''].join(' ')).includes(needle)
 }
 
-// L'horloge ne vit que dans le navigateur : l'heure du rendu serveur serait périmée à l'hydratation.
-const today = ref<IsoDate | null>(null)
 let clock: ReturnType<typeof setInterval> | undefined
 
 function tick(): void {
