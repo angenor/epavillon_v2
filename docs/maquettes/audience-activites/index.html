@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audience des activités</title>
+<link rel="stylesheet" href="../journees-speciales/commun/jetons.css">
+<link rel="stylesheet" href="../journees-speciales/commun/base.css">
+<style>
+  body { background: var(--color-surface); }
+  .page { max-width: 1180px; margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-16); }
+  .note { max-width: 80ch; margin: 0 0 var(--space-8); padding: var(--space-3) var(--space-4); border-left: 4px solid var(--color-info); background: var(--color-info-surface); font-size: var(--font-size-sm); line-height: 1.6; }
+  .note p { margin: 0 0 var(--space-2); }
+  .note p:last-child { margin: 0; }
+  .lbl { display: block; margin: var(--space-12) 0 var(--space-3); font-size: var(--font-size-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); }
+
+  .bloc { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface-raised); padding: var(--space-6); }
+  @media (max-width: 640px) { .bloc { padding: var(--space-4); } }
+
+  header.tete h1 { margin: 0; font-size: var(--font-size-2xl); }
+  header.tete p { margin: 2px 0 var(--space-5); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+
+  nav.onglets { display: flex; gap: var(--space-1); border-bottom: 1px solid var(--color-border); margin-bottom: var(--space-6); overflow-x: auto; }
+  nav.onglets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border-bottom: 3px solid transparent; color: var(--color-text-secondary); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  nav.onglets a[aria-current] { border-bottom-color: var(--color-accent); color: var(--color-text); }
+
+  .barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-5); }
+  .barre select, .barre input { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text); font: inherit; font-size: var(--font-size-sm); }
+  .barre input { flex: 1 1 220px; }
+  .bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-raised); color: var(--color-text); font-weight: 600; font-size: var(--font-size-sm); cursor: pointer; }
+  .barre .bouton { margin-left: auto; }
+
+  .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+  @media (max-width: 900px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fait { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+  .fait span { display: block; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+  .fait b { display: block; margin-top: 2px; font-size: var(--font-size-2xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fait em { font-style: normal; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+  .precision { margin: 0 0 var(--space-8); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+  h2 { margin: 0 0 var(--space-3); font-size: var(--font-size-lg); }
+  .tableau { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; border: 1px solid var(--color-border); font-size: var(--font-size-sm); }
+  th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border-strong); background: var(--color-surface-sunken); text-align: left; font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-secondary); white-space: nowrap; }
+  th.n, td.n { text-align: right; }
+  th.tri::after { content: " ↓"; color: var(--color-accent); }
+  td { padding: var(--space-3); border-bottom: 1px solid var(--color-border-subtle); vertical-align: top; font-variant-numeric: tabular-nums; }
+  td small { display: block; color: var(--color-text-muted); }
+  td a { color: var(--color-text-link); font-weight: 600; text-decoration: none; }
+  td.n b { font-size: var(--font-size-base); }
+  tfoot td { border-top: 1px solid var(--color-border-strong); border-bottom: 0; background: var(--color-surface-sunken); font-weight: 700; }
+  .muet { color: var(--color-text-muted); }
+  .part { display: flex; align-items: center; gap: var(--space-2); min-width: 140px; }
+  .part i { display: block; height: 8px; border-radius: var(--radius-full); background: var(--color-accent-solid); }
+  .part span { font-size: var(--font-size-xs); color: var(--color-text-secondary); white-space: nowrap; }
+  tr.ouvert td { background: var(--color-surface-selected); }
+
+  /* Détail d'une activité : la courbe cumulée, puis les jours. */
+  .detail-tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
+  .detail-tete h2 { margin: 2px 0 0; font-size: var(--font-size-xl); max-width: 60ch; }
+  .detail-tete .ref { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+  .detail-tete a { color: var(--color-text-link); font-weight: 600; font-size: var(--font-size-sm); }
+  .deux { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .courbe { max-width: 760px; }
+  .courbe h3, .jours h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-base); }
+  .courbe svg { width: 100%; height: auto; display: block; }
+  .courbe .grille { stroke: var(--color-border-subtle); stroke-width: 1; }
+  .courbe .axe { fill: var(--color-text-muted); font-size: 11px; }
+  .courbe .vues { fill: none; stroke: var(--color-accent-solid); stroke-width: 2.5; }
+  .courbe .visiteurs { fill: none; stroke: var(--color-text-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+  .courbe .pt-vues { fill: var(--color-accent-solid); }
+  .courbe .pt-visiteurs { fill: var(--color-text-secondary); }
+  .courbe .etq { font-size: 12px; font-weight: 700; }
+  .courbe .etq-vues { fill: var(--color-accent); }
+  .courbe .etq-visiteurs { fill: var(--color-text-secondary); }
+
+  /* Téléphone : chaque activité devient une carte, chiffres côte à côte. */
+  .telephone { width: 375px; max-width: 100%; border: 1px solid var(--color-border-strong); border-radius: 28px; padding: var(--space-4); background: var(--color-surface); }
+  .telephone h2 { font-size: var(--font-size-base); }
+  .telephone .fait b { font-size: var(--font-size-xl); }
+  .telephone .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carte { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .carte a { display: block; color: var(--color-text-link); font-weight: 600; text-decoration: none; }
+  .carte small { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+  .carte .nb { display: flex; gap: var(--space-5); margin-top: var(--space-2); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+  .carte .nb b { font-size: var(--font-size-base); }
+
+  .vide { padding: var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; color: var(--color-text-secondary); }
+  .vide b { display: block; margin-bottom: var(--space-1); color: var(--color-text); font-size: var(--font-size-base); }
+  .cote { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  @media (max-width: 820px) { .cote { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="note">
+    <p><b>Ce que la maquette montre.</b> Un nouvel onglet « Audience » dans la fiche d'une édition, au back-office. Pour chaque activité de la programmation : le nombre de vues et le nombre de visiteurs distincts, cumulés depuis le début du comptage, et le total de toutes les activités.</p>
+    <p><b>Ce qui est compté.</b> Chaque ouverture de la page publique d'une activité, sa page de direct comprise. Les robots ne sont pas comptés. Rien avant la mise en ligne du comptage : les visites passées sont perdues.</p>
+    <p><b>Visiteurs distincts.</b> Un même navigateur ne compte qu'une fois par jour pour une activité, même s'il l'ouvre dix fois. S'il revient un autre jour, il compte de nouveau : pour protéger la vie privée, on ne reconnaît personne d'un jour à l'autre (ni adresse IP ni compte conservés).</p>
+    <p><b>Qui le voit.</b> L'équipe du back-office. Le public et les organisations ne voient pas ces chiffres. Activités et chiffres fictifs.</p>
+  </div>
+
+  <small class="lbl">1. Fiche de l'édition, onglet « Audience »</small>
+  <section class="bloc">
+    <header class="tete">
+      <h1>COP31, Pavillon de la Francophonie</h1>
+      <p>Antalya, du 9 au 20 novembre 2026</p>
+    </header>
+
+    <nav class="onglets" aria-label="Onglets de la fiche">
+      <a href="#">Journées</a>
+      <a href="#">Journées spéciales</a>
+      <a href="#">Lieux et salles</a>
+      <a href="#">Diffusion</a>
+      <a href="#">Appel à propositions</a>
+      <a href="#">Comité de sélection</a>
+      <a href="#" aria-current="page">Audience</a>
+    </nav>
+
+    <div class="barre">
+      <select aria-label="Période">
+        <option>Cumul depuis le début du comptage</option>
+        <option>7 derniers jours</option>
+        <option>Aujourd'hui</option>
+        <option>Période choisie…</option>
+      </select>
+      <input type="search" placeholder="Rechercher une activité ou une organisation" aria-label="Rechercher">
+      <button class="bouton" type="button">Exporter en tableur</button>
+    </div>
+
+    <div class="chiffres">
+      <div class="fait"><span>Vues cumulées</span><b>4 434</b><em>toutes activités</em></div>
+      <div class="fait"><span>Visiteurs distincts cumulés</span><b>2 966</b><em>toutes activités</em></div>
+      <div class="fait"><span>Activités vues</span><b>7 sur 8</b><em>1 jamais ouverte</em></div>
+      <div class="fait"><span>Comptées depuis le</span><b>1<sup>er</sup> décembre</b><em>dernière vue le 10/12 à 18 h 42</em></div>
+    </div>
+    <p class="precision">Le total des visiteurs additionne les activités : une personne qui en ouvre deux compte dans chacune.</p>
+
+    <h2>Par activité</h2>
+    <div class="tableau">
+      <table>
+        <thead>
+          <tr><th>Activité</th><th>Date</th><th class="n tri">Vues</th><th class="n">Visiteurs distincts</th><th>Part des vues</th><th>Dernière vue</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ouvert">
+            <td><a href="#detail">Financement de l'adaptation en Afrique francophone</a><small>IFDD</small></td>
+            <td>10/11<small>10 h 00</small></td>
+            <td class="n"><b>1 284</b></td><td class="n">812</td>
+            <td><div class="part"><i style="width:87px"></i><span>29 %</span></div></td>
+            <td>10/12 à 18 h 42</td>
+          </tr>
+          <tr>
+            <td><a href="#">Femmes et gestion durable des forêts</a><small>Réseau Sahel Vert</small></td>
+            <td>11/11<small>14 h 30</small></td>
+            <td class="n"><b>963</b></td><td class="n">641</td>
+            <td><div class="part"><i style="width:66px"></i><span>22 %</span></div></td>
+            <td>10/12 à 17 h 05</td>
+          </tr>
+          <tr>
+            <td><a href="#">Villes côtières face à la montée des eaux</a><small>Université Senghor</small></td>
+            <td>12/11<small>09 h 30</small></td>
+            <td class="n"><b>702</b></td><td class="n">455</td>
+            <td><div class="part"><i style="width:48px"></i><span>16 %</span></div></td>
+            <td>10/12 à 11 h 20</td>
+          </tr>
+          <tr>
+            <td><a href="#">Agroécologie et résilience des terres</a><small>Réseau Sahel Vert</small></td>
+            <td>13/11<small>11 h 00</small></td>
+            <td class="n"><b>518</b></td><td class="n">377</td>
+            <td><div class="part"><i style="width:36px"></i><span>12 %</span></div></td>
+            <td>09/12 à 21 h 14</td>
+          </tr>
+          <tr>
+            <td><a href="#">Jeunesse francophone et transition énergétique</a><small>OIF</small></td>
+            <td>14/11<small>15 h 00</small></td>
+            <td class="n"><b>431</b></td><td class="n">298</td>
+            <td><div class="part"><i style="width:30px"></i><span>10 %</span></div></td>
+            <td>10/12 à 08 h 51</td>
+          </tr>
+          <tr>
+            <td><a href="#">Marchés carbone : l'article 6 en pratique</a><small>ENDA Énergie</small></td>
+            <td>16/11<small>10 h 00</small></td>
+            <td class="n"><b>389</b></td><td class="n">262</td>
+            <td><div class="part"><i style="width:27px"></i><span>9 %</span></div></td>
+            <td>10/12 à 15 h 37</td>
+          </tr>
+          <tr>
+            <td><a href="#">Restauration des mangroves au Bénin</a><small>Bénin Environnement</small></td>
+            <td>17/11<small>16 h 00</small></td>
+            <td class="n"><b>147</b></td><td class="n">121</td>
+            <td><div class="part"><i style="width:9px"></i><span>3 %</span></div></td>
+            <td>08/12 à 10 h 02</td>
+          </tr>
+          <tr>
+            <td><a href="#">Données climatiques ouvertes pour les négociateurs</a><small>Observatoire du Sahara et du Sahel</small></td>
+            <td>18/11<small>14 h 00</small></td>
+            <td class="n muet">0</td><td class="n muet">0</td>
+            <td><div class="part"><span>0 %</span></div></td>
+            <td class="muet">Jamais ouverte</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="2">Total cumulé, 8 activités</td><td class="n">4 434</td><td class="n">2 966</td><td>100 %</td><td></td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <small class="lbl" id="detail">2. Un clic sur une activité : son audience jour par jour</small>
+  <section class="bloc">
+    <div class="detail-tete">
+      <div>
+        <span class="ref">10/11 à 10 h 00, heure d'Antalya · IFDD</span>
+        <h2>Financement de l'adaptation en Afrique francophone</h2>
+      </div>
+      <a href="#">Voir la page publique</a>
+    </div>
+
+    <div class="chiffres">
+      <div class="fait"><span>Vues cumulées</span><b>1 284</b><em>dont 96 sur la page de direct</em></div>
+      <div class="fait"><span>Visiteurs distincts cumulés</span><b>812</b><em>1,6 vue par visiteur</em></div>
+      <div class="fait"><span>Meilleur jour</span><b>212 vues</b><em>le 1<sup>er</sup> décembre</em></div>
+      <div class="fait"><span>Rang dans l'édition</span><b>1<sup>re</sup> sur 8</b><em>29 % des vues</em></div>
+    </div>
+
+    <div class="deux" style="margin-top: var(--space-6)">
+      <div class="courbe">
+        <h3>Cumul jour après jour</h3>
+        <svg viewBox="0 0 720 220" role="img" aria-label="Vues cumulées de 212 à 1 284 et visiteurs distincts cumulés de 131 à 812, du 1er au 10 décembre">
+          <line class="grille" x1="44" y1="190" x2="624" y2="190"/>
+          <line class="grille" x1="44" y1="133.3" x2="624" y2="133.3"/>
+          <line class="grille" x1="44" y1="76.7" x2="624" y2="76.7"/>
+          <line class="grille" x1="44" y1="20" x2="624" y2="20"/>
+          <text class="axe" x="36" y="194" text-anchor="end">0</text>
+          <text class="axe" x="36" y="137" text-anchor="end">500</text>
+          <text class="axe" x="36" y="81" text-anchor="end">1 000</text>
+          <text class="axe" x="36" y="24" text-anchor="end">1 500</text>
+          <text class="axe" x="44" y="212" text-anchor="middle">01/12</text>
+          <text class="axe" x="237.3" y="212" text-anchor="middle">04/12</text>
+          <text class="axe" x="430.7" y="212" text-anchor="middle">07/12</text>
+          <text class="axe" x="624" y="212" text-anchor="middle">10/12</text>
+          <polyline class="vues" points="44,166 108.4,144.8 172.9,126.6 237.3,110.7 301.8,96.2 366.2,83.7 430.7,72.8 495.1,62.4 559.6,52.9 624,44.5"/>
+          <polyline class="visiteurs" points="44,175.2 108.4,161.8 172.9,150.2 237.3,140 301.8,130.7 366.2,122.8 430.7,115.9 495.1,109.2 559.6,103.2 624,98"/>
+          <circle class="pt-vues" cx="624" cy="44.5" r="4"/>
+          <circle class="pt-visiteurs" cx="624" cy="98" r="4"/>
+          <text class="etq etq-vues" x="634" y="42">1 284 vues</text>
+          <text class="etq etq-visiteurs" x="634" y="96">812</text>
+          <text class="etq etq-visiteurs" x="634" y="110">visiteurs</text>
+        </svg>
+      </div>
+
+      <div class="jours">
+        <h3>Par jour</h3>
+        <div class="tableau">
+          <table>
+            <thead><tr><th>Jour</th><th class="n">Vues</th><th class="n">Visiteurs</th><th class="n">Vues cumulées</th><th class="n">Visiteurs cumulés</th></tr></thead>
+            <tbody>
+              <tr><td>10/12</td><td class="n">74</td><td class="n">46</td><td class="n"><b>1 284</b></td><td class="n"><b>812</b></td></tr>
+              <tr><td>09/12</td><td class="n">84</td><td class="n">53</td><td class="n">1 210</td><td class="n">766</td></tr>
+              <tr><td>08/12</td><td class="n">92</td><td class="n">59</td><td class="n">1 126</td><td class="n">713</td></tr>
+              <tr><td>07/12</td><td class="n">96</td><td class="n">61</td><td class="n">1 034</td><td class="n">654</td></tr>
+              <tr><td>06/12</td><td class="n">110</td><td class="n">70</td><td class="n">938</td><td class="n">593</td></tr>
+              <tr><td>05/12</td><td class="n">128</td><td class="n">82</td><td class="n">828</td><td class="n">523</td></tr>
+              <tr><td>04/12</td><td class="n">141</td><td class="n">90</td><td class="n">700</td><td class="n">441</td></tr>
+              <tr><td>03/12</td><td class="n">160</td><td class="n">102</td><td class="n">559</td><td class="n">351</td></tr>
+              <tr><td>02/12</td><td class="n">187</td><td class="n">118</td><td class="n">399</td><td class="n">249</td></tr>
+              <tr><td>01/12</td><td class="n">212</td><td class="n">131</td><td class="n">212</td><td class="n">131</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <small class="lbl">3. Sur téléphone, et avant la première visite</small>
+  <div class="cote">
+    <section class="telephone">
+      <h2>Audience</h2>
+      <div class="chiffres">
+        <div class="fait"><span>Vues cumulées</span><b>4 434</b></div>
+        <div class="fait"><span>Visiteurs cumulés</span><b>2 966</b></div>
+      </div>
+      <div class="carte">
+        <a href="#">Financement de l'adaptation en Afrique francophone</a>
+        <small>IFDD · 10/11 à 10 h 00</small>
+        <div class="nb"><span><b>1 284</b> vues</span><span><b>812</b> visiteurs</span></div>
+      </div>
+      <div class="carte">
+        <a href="#">Femmes et gestion durable des forêts</a>
+        <small>Réseau Sahel Vert · 11/11 à 14 h 30</small>
+        <div class="nb"><span><b>963</b> vues</span><span><b>641</b> visiteurs</span></div>
+      </div>
+      <div class="carte">
+        <a href="#">Villes côtières face à la montée des eaux</a>
+        <small>Université Senghor · 12/11 à 09 h 30</small>
+        <div class="nb"><span><b>702</b> vues</span><span><b>455</b> visiteurs</span></div>
+      </div>
+    </section>
+
+    <section class="bloc">
+      <div class="vide">
+        <b>Aucune visite enregistrée pour cette édition.</b>
+        Les vues sont comptées depuis le 1<sup>er</sup> décembre. Elles apparaîtront ici dès la première ouverture d'une page d'activité.
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>
