@@ -30,7 +30,8 @@
 -- DÉCISION STRUCTURANTE N°2 — AUCUNE CLÉ ÉTRANGÈRE SORTANTE
 -- Ce module ne fait que LIRE. Il ne déclare aucune FK vers les autres schémas,
 -- n'attache aucun trigger aux tables métier et n'écrit que dans ses propres
--- tables (`analytics.page_views`, `analytics.refresh_log`). C'est ce qui permet
+-- tables (`analytics.page_views`, `analytics.page_view_estimates`,
+-- `analytics.refresh_log`). C'est ce qui permet
 -- de le déporter un jour sur un réplica en lecture seule — ou sur une base
 -- d'analyse distincte — sans rien changer : il n'y a pas un seul lien
 -- d'intégrité à couper, donc pas une seule écriture à réorienter. Les
@@ -166,6 +167,40 @@ $$;
 
 COMMENT ON FUNCTION analytics.visitor_fingerprint(text, text) IS
     'Empreinte de visiteur non réversible. Le sel tourne quotidiennement et vit dans le coffre : la base ne peut pas ré-identifier.';
+
+-- -----------------------------------------------------------------------------
+-- 1 bis. Audience estimée (27/11/2026)
+--
+-- L'audience des activités n'a été mesurée qu'après la COP31 : pour la période
+-- non mesurée, l'IFDD a produit une ESTIMATION (extrapolation de l'année passée
+-- rapportée à la participation sur place), répartie par activité et par jour.
+--
+-- TABLE À PART, JAMAIS DANS page_views : une estimation versée dans la mesure
+-- ne s'en distinguerait plus, et tout chiffre lu ensuite serait faux sans le
+-- dire. Les écrans additionnent les deux sources mais savent, ligne par ligne,
+-- quelle part est estimée, et l'affichent.
+--
+-- `visitors` est facultatif : une estimation peut ne porter que sur les vues.
+-- -----------------------------------------------------------------------------
+CREATE TABLE analytics.page_view_estimates (
+    id              uuid        PRIMARY KEY DEFAULT platform.uuid_v7(),
+    content_schema  text        NOT NULL,
+    content_table   text        NOT NULL,
+    content_id      uuid        NOT NULL,
+    -- Jour dans le fuseau de l'édition, comme les séries jour par jour de l'écran.
+    day             date        NOT NULL,
+    views           integer     NOT NULL CHECK (views >= 0),
+    visitors        integer     CHECK (visitors IS NULL OR visitors BETWEEN 0 AND views),
+    -- Méthode, en clair : elle accompagne le chiffre partout où il est montré.
+    basis           text        NOT NULL CHECK (length(trim(basis)) > 0),
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT ux_page_view_estimates UNIQUE (content_schema, content_table, content_id, day)
+);
+
+COMMENT ON TABLE analytics.page_view_estimates IS
+    'Audience ESTIMÉE d''un contenu pour une période non mesurée, par jour. Jamais mêlée à page_views : les écrans l''affichent comme estimation.';
+COMMENT ON COLUMN analytics.page_view_estimates.basis IS
+    'Méthode de l''estimation, affichée avec le chiffre.';
 
 -- -----------------------------------------------------------------------------
 -- 2. Inscriptions de personnes par jour

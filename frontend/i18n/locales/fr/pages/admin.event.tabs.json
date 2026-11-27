@@ -6,6 +6,7 @@
   "channels": "Diffusion",
   "call": "Appel à propositions",
   "committee": "Comité de sélection",
+  "audience": "Audience",
   "detachedNotice": "{count} activité a perdu son rattachement ; elle reste programmée. | {count} activité a perdu son rattachement ; elle reste programmée. | {count} activités ont perdu leur rattachement ; elles restent programmées.",
   "confirm": {
     "cancel": "Annuler",

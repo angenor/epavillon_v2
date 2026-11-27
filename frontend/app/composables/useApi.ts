@@ -73,6 +73,7 @@ import { createAdminUsersApi } from './api/admin-users'
 import { createAdminIncidentsApi } from './api/admin-incidents'
 import { createAdminRegieApi } from './api/admin-regie'
 import { createAdminWebinarsApi } from './api/admin-webinars'
+import { createAudienceApi } from './api/audience'
 import { createAdminJournalApi } from './api/admin-journal'
 import { createAdminMailingsApi } from './api/admin-mailings'
 import { createAdminNegotiationsApi } from './api/admin-negotiations'
@@ -824,6 +825,8 @@ export function useApi() {
     adminRegie: createAdminRegieApi(deps),
     /** Back-office des webinaires (13/11). */
     adminWebinars: createAdminWebinarsApi(deps),
+    /** Audience des activités : vue de la page publique, lecture au back-office (27/11). */
+    audience: createAudienceApi(deps),
     adminJournal: createAdminJournalApi(deps),
     /** Envois de courriels du back-office, bornés à l'édition (règle n° 8). */
     adminMailings: createAdminMailingsApi(deps),

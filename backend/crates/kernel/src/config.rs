@@ -242,6 +242,8 @@ struct Raw {
     analytics_refresh_interval: Duration,
     #[serde(with = "humantime_serde", default = "minutes_5")]
     analytics_refresh_debounce: Duration,
+    #[serde(default)]
+    analytics_visitor_secret: String,
 
     #[serde(default)]
     otel_exporter_otlp_endpoint: String,
@@ -442,6 +444,10 @@ pub struct EventConfig {
 pub struct AnalyticsConfig {
     pub refresh_interval: Duration,
     pub refresh_debounce: Duration,
+    /// Secret dont l'API dérive le sel quotidien des empreintes de visiteur
+    /// (`analytics.page_views.visitor_hash`). Absent : un secret tiré au
+    /// démarrage, ce qui recompte un visiteur après chaque redémarrage du jour.
+    pub visitor_secret: Option<Secret>,
 }
 
 /// Où le module Média dépose les octets. Deux implémentations, choisies par la
@@ -935,6 +941,9 @@ impl Config {
             analytics: AnalyticsConfig {
                 refresh_interval: raw.analytics_refresh_interval,
                 refresh_debounce: raw.analytics_refresh_debounce,
+                visitor_secret: Some(raw.analytics_visitor_secret.trim().to_owned())
+                    .filter(|s| !s.is_empty())
+                    .map(Secret),
             },
             media: MediaConfig {
                 storage: media_storage,

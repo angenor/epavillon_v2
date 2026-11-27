@@ -25,6 +25,40 @@
  */
 
 export interface paths {
+    "/admin/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `EventAudience` : vues et visiteurs distincts de chaque activité publiée de l'édition, mesurés et estimés, et leur total. Période facultative en jours de l'édition. Gardée par le périmètre et `analytics.dashboard.read` sur l'édition. */
+        get: operations["admin_audience_edition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audience/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description `SessionAudience` : l'audience d'une activité publiée, jour par jour et cumulée, avec son rang dans l'édition. Mêmes gardes que l'audience de l'édition. */
+        get: operations["admin_audience_activite"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/calls": {
         parameters: {
             query?: never;
@@ -4363,6 +4397,23 @@ export interface paths {
         put?: never;
         /** @description `ReplySupportSubjectPayload` → `ProposalComment`. Répond dans un sujet sans dossier, côté organisation (son auteur) ou côté équipe (portée globale). Rouvre un sujet résolu. */
         post: operations["assistance_repondre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/audience/sessions/{session_id}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Une vue de la page publique d'une activité (`ActivityViewInput`). Toujours 204 : un robot, une activité inconnue ou non publiée ne laissent aucune trace. Ni adresse IP ni compte conservés : une empreinte salée chaque jour. */
+        post: operations["audience_vue_dactivite"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9009,6 +9060,133 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_audience_edition: {
+        parameters: {
+            query: {
+                /** @description Édition */
+                event_id: string;
+                /** @description Premier jour (AAAA-MM-JJ), compris */
+                from?: string;
+                /** @description Dernier jour (AAAA-MM-JJ), compris */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description EventAudience */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session, ou session close */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Périmètre vide, ou `analytics.dashboard.read` absente sur l'édition */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Édition inexistante ou hors périmètre : indiscernables */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Fin de période avant son début */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    admin_audience_activite: {
+        parameters: {
+            query?: {
+                /** @description Premier jour (AAAA-MM-JJ), compris */
+                from?: string;
+                /** @description Dernier jour (AAAA-MM-JJ), compris */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Activité */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SessionAudience */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description Aucune session, ou session close */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Périmètre vide, ou `analytics.dashboard.read` absente sur l'édition */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Activité inconnue, non publiée ou hors périmètre : indiscernables */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Fin de période avant son début */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     admin_appel_creer: {
         parameters: {
             query?: never;
@@ -22456,6 +22634,32 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiError"];
                 };
+            };
+        };
+    };
+    audience_vue_dactivite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Activité vue */
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        /** @description ActivityViewInput */
+        requestBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Vue reçue, enregistrée ou ignorée */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

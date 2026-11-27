@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (pv.viewed_at AT TIME ZONE $2)::date AS \"day!\",\n                  count(*) AS \"views!\",\n                  count(DISTINCT pv.visitor_hash) AS \"visitors!\"\n             FROM analytics.page_views pv\n            WHERE pv.content_schema = 'programme' AND pv.content_table = 'sessions'\n              AND pv.content_id = $1\n              AND ($3::date IS NULL OR (pv.viewed_at AT TIME ZONE $2)::date >= $3)\n              AND ($4::date IS NULL OR (pv.viewed_at AT TIME ZONE $2)::date <= $4)\n            GROUP BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "day!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "visitors!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "82bc85d5275680d6a74f79d5fc80f7ac84e13f491b23805bc466ff204bf91cb8"
+}

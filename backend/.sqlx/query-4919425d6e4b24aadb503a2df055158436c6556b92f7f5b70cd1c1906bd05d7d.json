@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE programme.sessions SET location_note = '{\"fr\":\"Pavillon\"}', published_at = now() WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4919425d6e4b24aadb503a2df055158436c6556b92f7f5b70cd1c1906bd05d7d"
+}

@@ -55,6 +55,7 @@ pub use state::AnalyticsState;
 /// ne se complètent pas.
 pub fn routes(cfg: &mut ServiceConfig) {
     routes::admin::configurer(cfg);
+    routes::audience::configurer(cfg);
 }
 
 /// Bilan d'un cycle : `/{event_id}/stats`, monté par `api` sous `/admin/webinars`.

@@ -2,12 +2,12 @@
 **Ce fichier est la mémoire du projet entre deux sessions Claude Code.** Toute session commence par le lire et se termine par le mettre à jour.
 Il ne porte que ce qui se lit **en arrivant** : les derniers faits, l'état général, l'avancement par prompt, ce qui bloque. Le détail vit dans [`progression/`](progression/) — **on n'en ouvre que le fichier utile à la tâche du jour.**
 
-## Dernière mise à jour : 13 novembre 2026
+## Dernière mise à jour : 27 novembre 2026
+- 27/11 : **audience des activités** : chaque ouverture de la page d'une activité (et de son direct) est comptée sans donnée personnelle (`analytics.page_views`, empreinte salée chaque jour, robots exclus) ; onglet « Audience » de la fiche d'édition (vues et visiteurs distincts cumulés par activité, période, export, détail jour par jour). Estimation de la COP31 (9 732 vues) dans une table à part, `analytics.page_view_estimates`, affichée comme estimation partout. Pas encore en ligne ; migration `2026-11-27-audience-activites` non jouée, `ANALYTICS_VISITOR_SECRET` à poser dans `.env.prod`. Voir [journal](progression/journal/2026-11-27.md).
 - 13/11 : **webinaires assemblés** : cycles et réunions ponctuelles (Zoom ou Teams) servis par l'API, site `/webinaires` et back-office `/admin/webinaires` sans données d'exemple, entrée « Webinaires » de la barre gardée par `webinars.enabled` (éteint en base) ; webinaires retirés des listes des COP (accueil, `/programmations`, sélecteurs) ; essai complet sur base jetable. Pas encore en ligne, migration `2026-11-12-webinaires` non jouée. Voir [webinaires](progression/ecrans/webinaires.md), [journal](progression/journal/2026-11-13.md).
 - 12/11 : **webinaires** (cycles périodiques type PACO et réunions ponctuelles, Zoom ou Teams) : maquettes publique et back-office dans `docs/maquettes/webinaires/`, en attente d'accord ; rôle proposé « Responsable des webinaires ». Voir [journal](progression/journal/2026-11-12.md).
 - 11/11 : **demande d'adhésion sans courriel** : les référents la voient dans la pastille « à voir » de « Mon espace ». Voir [journal](progression/journal/2026-11-11.md).
 - 11/11 : **marque-page du direct** dans « À venir au pavillon » : rouge, « Direct », durée écoulée et jauge du créneau (il restait blanc, heure invisible) ; maquette `docs/maquettes/direct-post-it/`. Voir [journal](progression/journal/2026-11-11.md).
-- 11/11 : **courriel de mobilisation** envoyé aux déposants des 57 activités à venir (58 envois, lien de l'activité en clair) ; **Issa retiré des copies** automatiques (migration `2026-11-11-copies-sans-issa` jouée). Voir [journal](progression/journal/2026-11-11.md).
 
 ## État général
 | Domaine | État |

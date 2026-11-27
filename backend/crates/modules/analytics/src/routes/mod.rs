@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod audience;
 pub mod openapi;
 pub mod webinars;
 

@@ -1,0 +1,82 @@
+{
+  "period": {
+    "label": "Period",
+    "all": "Total since counting began",
+    "last7": "Last 7 days",
+    "today": "Today",
+    "custom": "Custom period",
+    "from": "From",
+    "to": "To"
+  },
+  "search": "Search an activity or organisation",
+  "export": "Export to spreadsheet",
+  "cards": {
+    "views": "Total views",
+    "visitors": "Total unique visitors",
+    "activities": "Activities viewed",
+    "since": "Counted since",
+    "allActivities": "all activities",
+    "estimatedViews": "estimate: includes {count} estimated views",
+    "estimatedVisitors": "estimate: includes {count} estimated visitors",
+    "visitorsUnknown": "not estimated for the estimated period; measured: {count}",
+    "activitiesOf": "out of {total}",
+    "neverOpened": "none never opened | {count} never opened | {count} never opened",
+    "lastView": "last view on {date}",
+    "notYet": "no measured view yet",
+    "estimatedActivities": "estimate: estimated views included"
+  },
+  "estimate": {
+    "badge": "Estimate",
+    "title": "Figures partly estimated",
+    "message": "Rows marked “est.” include estimated views for the period that was not measured. Method: {basis}"
+  },
+  "sumNote": "A visitor counts once per day and per activity. The visitor total adds up activities: someone who opens two counts in each.",
+  "table": {
+    "caption": "Audience of the edition's activities",
+    "activity": "Activity",
+    "date": "Date",
+    "views": "Views",
+    "visitors": "Unique visitors",
+    "share": "Share of views",
+    "last": "Last view",
+    "never": "Never opened",
+    "estimatedMark": "est.",
+    "estimatedTitle": "Includes {count} estimated views",
+    "total": "Total, {count} activity | Total, {count} activities",
+    "unknown": "not estimated"
+  },
+  "empty": {
+    "title": "No visit recorded for this edition.",
+    "description": "Views are counted since counting went live. They will appear here as soon as an activity page is opened.",
+    "search": "No activity matches this search."
+  },
+  "detail": {
+    "publicPage": "View the public page",
+    "liveViews": "including {count} on the live page",
+    "perVisitor": "{value} views per visitor",
+    "best": "Best day",
+    "bestValue": "{count} views",
+    "bestOn": "on {date}",
+    "rank": "Rank in the edition",
+    "rankValue": "{rank} of {total}",
+    "share": "{value} of views",
+    "chartTitle": "Running total, day by day",
+    "chartViews": "Total views",
+    "chartVisitors": "Total visitors",
+    "chartSummary": "From {from} to {to}: {views} total views.",
+    "daysTitle": "By day",
+    "day": "Day",
+    "dayViews": "Views",
+    "dayVisitors": "Visitors",
+    "cumulativeViews": "Total views",
+    "cumulativeVisitors": "Total visitors",
+    "noDays": "No views in this period."
+  },
+  "csv": {
+    "file": "audience-{edition}.csv",
+    "estimated": "Of which estimated views",
+    "estimatedVisitors": "Of which estimated visitors",
+    "liveViews": "Of which live page",
+    "organization": "Organisation"
+  }
+}

@@ -19,6 +19,7 @@ const k = (key: string, params: Record<string, unknown> = {}) => t(`activity.liv
 
 const { data, status, error, refresh } = await useActivityDetail()
 const session = computed(() => data.value?.detail.session ?? null)
+useActivityView(() => session.value?.id)
 const dayStyle = trackDayStyle(null)
 const activityTo = computed(() =>
   localePath({ name: 'activity-edition-session', params: { edition: String(route.params.edition), session: String(route.params.session) } }),

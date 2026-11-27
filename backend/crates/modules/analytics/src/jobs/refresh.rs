@@ -98,6 +98,16 @@ impl JobHandler for RefreshAll {
             .db
             .write(&kernel::context::RequestContext::background("jobs"))
             .await?;
+        // Les partitions mensuelles de la mesure d'audience, ce mois et le
+        // suivant : sans elles, tout tombe dans la partition par défaut.
+        sqlx::query!(
+            r#"SELECT platform.ensure_month_partition('analytics', 'page_views', m::date)
+                 FROM generate_series(date_trunc('month', now()),
+                                      date_trunc('month', now()) + interval '1 month',
+                                      interval '1 month') m"#
+        )
+        .fetch_all(&mut *tx)
+        .await?;
         planifier(&mut tx, self.intervalle, self.anti_rebond).await?;
         tx.commit().await?;
 

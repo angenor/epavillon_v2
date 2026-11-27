@@ -6,6 +6,7 @@
   "channels": "Broadcasting",
   "call": "Call for proposals",
   "committee": "Selection committee",
+  "audience": "Audience",
   "detachedNotice": "{count} activity lost its link; it remains scheduled. | {count} activity lost its link; it remains scheduled. | {count} activities lost their link; they remain scheduled.",
   "confirm": {
     "cancel": "Cancel",

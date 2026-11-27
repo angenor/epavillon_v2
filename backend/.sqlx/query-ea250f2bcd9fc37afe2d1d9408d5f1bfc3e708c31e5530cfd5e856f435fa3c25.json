@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT platform.ensure_month_partition('analytics', 'page_views', m::date)\n                 FROM generate_series(date_trunc('month', now()),\n                                      date_trunc('month', now()) + interval '1 month',\n                                      interval '1 month') m",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ensure_month_partition",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ea250f2bcd9fc37afe2d1d9408d5f1bfc3e708c31e5530cfd5e856f435fa3c25"
+}

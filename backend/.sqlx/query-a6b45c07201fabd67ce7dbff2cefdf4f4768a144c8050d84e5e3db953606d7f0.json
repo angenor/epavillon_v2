@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT string_agg(DISTINCT e.basis, ' ; ')\n             FROM analytics.page_view_estimates e\n            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'\n              AND e.content_id = ANY($1)\n              AND ($2::date IS NULL OR e.day >= $2)\n              AND ($3::date IS NULL OR e.day <= $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "string_agg",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a6b45c07201fabd67ce7dbff2cefdf4f4768a144c8050d84e5e3db953606d7f0"
+}

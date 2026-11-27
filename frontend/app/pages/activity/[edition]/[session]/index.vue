@@ -46,6 +46,7 @@ watch(session, (current) => current && declareFrom([current]), { immediate: true
 const state = computed(() => (session.value ? stateOf(session.value) : 'upcoming'))
 const timezone = computed(() => session.value?.timezone ?? 'UTC')
 const { incidents } = useSessionIncidents(session)
+useActivityView(() => session.value?.id)
 
 // Séance commune : chaque dossier garde sa carte ; ses intervenants et organisations y vivent, pas dans les listes de la séance.
 const { jointParts } = useJointSession()

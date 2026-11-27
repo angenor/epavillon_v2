@@ -178,6 +178,7 @@ const TAB_PARAM: Record<string, EditionTabKey> = {
   diffusion: 'channels',
   appel: 'call',
   comite: 'committee',
+  audience: 'audience',
 }
 const PARAM_BY_TAB = Object.fromEntries(
   Object.entries(TAB_PARAM).map(([param, key]) => [key, param]),
@@ -232,6 +233,7 @@ const tabs = computed<TabItem[]>(() => [
     // qu'on sache qu'il existe, mais il n'invite pas.
     disabled: Boolean(detail.value) && detail.value?.call === null,
   },
+  { value: 'audience', label: t('admin.event.tabs.audience') },
 ])
 
 // ---------------------------------------------------------------------------
@@ -749,7 +751,7 @@ const periodLabel = computed(() => {
         <UiLoadingState v-else :label="t('common.states.loading.label')" />
       </section>
 
-      <!-- LES SIX ONGLETS ------------------------------------------------------->
+      <!-- LES SEPT ONGLETS ------------------------------------------------------->
       <template v-else>
         <UiTabs
           class="mt-8"
@@ -824,6 +826,14 @@ const periodLabel = computed(() => {
             :default-criteria="defaultCriteria"
             :scores-affected="scoresAffected"
             @save="saveCall"
+          />
+
+          <AdminEventsAudiencePanel
+            v-else-if="activeTab === 'audience'"
+            :event-id="eventId"
+            :timezone="detail.edition.timezone"
+            :edition-slug="detail.edition.slug"
+            :city="detail.edition.city"
           />
 
           <AdminEventsCommitteePanel

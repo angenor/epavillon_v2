@@ -1,0 +1,82 @@
+{
+  "period": {
+    "label": "Période",
+    "all": "Cumul depuis le début",
+    "last7": "7 derniers jours",
+    "today": "Aujourd'hui",
+    "custom": "Période choisie",
+    "from": "Du",
+    "to": "Au"
+  },
+  "search": "Rechercher une activité ou une organisation",
+  "export": "Exporter en tableur",
+  "cards": {
+    "views": "Vues cumulées",
+    "visitors": "Visiteurs distincts cumulés",
+    "activities": "Activités vues",
+    "since": "Comptées depuis le",
+    "allActivities": "toutes activités",
+    "estimatedViews": "estimation : {count} vues estimées incluses",
+    "estimatedVisitors": "estimation : {count} visiteurs estimés inclus",
+    "visitorsUnknown": "non estimé pour la période estimée ; mesurés : {count}",
+    "activitiesOf": "sur {total}",
+    "neverOpened": "aucune jamais ouverte | {count} jamais ouverte | {count} jamais ouvertes",
+    "lastView": "dernière vue le {date}",
+    "notYet": "pas encore de vue mesurée",
+    "estimatedActivities": "estimation : vues estimées comprises"
+  },
+  "estimate": {
+    "badge": "Estimation",
+    "title": "Chiffres en partie estimés",
+    "message": "Les lignes marquées « est. » comprennent des vues estimées, pour la période qui n'a pas été mesurée. Méthode : {basis}"
+  },
+  "sumNote": "Un visiteur compte une fois par jour et par activité. Le total des visiteurs additionne les activités : une personne qui en ouvre deux compte dans chacune.",
+  "table": {
+    "caption": "Audience des activités de l'édition",
+    "activity": "Activité",
+    "date": "Date",
+    "views": "Vues",
+    "visitors": "Visiteurs distincts",
+    "share": "Part des vues",
+    "last": "Dernière vue",
+    "never": "Jamais ouverte",
+    "estimatedMark": "est.",
+    "estimatedTitle": "Comprend {count} vues estimées",
+    "total": "Total cumulé, {count} activité | Total cumulé, {count} activités",
+    "unknown": "non estimé"
+  },
+  "empty": {
+    "title": "Aucune visite enregistrée pour cette édition.",
+    "description": "Les vues sont comptées depuis la mise en ligne du comptage. Elles apparaîtront ici dès la première ouverture d'une page d'activité.",
+    "search": "Aucune activité ne correspond à cette recherche."
+  },
+  "detail": {
+    "publicPage": "Voir la page publique",
+    "liveViews": "dont {count} sur la page de direct",
+    "perVisitor": "{value} vue par visiteur",
+    "best": "Meilleur jour",
+    "bestValue": "{count} vues",
+    "bestOn": "le {date}",
+    "rank": "Rang dans l'édition",
+    "rankValue": "{rank} sur {total}",
+    "share": "{value} des vues",
+    "chartTitle": "Cumul jour après jour",
+    "chartViews": "Vues cumulées",
+    "chartVisitors": "Visiteurs cumulés",
+    "chartSummary": "Du {from} au {to} : {views} vues cumulées.",
+    "daysTitle": "Par jour",
+    "day": "Jour",
+    "dayViews": "Vues",
+    "dayVisitors": "Visiteurs",
+    "cumulativeViews": "Vues cumulées",
+    "cumulativeVisitors": "Visiteurs cumulés",
+    "noDays": "Aucune vue sur la période."
+  },
+  "csv": {
+    "file": "audience-{edition}.csv",
+    "estimated": "Dont vues estimées",
+    "estimatedVisitors": "Dont visiteurs estimés",
+    "liveViews": "Dont page de direct",
+    "organization": "Organisation"
+  }
+}

@@ -415,3 +415,53 @@ pub async fn taxonomies_des_champs(
 
     Ok(lignes.into_iter().map(|l| (l.champ, l.taxonomie)).collect())
 }
+
+/// L'édition d'une activité **publiée** ; `None` pour une inconnue ou une non
+/// publiée, indiscernables comme sur la page publique.
+pub async fn edition_dune_activite_publiee(conn: &mut PgConnection, session_id: Uuid) -> Result<Option<Uuid>> {
+    let event_id = sqlx::query_scalar!(
+        r#"SELECT event_id FROM programme.sessions WHERE id = $1 AND published_at IS NOT NULL"#,
+        session_id
+    )
+    .fetch_optional(conn)
+    .await?;
+    Ok(event_id)
+}
+
+/// Une activité du programme public, pour l'écran d'audience.
+pub struct ActivitePublique {
+    pub id: Uuid,
+    pub slug: String,
+    pub title: serde_json::Value,
+    pub organization_name: Option<String>,
+    pub starts_at: OffsetDateTime,
+    pub timezone: String,
+    pub status: String,
+}
+
+/// Toutes les activités publiées d'une édition : seules elles ont une page.
+pub async fn activites_publiques(conn: &mut PgConnection, event_id: Uuid) -> Result<Vec<ActivitePublique>> {
+    let lignes = sqlx::query!(
+        r#"SELECT v.id AS "id!", v.slug::text AS "slug!", v.title AS "title!",
+                  v.organization_name, v.starts_at AS "starts_at!",
+                  v.timezone::text AS "timezone!", v.status::text AS "status!"
+             FROM programme.v_public_schedule v
+            WHERE v.event_id = $1
+            ORDER BY v.starts_at, v.id"#,
+        event_id
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(lignes
+        .into_iter()
+        .map(|l| ActivitePublique {
+            id: l.id,
+            slug: l.slug,
+            title: l.title,
+            organization_name: l.organization_name,
+            starts_at: l.starts_at,
+            timezone: l.timezone,
+            status: l.status,
+        })
+        .collect())
+}

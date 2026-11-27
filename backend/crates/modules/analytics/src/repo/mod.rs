@@ -1,5 +1,6 @@
 //! Les lectures du module, et l'ouverture d'une **transaction de lecture**.
 
+pub mod audience;
 pub mod cross;
 pub mod health;
 pub mod projections;

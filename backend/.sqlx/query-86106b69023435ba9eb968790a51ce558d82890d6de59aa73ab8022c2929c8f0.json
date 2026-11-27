@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.content_id AS \"session_id!\",\n                  sum(e.views)::int8 AS \"views!\",\n                  CASE WHEN bool_and(e.visitors IS NOT NULL) THEN sum(e.visitors)::int8 END AS visitors\n             FROM analytics.page_view_estimates e\n            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'\n              AND e.content_id = ANY($1)\n              AND ($2::date IS NULL OR e.day >= $2)\n              AND ($3::date IS NULL OR e.day <= $3)\n            GROUP BY e.content_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "session_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "analytics.page_view_estimates",
+            "name": "content_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "views!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "visitors",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "86106b69023435ba9eb968790a51ce558d82890d6de59aa73ab8022c2929c8f0"
+}

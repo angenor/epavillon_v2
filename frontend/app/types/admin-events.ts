@@ -330,7 +330,7 @@ export interface EditionSaveResult {
 // ===========================================================================
 
 /** Les six onglets, dans l'ordre où ils s'affichent. */
-export type EditionTabKey = 'days' | 'tracks' | 'venues' | 'channels' | 'call' | 'committee'
+export type EditionTabKey = 'days' | 'tracks' | 'venues' | 'channels' | 'call' | 'committee' | 'audience'
 
 // --- 3.1 Journées du calendrier -------------------------------------------
 

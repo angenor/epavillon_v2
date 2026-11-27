@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO analytics.page_view_estimates\n               (content_schema, content_table, content_id, day, views, visitors, basis)\n           VALUES ('programme', 'sessions', $1, $2::date - 2, 100, NULL, 'Extrapolation de l''année passée'),\n                  ('programme', 'sessions', $1, $2::date - 1, 50, NULL, 'Extrapolation de l''année passée')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "914d5df609d3f4f5b527e37418770be35c3f6acad6322a3f5ea0f94e8f8937ed"
+}

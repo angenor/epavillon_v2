@@ -507,3 +507,5 @@ export {
   retryJournalEvent,
   retryJournalJob,
 } from './admin-journal'
+
+export { eventAudience, sessionAudience } from './audience'
