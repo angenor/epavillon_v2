@@ -18,8 +18,8 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'page_view_estimates_views_check') THEN
         ALTER TABLE analytics.page_view_counts RENAME CONSTRAINT page_view_estimates_views_check TO page_view_counts_views_check;
     END IF;
-    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'page_view_estimates_visitors_check') THEN
-        ALTER TABLE analytics.page_view_counts RENAME CONSTRAINT page_view_estimates_visitors_check TO page_view_counts_visitors_check;
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'page_view_estimates_check') THEN
+        ALTER TABLE analytics.page_view_counts RENAME CONSTRAINT page_view_estimates_check TO page_view_counts_check;
     END IF;
 END
 $$;

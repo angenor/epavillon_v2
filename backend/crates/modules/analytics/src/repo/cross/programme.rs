@@ -418,7 +418,10 @@ pub async fn taxonomies_des_champs(
 
 /// L'édition d'une activité **publiée** ; `None` pour une inconnue ou une non
 /// publiée, indiscernables comme sur la page publique.
-pub async fn edition_dune_activite_publiee(conn: &mut PgConnection, session_id: Uuid) -> Result<Option<Uuid>> {
+pub async fn edition_dune_activite_publiee(
+    conn: &mut PgConnection,
+    session_id: Uuid,
+) -> Result<Option<Uuid>> {
     let event_id = sqlx::query_scalar!(
         r#"SELECT event_id FROM programme.sessions WHERE id = $1 AND published_at IS NOT NULL"#,
         session_id
@@ -440,7 +443,10 @@ pub struct ActivitePublique {
 }
 
 /// Toutes les activités publiées d'une édition : seules elles ont une page.
-pub async fn activites_publiques(conn: &mut PgConnection, event_id: Uuid) -> Result<Vec<ActivitePublique>> {
+pub async fn activites_publiques(
+    conn: &mut PgConnection,
+    event_id: Uuid,
+) -> Result<Vec<ActivitePublique>> {
     let lignes = sqlx::query!(
         r#"SELECT v.id AS "id!", v.slug::text AS "slug!", v.title AS "title!",
                   v.organization_name, v.starts_at AS "starts_at!",

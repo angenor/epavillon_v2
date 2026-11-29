@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT least((SELECT min(viewed_at) FROM analytics.page_views),\n                        (SELECT (min(day) + time '12:00') AT TIME ZONE 'UTC' FROM analytics.page_view_counts))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "least",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c15f4ba09b6e8f1d162fb6b2bef29a1f3d9f97a9d40f4da723548f5020dc61a3"
+}

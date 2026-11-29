@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO analytics.page_view_counts (content_schema, content_table, content_id, day, views, visitors)\n           VALUES ('programme', 'sessions', $1, $2::date - 2, 100, NULL),\n                  ('programme', 'sessions', $1, $2::date - 1, 50, NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "41896821ad92827eb241eba37a3607c087d802c75b83690d7adfbefacbc94d94"
+}

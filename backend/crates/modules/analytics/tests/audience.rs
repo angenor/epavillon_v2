@@ -38,7 +38,11 @@ async fn voir(bac: &Bac, session_id: Uuid, chemin: &str, agent: Option<&str>, ip
             utm_medium: None,
             utm_campaign: None,
         },
-        Visiteur { ip: Some(IpAddr::V4(Ipv4Addr::new(10, 0, 0, ip))), agent, own_host: None },
+        Visiteur {
+            ip: Some(IpAddr::V4(Ipv4Addr::new(10, 0, 0, ip))),
+            agent,
+            own_host: None,
+        },
     )
     .await
     .expect("vue");
@@ -62,7 +66,14 @@ async fn vues_et_visiteurs_distincts_robots_exclus() {
     for _ in 0..3 {
         voir(&bac, decor.session_id, page, Some(NAVIGATEUR), 1).await;
     }
-    voir(&bac, decor.session_id, "/programmations/cop31-belem/atelier-de-negociation/direct", Some(TELEPHONE), 2).await;
+    voir(
+        &bac,
+        decor.session_id,
+        "/programmations/cop31-belem/atelier-de-negociation/direct",
+        Some(TELEPHONE),
+        2,
+    )
+    .await;
     voir(&bac, decor.session_id, page, Some("Googlebot/2.1"), 3).await;
     voir(&bac, decor.session_id, page, None, 4).await;
     // Non publiée : aucune trace.
@@ -79,9 +90,16 @@ async fn vues_et_visiteurs_distincts_robots_exclus() {
     let ecran = audience::edition(&bac.state, &perimetre, decor.event_id, None, None)
         .await
         .expect("audience de l'édition");
-    assert_eq!(ecran.activities.len(), 1, "seules les activités publiées ont une page");
+    assert_eq!(
+        ecran.activities.len(),
+        1,
+        "seules les activités publiées ont une page"
+    );
     let a = &ecran.activities[0];
-    assert_eq!((a.count.views, a.count.visitors, a.live_views), (4, Some(2), 1));
+    assert_eq!(
+        (a.count.views, a.count.visitors, a.live_views),
+        (4, Some(2), 1)
+    );
     assert_eq!(ecran.totals.views, 4);
     assert!(ecran.measured_since.is_some());
 }
@@ -92,7 +110,14 @@ async fn vues_comptees_avant_la_mesure_tenues_a_part() {
     let decor = decor(&bac).await;
     let comptes = comptes(&bac, &decor).await;
     publier(&bac, decor.session_id).await;
-    voir(&bac, decor.session_id, "/programmations/cop31-belem/atelier-de-negociation", Some(NAVIGATEUR), 1).await;
+    voir(
+        &bac,
+        decor.session_id,
+        "/programmations/cop31-belem/atelier-de-negociation",
+        Some(NAVIGATEUR),
+        1,
+    )
+    .await;
 
     sqlx::query!(
         r#"INSERT INTO analytics.page_view_counts (content_schema, content_table, content_id, day, views, visitors)
@@ -111,8 +136,15 @@ async fn vues_comptees_avant_la_mesure_tenues_a_part() {
         .expect("audience de l'édition");
     let c = &ecran.activities[0].count;
     assert_eq!(c.views, 151);
-    assert_eq!(c.visitors, None, "jours sans visiteurs : total inconnu, pas inventé");
-    assert_eq!(lignes(&bac).await, 1, "les vues comptées n'entrent pas dans page_views");
+    assert_eq!(
+        c.visitors, None,
+        "jours sans visiteurs : total inconnu, pas inventé"
+    );
+    assert_eq!(
+        lignes(&bac).await,
+        1,
+        "les vues comptées n'entrent pas dans page_views"
+    );
 
     let detail = audience::activite(&bac.state, &perimetre, decor.session_id, None, None)
         .await
@@ -122,10 +154,22 @@ async fn vues_comptees_avant_la_mesure_tenues_a_part() {
     assert_eq!(vues, vec![100, 50, 1]);
     assert_eq!(detail.days.last().map(|j| j.cumulative_views), Some(151));
 
-    let periode = audience::edition(&bac.state, &perimetre, decor.event_id, Some(decor.jour_date), None)
-        .await
-        .expect("période");
-    assert_eq!(periode.activities[0].count, analytics::domain::audience::AudienceCount { views: 1, visitors: Some(1) });
+    let periode = audience::edition(
+        &bac.state,
+        &perimetre,
+        decor.event_id,
+        Some(decor.jour_date),
+        None,
+    )
+    .await
+    .expect("période");
+    assert_eq!(
+        periode.activities[0].count,
+        analytics::domain::audience::AudienceCount {
+            views: 1,
+            visitors: Some(1)
+        }
+    );
 }
 
 #[tokio::test]
@@ -135,13 +179,25 @@ async fn lecture_gardee_par_le_perimetre() {
     let comptes = comptes(&bac, &decor).await;
     publier(&bac, decor.session_id).await;
 
-    let refus = audience::edition(&bac.state, &perimetre_vide(comptes.sans_droit), decor.event_id, None, None).await;
+    let refus = audience::edition(
+        &bac.state,
+        &perimetre_vide(comptes.sans_droit),
+        decor.event_id,
+        None,
+        None,
+    )
+    .await;
     assert_eq!(refus.err().map(|e| e.code), Some(ErrorCode::Forbidden));
 
     let detache = perimetre_de(&bac, comptes.detache).await;
-    assert!(audience::edition(&bac.state, &detache, decor.event_id, None, None).await.is_ok());
+    assert!(
+        audience::edition(&bac.state, &detache, decor.event_id, None, None)
+            .await
+            .is_ok()
+    );
     let ailleurs = audience::edition(&bac.state, &detache, decor.autre_event_id, None, None).await;
     assert_eq!(ailleurs.err().map(|e| e.code), Some(ErrorCode::NotFound));
-    let non_publiee = audience::activite(&bac.state, &detache, decor.autre_session_id, None, None).await;
+    let non_publiee =
+        audience::activite(&bac.state, &detache, decor.autre_session_id, None, None).await;
     assert_eq!(non_publiee.err().map(|e| e.code), Some(ErrorCode::NotFound));
 }

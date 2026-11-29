@@ -13,9 +13,15 @@ use crate::service::audience::{self, Visiteur};
 use crate::state::AnalyticsState;
 
 pub fn configurer(cfg: &mut web::ServiceConfig) {
-    cfg.route("/audience/sessions/{session_id}/views", web::post().to(vue_dactivite));
+    cfg.route(
+        "/audience/sessions/{session_id}/views",
+        web::post().to(vue_dactivite),
+    );
     cfg.route("/admin/audience", web::get().to(audience_de_ledition));
-    cfg.route("/admin/audience/sessions/{session_id}", web::get().to(audience_de_lactivite));
+    cfg.route(
+        "/admin/audience/sessions/{session_id}",
+        web::get().to(audience_de_lactivite),
+    );
 }
 
 #[derive(Debug, Deserialize)]
@@ -39,7 +45,10 @@ fn jour(valeur: Option<String>, champ: &str) -> Result<Option<Date>> {
     let format = time::macros::format_description!("[year]-[month]-[day]");
     valeur
         .filter(|v| !v.is_empty())
-        .map(|v| Date::parse(&v, &format).map_err(|_| ApiError::validation("Date attendue au format AAAA-MM-JJ.", champ)))
+        .map(|v| {
+            Date::parse(&v, &format)
+                .map_err(|_| ApiError::validation("Date attendue au format AAAA-MM-JJ.", champ))
+        })
         .transpose()
 }
 
@@ -59,20 +68,38 @@ pub(crate) async fn vue_dactivite(
     chemin: web::Path<Uuid>,
     corps: web::Json<ActivityViewInput>,
 ) -> Result<HttpResponse> {
-    let ctx = requete.extensions().get::<RequestContext>().cloned().unwrap_or_else(|| {
-        RequestContext::new(RequestContext::generated_request_id(), crate::routes::locale_de(&requete))
-    });
+    let ctx = requete
+        .extensions()
+        .get::<RequestContext>()
+        .cloned()
+        .unwrap_or_else(|| {
+            RequestContext::new(
+                RequestContext::generated_request_id(),
+                crate::routes::locale_de(&requete),
+            )
+        });
     let agent = requete
         .headers()
         .get(actix_web::http::header::USER_AGENT)
         .and_then(|v| v.to_str().ok());
-    let hote = state.config().app_public_url.split_once("://").map(|(_, r)| r.split(['/', ':']).next().unwrap_or(r));
+    let hote = state
+        .config()
+        .app_public_url
+        .split_once("://")
+        .map(|(_, r)| r.split(['/', ':']).next().unwrap_or(r));
     let visiteur = Visiteur {
         ip: kernel::net::client_ip(&requete, &state.config().trusted_proxies),
         agent,
         own_host: hote,
     };
-    audience::enregistrer(&state, &ctx, chemin.into_inner(), corps.into_inner(), visiteur).await?;
+    audience::enregistrer(
+        &state,
+        &ctx,
+        chemin.into_inner(),
+        corps.into_inner(),
+        visiteur,
+    )
+    .await?;
     Ok(HttpResponse::NoContent().finish())
 }
 

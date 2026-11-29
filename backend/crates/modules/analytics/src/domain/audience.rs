@@ -111,7 +111,11 @@ pub struct DayRow {
 
 /// La série jour par jour, **continue** entre le premier et le dernier jour
 /// (les jours sans vue valent zéro) et cumulée.
-pub fn daily_series(mut rows: Vec<DayRow>, from: Option<Date>, to: Option<Date>) -> Vec<AudienceDay> {
+pub fn daily_series(
+    mut rows: Vec<DayRow>,
+    from: Option<Date>,
+    to: Option<Date>,
+) -> Vec<AudienceDay> {
     rows.sort_by_key(|r| r.day);
     let (Some(first), Some(last)) = (
         from.or_else(|| rows.first().map(|r| r.day)),
@@ -128,7 +132,16 @@ pub fn daily_series(mut rows: Vec<DayRow>, from: Option<Date>, to: Option<Date>)
             lignes.next();
         }
         let ligne = lignes.next_if(|r| r.day == jour);
-        let AudienceCount { views: vues, visitors: visiteurs } = ligne.map_or(AudienceCount { views: 0, visitors: Some(0) }, |r| r.count);
+        let AudienceCount {
+            views: vues,
+            visitors: visiteurs,
+        } = ligne.map_or(
+            AudienceCount {
+                views: 0,
+                visitors: Some(0),
+            },
+            |r| r.count,
+        );
         cumul_vues += vues;
         cumul_visiteurs = cumul_visiteurs.zip(visiteurs).map(|(a, b)| a + b);
         series.push(AudienceDay {
@@ -147,8 +160,20 @@ pub fn daily_series(mut rows: Vec<DayRow>, from: Option<Date>, to: Option<Date>)
 }
 
 const ROBOTS: [&str; 14] = [
-    "bot", "crawl", "spider", "slurp", "headless", "lighthouse", "preview", "facebookexternalhit",
-    "curl", "wget", "python-requests", "httpclient", "monitor", "scan",
+    "bot",
+    "crawl",
+    "spider",
+    "slurp",
+    "headless",
+    "lighthouse",
+    "preview",
+    "facebookexternalhit",
+    "curl",
+    "wget",
+    "python-requests",
+    "httpclient",
+    "monitor",
+    "scan",
 ];
 
 /// Un agent absent compte comme un robot : un navigateur en annonce toujours un.
@@ -166,11 +191,18 @@ pub fn is_robot(agent: Option<&str>) -> bool {
 /// Valeurs de `ck` de `analytics.page_views.device_kind`.
 pub fn device_kind(agent: &str) -> &'static str {
     let a = agent.to_ascii_lowercase();
-    if a.contains("ipad") || a.contains("tablet") || (a.contains("android") && !a.contains("mobile")) {
+    if a.contains("ipad")
+        || a.contains("tablet")
+        || (a.contains("android") && !a.contains("mobile"))
+    {
         "tablet"
     } else if a.contains("mobi") || a.contains("iphone") || a.contains("android") {
         "mobile"
-    } else if a.contains("windows") || a.contains("macintosh") || a.contains("linux") || a.contains("cros") {
+    } else if a.contains("windows")
+        || a.contains("macintosh")
+        || a.contains("linux")
+        || a.contains("cros")
+    {
         "desktop"
     } else {
         "other"
@@ -184,7 +216,10 @@ pub fn referrer_host(referrer: Option<&str>, own_host: Option<&str>) -> Option<S
     let hote = reste.split(['/', '?', '#']).next()?;
     let hote = hote.rsplit_once('@').map_or(hote, |(_, h)| h);
     let hote = hote.split(':').next()?.to_ascii_lowercase();
-    if hote.is_empty() || hote.len() > 253 || own_host.is_some_and(|o| o.eq_ignore_ascii_case(&hote)) {
+    if hote.is_empty()
+        || hote.len() > 253
+        || own_host.is_some_and(|o| o.eq_ignore_ascii_case(&hote))
+    {
         return None;
     }
     Some(hote)
@@ -221,47 +256,99 @@ mod tests {
     fn robots_et_appareils() {
         assert!(is_robot(None));
         assert!(is_robot(Some("Mozilla/5.0 (compatible; Googlebot/2.1)")));
-        assert!(!is_robot(Some("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148")));
-        assert_eq!(device_kind("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148"), "mobile");
+        assert!(!is_robot(Some(
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148"
+        )));
+        assert_eq!(
+            device_kind("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile/15E148"),
+            "mobile"
+        );
         assert_eq!(device_kind("Mozilla/5.0 (iPad; CPU OS 17_0)"), "tablet");
-        assert_eq!(device_kind("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"), "desktop");
+        assert_eq!(
+            device_kind("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"),
+            "desktop"
+        );
     }
 
     #[test]
     fn referent_reduit_a_son_hote() {
-        assert_eq!(referrer_host(Some("https://www.linkedin.com/feed?x=1"), None).as_deref(), Some("www.linkedin.com"));
-        assert_eq!(referrer_host(Some("https://site.org/a"), Some("site.org")), None);
+        assert_eq!(
+            referrer_host(Some("https://www.linkedin.com/feed?x=1"), None).as_deref(),
+            Some("www.linkedin.com")
+        );
+        assert_eq!(
+            referrer_host(Some("https://site.org/a"), Some("site.org")),
+            None
+        );
         assert_eq!(referrer_host(Some("n'importe quoi"), None), None);
     }
 
     #[test]
     fn chemin_sans_parametres() {
-        assert_eq!(normalized_path("/programmations/cop/a?utm_source=x").as_deref(), Some("/programmations/cop/a"));
+        assert_eq!(
+            normalized_path("/programmations/cop/a?utm_source=x").as_deref(),
+            Some("/programmations/cop/a")
+        );
         assert_eq!(normalized_path("https://ailleurs"), None);
     }
 
     #[test]
     fn sel_qui_change_chaque_jour() {
-        assert_ne!(daily_salt("s", date!(2026 - 12 - 01)), daily_salt("s", date!(2026 - 12 - 02)));
-        assert_eq!(daily_salt("s", date!(2026 - 12 - 01)), daily_salt("s", date!(2026 - 12 - 01)));
+        assert_ne!(
+            daily_salt("s", date!(2026 - 12 - 01)),
+            daily_salt("s", date!(2026 - 12 - 02))
+        );
+        assert_eq!(
+            daily_salt("s", date!(2026 - 12 - 01)),
+            daily_salt("s", date!(2026 - 12 - 01))
+        );
     }
 
     #[test]
     fn serie_continue_et_cumulee() {
-        let mesure = |day, v, u| DayRow { day, count: AudienceCount { views: v, visitors: Some(u) } };
-        let serie = daily_series(vec![mesure(date!(2026 - 12 - 03), 5, 3), mesure(date!(2026 - 12 - 01), 10, 6)], None, None);
+        let mesure = |day, v, u| DayRow {
+            day,
+            count: AudienceCount {
+                views: v,
+                visitors: Some(u),
+            },
+        };
+        let serie = daily_series(
+            vec![
+                mesure(date!(2026 - 12 - 03), 5, 3),
+                mesure(date!(2026 - 12 - 01), 10, 6),
+            ],
+            None,
+            None,
+        );
         assert_eq!(serie.len(), 3);
         assert_eq!((serie[1].views, serie[1].cumulative_views), (0, 10));
-        assert_eq!((serie[2].cumulative_views, serie[2].cumulative_visitors), (15, Some(9)));
+        assert_eq!(
+            (serie[2].cumulative_views, serie[2].cumulative_visitors),
+            (15, Some(9))
+        );
     }
 
     #[test]
     fn jour_sans_visiteurs_rend_le_cumul_inconnu() {
         let serie = daily_series(
-            vec![DayRow { day: date!(2026 - 11 - 10), count: AudienceCount { views: 40, visitors: None } }],
+            vec![DayRow {
+                day: date!(2026 - 11 - 10),
+                count: AudienceCount {
+                    views: 40,
+                    visitors: None,
+                },
+            }],
             None,
             None,
         );
-        assert_eq!((serie[0].views, serie[0].visitors, serie[0].cumulative_visitors), (40, None, None));
+        assert_eq!(
+            (
+                serie[0].views,
+                serie[0].visitors,
+                serie[0].cumulative_visitors
+            ),
+            (40, None, None)
+        );
     }
 }

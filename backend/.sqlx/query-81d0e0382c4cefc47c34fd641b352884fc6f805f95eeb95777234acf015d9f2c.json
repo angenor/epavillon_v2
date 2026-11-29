@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT e.day, e.views::int8 AS \"views!\", e.visitors::int8 AS visitors\n             FROM analytics.page_view_estimates e\n            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'\n              AND e.content_id = $1\n              AND ($2::date IS NULL OR e.day >= $2)\n              AND ($3::date IS NULL OR e.day <= $3)",
+  "query": "SELECT c.day, c.views::int8 AS \"views!\", c.visitors::int8 AS visitors\n             FROM analytics.page_view_counts c\n            WHERE c.content_schema = 'programme' AND c.content_table = 'sessions'\n              AND c.content_id = $1\n              AND ($2::date IS NULL OR c.day >= $2)\n              AND ($3::date IS NULL OR c.day <= $3)",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Date",
         "origin": {
           "Table": {
-            "table": "analytics.page_view_estimates",
+            "table": "analytics.page_view_counts",
             "name": "day"
           }
         }
@@ -40,5 +40,5 @@
       null
     ]
   },
-  "hash": "5ee47762301060c9d9918f742cb32cfe5ff54b6563dcd11b93c24c2a9ae21edc"
+  "hash": "81d0e0382c4cefc47c34fd641b352884fc6f805f95eeb95777234acf015d9f2c"
 }

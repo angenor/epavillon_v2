@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT e.content_id AS \"session_id!\",\n                  sum(e.views)::int8 AS \"views!\",\n                  CASE WHEN bool_and(e.visitors IS NOT NULL) THEN sum(e.visitors)::int8 END AS visitors\n             FROM analytics.page_view_estimates e\n            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'\n              AND e.content_id = ANY($1)\n              AND ($2::date IS NULL OR e.day >= $2)\n              AND ($3::date IS NULL OR e.day <= $3)\n            GROUP BY e.content_id",
+  "query": "SELECT c.content_id AS \"session_id!\",\n                  sum(c.views)::int8 AS \"views!\",\n                  CASE WHEN bool_and(c.visitors IS NOT NULL) THEN sum(c.visitors)::int8 END AS visitors\n             FROM analytics.page_view_counts c\n            WHERE c.content_schema = 'programme' AND c.content_table = 'sessions'\n              AND c.content_id = ANY($1)\n              AND ($2::date IS NULL OR c.day >= $2)\n              AND ($3::date IS NULL OR c.day <= $3)\n            GROUP BY c.content_id",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "analytics.page_view_estimates",
+            "table": "analytics.page_view_counts",
             "name": "content_id"
           }
         }
@@ -40,5 +40,5 @@
       null
     ]
   },
-  "hash": "86106b69023435ba9eb968790a51ce558d82890d6de59aa73ab8022c2929c8f0"
+  "hash": "9d54fc88f1b5218ef7d4147f6cca30c86391e0d50037294a5c08060ae7fb127a"
 }

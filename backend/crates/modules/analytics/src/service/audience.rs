@@ -38,7 +38,10 @@ pub async fn enregistrer(
         return Ok(());
     };
     let mut conn = state.pool().acquire().await?;
-    if programme::edition_dune_activite_publiee(&mut conn, session_id).await?.is_none() {
+    if programme::edition_dune_activite_publiee(&mut conn, session_id)
+        .await?
+        .is_none()
+    {
         return Ok(());
     }
     drop(conn);
@@ -79,13 +82,22 @@ async fn garde(state: &AnalyticsState, perimetre: &Perimeter, event_id: Uuid) ->
         return Err(ApiError::forbidden());
     }
     perimetre.ensure(event_id)?;
-    require_permission(state.pool(), perimetre.person_id, DashboardRead::CODE, Scope::Event(event_id)).await
+    require_permission(
+        state.pool(),
+        perimetre.person_id,
+        DashboardRead::CODE,
+        Scope::Event(event_id),
+    )
+    .await
 }
 
 fn periode(du: Option<Date>, au: Option<Date>) -> Result<AudiencePeriod> {
     if let (Some(du), Some(au)) = (du, au) {
         if du > au {
-            return Err(ApiError::validation("La fin de la période précède son début.", "to"));
+            return Err(ApiError::validation(
+                "La fin de la période précède son début.",
+                "to",
+            ));
         }
     }
     Ok(AudiencePeriod {
@@ -113,7 +125,13 @@ pub async fn edition(
     let measured_since = repo::audience::premiere_vue(&mut tx).await?;
     tx.commit().await?;
 
-    let totals = activites.iter().fold(AudienceCount { views: 0, visitors: Some(0) }, |t, a| t.add(&a.count));
+    let totals = activites.iter().fold(
+        AudienceCount {
+            views: 0,
+            visitors: Some(0),
+        },
+        |t, a| t.add(&a.count),
+    );
     let last_view_at = activites.iter().filter_map(|a| a.last_view_at).max();
     Ok(d::EventAudience {
         event_id,
@@ -136,16 +154,18 @@ async fn composer(
 ) -> Result<Vec<ActivityAudience>> {
     let publiques = programme::activites_publiques(conn, event_id).await?;
     let ids: Vec<Uuid> = publiques.iter().map(|a| a.id).collect();
-    let mesures: HashMap<Uuid, repo::audience::Mesure> = repo::audience::mesures(conn, &ids, fuseau, du, au)
-        .await?
-        .into_iter()
-        .map(|m| (m.session_id, m))
-        .collect();
-    let comptes: HashMap<Uuid, repo::audience::Compte> = repo::audience::comptes(conn, &ids, du, au)
-        .await?
-        .into_iter()
-        .map(|c| (c.session_id, c))
-        .collect();
+    let mesures: HashMap<Uuid, repo::audience::Mesure> =
+        repo::audience::mesures(conn, &ids, fuseau, du, au)
+            .await?
+            .into_iter()
+            .map(|m| (m.session_id, m))
+            .collect();
+    let comptes: HashMap<Uuid, repo::audience::Compte> =
+        repo::audience::comptes(conn, &ids, du, au)
+            .await?
+            .into_iter()
+            .map(|c| (c.session_id, c))
+            .collect();
 
     let mut activites: Vec<ActivityAudience> = publiques
         .into_iter()
@@ -162,7 +182,9 @@ async fn composer(
                 status: a.status,
                 count: AudienceCount {
                     views: m.map_or(0, |m| m.views) + c.map_or(0, |c| c.views),
-                    visitors: c.map_or(Some(0), |c| c.visitors).map(|v| v + m.map_or(0, |m| m.visitors)),
+                    visitors: c
+                        .map_or(Some(0), |c| c.visitors)
+                        .map(|v| v + m.map_or(0, |m| m.visitors)),
                 },
                 live_views: m.map_or(0, |m| m.live_views),
                 last_view_at: m.and_then(|m| m.last_view_at),
@@ -209,9 +231,33 @@ pub async fn activite(
     let share = (total > 0).then(|| activity.count.views as f64 / total as f64);
 
     let mut jours: HashMap<Date, DayRow> = HashMap::new();
-    let vide = |day| DayRow { day, count: AudienceCount { views: 0, visitors: Some(0) } };
-    for jour in mesures.into_iter().map(|m| (m.day, AudienceCount { views: m.views, visitors: Some(m.visitors) }))
-        .chain(comptes.into_iter().map(|c| (c.day, AudienceCount { views: c.views, visitors: c.visitors })))
+    let vide = |day| DayRow {
+        day,
+        count: AudienceCount {
+            views: 0,
+            visitors: Some(0),
+        },
+    };
+    for jour in mesures
+        .into_iter()
+        .map(|m| {
+            (
+                m.day,
+                AudienceCount {
+                    views: m.views,
+                    visitors: Some(m.visitors),
+                },
+            )
+        })
+        .chain(comptes.into_iter().map(|c| {
+            (
+                c.day,
+                AudienceCount {
+                    views: c.views,
+                    visitors: c.visitors,
+                },
+            )
+        }))
     {
         let j = jours.entry(jour.0).or_insert_with(|| vide(jour.0));
         j.count = j.count.add(&jour.1);
