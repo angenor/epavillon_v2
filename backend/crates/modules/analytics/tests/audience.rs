@@ -1,5 +1,5 @@
-//! L'audience des activités : ce qui est compté, ce qui ne l'est pas, la part
-//! estimée tenue à part, et qui peut lire.
+//! L'audience des activités : ce qui est compté, ce qui ne l'est pas, les vues
+//! comptées avant la mesure tenues à part, et qui peut lire.
 
 mod commun;
 
@@ -82,13 +82,12 @@ async fn vues_et_visiteurs_distincts_robots_exclus() {
     assert_eq!(ecran.activities.len(), 1, "seules les activités publiées ont une page");
     let a = &ecran.activities[0];
     assert_eq!((a.count.views, a.count.visitors, a.live_views), (4, Some(2), 1));
-    assert_eq!((a.count.estimated_views, ecran.estimate_basis.as_deref()), (0, None));
     assert_eq!(ecran.totals.views, 4);
     assert!(ecran.measured_since.is_some());
 }
 
 #[tokio::test]
-async fn estimation_tenue_a_part_et_signalee() {
+async fn vues_comptees_avant_la_mesure_tenues_a_part() {
     let bac = Bac::monter().await;
     let decor = decor(&bac).await;
     let comptes = comptes(&bac, &decor).await;
@@ -96,39 +95,37 @@ async fn estimation_tenue_a_part_et_signalee() {
     voir(&bac, decor.session_id, "/programmations/cop31-belem/atelier-de-negociation", Some(NAVIGATEUR), 1).await;
 
     sqlx::query!(
-        r#"INSERT INTO analytics.page_view_estimates
-               (content_schema, content_table, content_id, day, views, visitors, basis)
-           VALUES ('programme', 'sessions', $1, $2::date - 2, 100, NULL, 'Extrapolation de l''année passée'),
-                  ('programme', 'sessions', $1, $2::date - 1, 50, NULL, 'Extrapolation de l''année passée')"#,
+        r#"INSERT INTO analytics.page_view_counts (content_schema, content_table, content_id, day, views, visitors)
+           VALUES ('programme', 'sessions', $1, $2::date - 2, 100, NULL),
+                  ('programme', 'sessions', $1, $2::date - 1, 50, NULL)"#,
         decor.session_id,
         decor.jour_date
     )
     .execute(bac.pool())
     .await
-    .expect("estimations");
+    .expect("vues comptées");
 
     let perimetre = perimetre_de(&bac, comptes.globale).await;
     let ecran = audience::edition(&bac.state, &perimetre, decor.event_id, None, None)
         .await
         .expect("audience de l'édition");
     let c = &ecran.activities[0].count;
-    assert_eq!((c.views, c.measured_views, c.estimated_views), (151, 1, 150));
-    assert_eq!(c.visitors, None, "estimation sans visiteurs : total inconnu, pas inventé");
-    assert_eq!(ecran.estimate_basis.as_deref(), Some("Extrapolation de l'année passée"));
-    assert_eq!(lignes(&bac).await, 1, "l'estimation n'entre jamais dans la mesure");
+    assert_eq!(c.views, 151);
+    assert_eq!(c.visitors, None, "jours sans visiteurs : total inconnu, pas inventé");
+    assert_eq!(lignes(&bac).await, 1, "les vues comptées n'entrent pas dans page_views");
 
     let detail = audience::activite(&bac.state, &perimetre, decor.session_id, None, None)
         .await
         .expect("audience de l'activité");
     assert_eq!((detail.rank, detail.ranked_of), (1, 1));
-    let estimes: Vec<bool> = detail.days.iter().map(|j| j.estimated).collect();
-    assert_eq!(estimes, vec![true, true, false]);
+    let vues: Vec<i64> = detail.days.iter().map(|j| j.views).collect();
+    assert_eq!(vues, vec![100, 50, 1]);
     assert_eq!(detail.days.last().map(|j| j.cumulative_views), Some(151));
 
     let periode = audience::edition(&bac.state, &perimetre, decor.event_id, Some(decor.jour_date), None)
         .await
         .expect("période");
-    assert_eq!(periode.activities[0].count.estimated_views, 0);
+    assert_eq!(periode.activities[0].count, analytics::domain::audience::AudienceCount { views: 1, visitors: Some(1) });
 }
 
 #[tokio::test]

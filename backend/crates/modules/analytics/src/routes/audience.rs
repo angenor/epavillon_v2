@@ -78,7 +78,7 @@ pub(crate) async fn vue_dactivite(
 
 #[utoipa::path(
     get,
-    description = "`EventAudience` : vues et visiteurs distincts de chaque activité publiée de l'édition, mesurés et estimés, et leur total. Période facultative en jours de l'édition. Gardée par le périmètre et `analytics.dashboard.read` sur l'édition.",
+    description = "`EventAudience` : vues et visiteurs distincts de chaque activité publiée de l'édition, et leur total. Période facultative en jours de l'édition. Gardée par le périmètre et `analytics.dashboard.read` sur l'édition.",
     path = "/admin/audience",
     tag = "Back-office : audience",
     operation_id = "admin_audience_edition",

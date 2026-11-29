@@ -1,6 +1,6 @@
-//! La mesure d'audience des activités (`analytics.page_views`) et ses
-//! estimations (`analytics.page_view_estimates`). Les deux se lisent à part :
-//! le service les additionne en gardant la part estimée.
+//! La mesure d'audience des activités (`analytics.page_views`) et les vues
+//! comptées avant elle (`analytics.page_view_counts`). Les deux se lisent à
+//! part, le service les additionne.
 //!
 //! **Les jours sont ceux du fuseau de l'édition.** Un visiteur distinct l'est
 //! par jour : l'empreinte change de sel à minuit UTC, on ne peut donc pas le
@@ -97,29 +97,29 @@ pub async fn mesures(
         .collect())
 }
 
-pub struct Estimation {
+pub struct Compte {
     pub session_id: Uuid,
     pub views: i64,
-    /// Nul dès qu'un jour estimé ne porte pas de visiteurs.
+    /// Nul dès qu'un jour compté ne porte pas de visiteurs.
     pub visitors: Option<i64>,
 }
 
-pub async fn estimations(
+pub async fn comptes(
     conn: &mut PgConnection,
     ids: &[Uuid],
     du: Option<Date>,
     au: Option<Date>,
-) -> Result<Vec<Estimation>> {
+) -> Result<Vec<Compte>> {
     let lignes = sqlx::query!(
-        r#"SELECT e.content_id AS "session_id!",
-                  sum(e.views)::int8 AS "views!",
-                  CASE WHEN bool_and(e.visitors IS NOT NULL) THEN sum(e.visitors)::int8 END AS visitors
-             FROM analytics.page_view_estimates e
-            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'
-              AND e.content_id = ANY($1)
-              AND ($2::date IS NULL OR e.day >= $2)
-              AND ($3::date IS NULL OR e.day <= $3)
-            GROUP BY e.content_id"#,
+        r#"SELECT c.content_id AS "session_id!",
+                  sum(c.views)::int8 AS "views!",
+                  CASE WHEN bool_and(c.visitors IS NOT NULL) THEN sum(c.visitors)::int8 END AS visitors
+             FROM analytics.page_view_counts c
+            WHERE c.content_schema = 'programme' AND c.content_table = 'sessions'
+              AND c.content_id = ANY($1)
+              AND ($2::date IS NULL OR c.day >= $2)
+              AND ($3::date IS NULL OR c.day <= $3)
+            GROUP BY c.content_id"#,
         ids,
         du,
         au
@@ -128,7 +128,7 @@ pub async fn estimations(
     .await?;
     Ok(lignes
         .into_iter()
-        .map(|l| Estimation {
+        .map(|l| Compte {
             session_id: l.session_id,
             views: l.views,
             visitors: l.visitors,
@@ -136,29 +136,15 @@ pub async fn estimations(
         .collect())
 }
 
-/// Les méthodes d'estimation en jeu, réunies : une seule en pratique.
-pub async fn methodes(conn: &mut PgConnection, ids: &[Uuid], du: Option<Date>, au: Option<Date>) -> Result<Option<String>> {
-    let methode = sqlx::query_scalar!(
-        r#"SELECT string_agg(DISTINCT e.basis, ' ; ')
-             FROM analytics.page_view_estimates e
-            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'
-              AND e.content_id = ANY($1)
-              AND ($2::date IS NULL OR e.day >= $2)
-              AND ($3::date IS NULL OR e.day <= $3)"#,
-        ids,
-        du,
-        au
+/// Le début du comptage : première vue mesurée, ou premier jour compté avant
+/// la mesure, pris à midi UTC pour tomber sur le bon jour dans tout fuseau.
+pub async fn premiere_vue(conn: &mut PgConnection) -> Result<Option<OffsetDateTime>> {
+    let premiere = sqlx::query_scalar!(
+        r#"SELECT least((SELECT min(viewed_at) FROM analytics.page_views),
+                        (SELECT (min(day) + time '12:00') AT TIME ZONE 'UTC' FROM analytics.page_view_counts))"#
     )
     .fetch_one(conn)
     .await?;
-    Ok(methode)
-}
-
-/// La première vue mesurée de la plateforme : le début du comptage.
-pub async fn premiere_vue(conn: &mut PgConnection) -> Result<Option<OffsetDateTime>> {
-    let premiere = sqlx::query_scalar!(r#"SELECT min(viewed_at) FROM analytics.page_views"#)
-        .fetch_one(conn)
-        .await?;
     Ok(premiere)
 }
 
@@ -202,25 +188,25 @@ pub async fn jours_mesures(
         .collect())
 }
 
-pub struct JourEstime {
+pub struct JourCompte {
     pub day: Date,
     pub views: i64,
     pub visitors: Option<i64>,
 }
 
-pub async fn jours_estimes(
+pub async fn jours_comptes(
     conn: &mut PgConnection,
     session_id: Uuid,
     du: Option<Date>,
     au: Option<Date>,
-) -> Result<Vec<JourEstime>> {
+) -> Result<Vec<JourCompte>> {
     let lignes = sqlx::query!(
-        r#"SELECT e.day, e.views::int8 AS "views!", e.visitors::int8 AS visitors
-             FROM analytics.page_view_estimates e
-            WHERE e.content_schema = 'programme' AND e.content_table = 'sessions'
-              AND e.content_id = $1
-              AND ($2::date IS NULL OR e.day >= $2)
-              AND ($3::date IS NULL OR e.day <= $3)"#,
+        r#"SELECT c.day, c.views::int8 AS "views!", c.visitors::int8 AS visitors
+             FROM analytics.page_view_counts c
+            WHERE c.content_schema = 'programme' AND c.content_table = 'sessions'
+              AND c.content_id = $1
+              AND ($2::date IS NULL OR c.day >= $2)
+              AND ($3::date IS NULL OR c.day <= $3)"#,
         session_id,
         du,
         au
@@ -229,7 +215,7 @@ pub async fn jours_estimes(
     .await?;
     Ok(lignes
         .into_iter()
-        .map(|l| JourEstime {
+        .map(|l| JourCompte {
             day: l.day,
             views: l.views,
             visitors: l.visitors,

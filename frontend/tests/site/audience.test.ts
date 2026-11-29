@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { audienceCsv, audiencePeriod, civilDay, hasEstimate } from '../../app/utils/audience.ts'
+import { audienceCsv, audiencePeriod, civilDay } from '../../app/utils/audience.ts'
 
 const nuitDAntalya = new Date('2026-11-27T22:30:00Z')
 
@@ -21,10 +21,4 @@ test('l’export garde ses séparateurs et s’ouvre en UTF-8', () => {
   const csv = audienceCsv([['Activité', 'Vues'], ['Finance; climat "durable"', 12]])
   assert.ok(csv.startsWith('﻿Activité;Vues\r\n'))
   assert.ok(csv.includes('"Finance; climat ""durable""";12'))
-})
-
-test('une estimation se repère à ses vues estimées', () => {
-  const base = { views: 5, visitors: 3, measured_views: 5, measured_visitors: 3, estimated_views: 0, estimated_visitors: 0 }
-  assert.equal(hasEstimate(base), false)
-  assert.equal(hasEstimate({ ...base, estimated_views: 10, views: 15 }), true)
 })

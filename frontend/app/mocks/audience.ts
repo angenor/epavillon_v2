@@ -1,18 +1,11 @@
 /**
  * Audience d'exemple, pour les tests et le travail hors ligne : trois activités,
- * dont une avec une part estimée et une jamais ouverte.
+ * dont une sans visiteurs connus et une jamais ouverte.
  */
 import type { ActivityAudience, AudienceCount, EventAudience, SessionAudience } from '~/types/audience'
 import type { Uuid } from '~/types/shared'
 
-const compte = (mv: number, mu: number, ev = 0, eu: number | null = 0): AudienceCount => ({
-  views: mv + ev,
-  visitors: eu === null ? null : mu + eu,
-  measured_views: mv,
-  measured_visitors: mu,
-  estimated_views: ev,
-  estimated_visitors: eu,
-})
+const compte = (views: number, visitors: number | null): AudienceCount => ({ views, visitors })
 
 const activites: ActivityAudience[] = [
   {
@@ -23,7 +16,7 @@ const activites: ActivityAudience[] = [
     starts_at: '2026-11-10T07:00:00Z',
     timezone: 'Europe/Istanbul',
     status: 'completed',
-    count: compte(42, 30, 180, null),
+    count: compte(222, null),
     live_views: 6,
     last_view_at: '2026-12-02T15:42:00Z',
   },
@@ -55,22 +48,15 @@ const activites: ActivityAudience[] = [
 
 export function eventAudience(eventId: Uuid): EventAudience {
   const totals = activites.reduce(
-    (t, a) =>
-      compte(
-        t.measured_views + a.count.measured_views,
-        t.measured_visitors + a.count.measured_visitors,
-        t.estimated_views + a.count.estimated_views,
-        t.estimated_visitors === null || a.count.estimated_visitors === null ? null : t.estimated_visitors + a.count.estimated_visitors,
-      ),
+    (t, a) => compte(t.views + a.count.views, t.visitors === null || a.count.visitors === null ? null : t.visitors + a.count.visitors),
     compte(0, 0),
   )
   return {
     event_id: eventId,
     timezone: 'Europe/Istanbul',
     period: { from: null, to: null },
-    measured_since: '2026-11-28T10:00:00Z',
+    measured_since: '2026-11-09T12:00:00Z',
     last_view_at: '2026-12-02T15:42:00Z',
-    estimate_basis: "Estimation de l'IFDD : extrapolation de l'audience de l'année passée, rapportée à la participation sur place.",
     totals,
     activities: activites,
   }
@@ -78,11 +64,11 @@ export function eventAudience(eventId: Uuid): EventAudience {
 
 export function sessionAudience(sessionId: Uuid): SessionAudience {
   const activity = activites.find((a) => a.session_id === sessionId) ?? activites[0]!
-  const jours: Array<[string, number, number | null, boolean]> = [
-    ['2026-11-09', 60, null, true],
-    ['2026-11-10', 120, null, true],
-    ['2026-11-28', 20, 14, false],
-    ['2026-11-29', 22, 16, false],
+  const jours: Array<[string, number, number | null]> = [
+    ['2026-11-09', 60, null],
+    ['2026-11-10', 120, null],
+    ['2026-11-28', 20, 14],
+    ['2026-11-29', 22, 16],
   ]
   let cv = 0
   let cu: number | null = 0
@@ -94,11 +80,10 @@ export function sessionAudience(sessionId: Uuid): SessionAudience {
     rank: activites.indexOf(activity) + 1,
     ranked_of: activites.length,
     share: 0.75,
-    estimate_basis: activity.count.estimated_views > 0 ? eventAudience(activity.session_id).estimate_basis : null,
-    days: jours.map(([day, views, visitors, estimated]) => {
+    days: jours.map(([day, views, visitors]) => {
       cv += views
       cu = cu === null || visitors === null ? null : cu + visitors
-      return { day, views, visitors, estimated, cumulative_views: cv, cumulative_visitors: cu }
+      return { day, views, visitors, cumulative_views: cv, cumulative_visitors: cu }
     }),
   }
 }

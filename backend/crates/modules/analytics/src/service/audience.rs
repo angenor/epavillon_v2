@@ -94,7 +94,7 @@ fn periode(du: Option<Date>, au: Option<Date>) -> Result<AudiencePeriod> {
     })
 }
 
-/// L'audience de chaque activité publiée d'une édition, mesurée et estimée.
+/// L'audience de chaque activité publiée d'une édition.
 pub async fn edition(
     state: &AnalyticsState,
     perimetre: &Perimeter,
@@ -110,12 +110,10 @@ pub async fn edition(
         .ok_or_else(ApiError::not_found)?
         .timezone;
     let activites = composer(&mut tx, event_id, &fuseau, du, au).await?;
-    let ids: Vec<Uuid> = activites.iter().map(|a| a.session_id).collect();
-    let estimate_basis = repo::audience::methodes(&mut tx, &ids, du, au).await?;
     let measured_since = repo::audience::premiere_vue(&mut tx).await?;
     tx.commit().await?;
 
-    let totals = activites.iter().fold(AudienceCount::new(0, 0, 0, Some(0)), |t, a| t.add(&a.count));
+    let totals = activites.iter().fold(AudienceCount { views: 0, visitors: Some(0) }, |t, a| t.add(&a.count));
     let last_view_at = activites.iter().filter_map(|a| a.last_view_at).max();
     Ok(d::EventAudience {
         event_id,
@@ -123,7 +121,6 @@ pub async fn edition(
         period,
         measured_since,
         last_view_at,
-        estimate_basis,
         totals,
         activities: activites,
     })
@@ -144,17 +141,17 @@ async fn composer(
         .into_iter()
         .map(|m| (m.session_id, m))
         .collect();
-    let estimations: HashMap<Uuid, repo::audience::Estimation> = repo::audience::estimations(conn, &ids, du, au)
+    let comptes: HashMap<Uuid, repo::audience::Compte> = repo::audience::comptes(conn, &ids, du, au)
         .await?
         .into_iter()
-        .map(|e| (e.session_id, e))
+        .map(|c| (c.session_id, c))
         .collect();
 
     let mut activites: Vec<ActivityAudience> = publiques
         .into_iter()
         .map(|a| {
             let m = mesures.get(&a.id);
-            let e = estimations.get(&a.id);
+            let c = comptes.get(&a.id);
             ActivityAudience {
                 session_id: a.id,
                 slug: a.slug,
@@ -163,12 +160,10 @@ async fn composer(
                 starts_at: a.starts_at,
                 timezone: a.timezone,
                 status: a.status,
-                count: AudienceCount::new(
-                    m.map_or(0, |m| m.views),
-                    m.map_or(0, |m| m.visitors),
-                    e.map_or(0, |e| e.views),
-                    e.map_or(Some(0), |e| e.visitors),
-                ),
+                count: AudienceCount {
+                    views: m.map_or(0, |m| m.views) + c.map_or(0, |c| c.views),
+                    visitors: c.map_or(Some(0), |c| c.visitors).map(|v| v + m.map_or(0, |m| m.visitors)),
+                },
                 live_views: m.map_or(0, |m| m.live_views),
                 last_view_at: m.and_then(|m| m.last_view_at),
             }
@@ -202,8 +197,7 @@ pub async fn activite(
         .timezone;
     let activites = composer(&mut tx, event_id, &fuseau, du, au).await?;
     let mesures = repo::audience::jours_mesures(&mut tx, session_id, &fuseau, du, au).await?;
-    let estimes = repo::audience::jours_estimes(&mut tx, session_id, du, au).await?;
-    let estimate_basis = repo::audience::methodes(&mut tx, &[session_id], du, au).await?;
+    let comptes = repo::audience::jours_comptes(&mut tx, session_id, du, au).await?;
     tx.commit().await?;
 
     let position = activites
@@ -215,17 +209,12 @@ pub async fn activite(
     let share = (total > 0).then(|| activity.count.views as f64 / total as f64);
 
     let mut jours: HashMap<Date, DayRow> = HashMap::new();
-    let vide = |day| DayRow { day, measured_views: 0, measured_visitors: 0, estimated_views: 0, estimated_visitors: Some(0), has_estimate: false };
-    for m in mesures {
-        let j = jours.entry(m.day).or_insert_with(|| vide(m.day));
-        j.measured_views = m.views;
-        j.measured_visitors = m.visitors;
-    }
-    for e in estimes {
-        let j = jours.entry(e.day).or_insert_with(|| vide(e.day));
-        j.estimated_views = e.views;
-        j.estimated_visitors = e.visitors;
-        j.has_estimate = true;
+    let vide = |day| DayRow { day, count: AudienceCount { views: 0, visitors: Some(0) } };
+    for jour in mesures.into_iter().map(|m| (m.day, AudienceCount { views: m.views, visitors: Some(m.visitors) }))
+        .chain(comptes.into_iter().map(|c| (c.day, AudienceCount { views: c.views, visitors: c.visitors })))
+    {
+        let j = jours.entry(jour.0).or_insert_with(|| vide(jour.0));
+        j.count = j.count.add(&jour.1);
     }
 
     Ok(d::SessionAudience {
@@ -235,7 +224,6 @@ pub async fn activite(
         rank: position as i64 + 1,
         ranked_of: activites.len() as i64,
         share,
-        estimate_basis,
         days: d::daily_series(jours.into_values().collect(), du, au),
         activity,
     })

@@ -16,19 +16,11 @@
     "activities": "Activities viewed",
     "since": "Counted since",
     "allActivities": "all activities",
-    "estimatedViews": "estimate: includes {count} estimated views",
-    "estimatedVisitors": "estimate: includes {count} estimated visitors",
-    "visitorsUnknown": "not estimated for the estimated period; measured: {count}",
+    "visitorsUnknown": "visitors not counted for part of the period",
     "activitiesOf": "out of {total}",
     "neverOpened": "none never opened | {count} never opened | {count} never opened",
     "lastView": "last view on {date}",
-    "notYet": "no measured view yet",
-    "estimatedActivities": "estimate: estimated views included"
-  },
-  "estimate": {
-    "badge": "Estimate",
-    "title": "Figures partly estimated",
-    "message": "Rows marked “est.” include estimated views for the period that was not measured. Method: {basis}"
+    "notYet": "no view yet"
   },
   "sumNote": "A visitor counts once per day and per activity. The visitor total adds up activities: someone who opens two counts in each.",
   "table": {
@@ -40,10 +32,8 @@
     "share": "Share of views",
     "last": "Last view",
     "never": "Never opened",
-    "estimatedMark": "est.",
-    "estimatedTitle": "Includes {count} estimated views",
     "total": "Total, {count} activity | Total, {count} activities",
-    "unknown": "not estimated"
+    "unknown": "not available"
   },
   "empty": {
     "title": "No visit recorded for this edition.",
@@ -74,8 +64,6 @@
   },
   "csv": {
     "file": "audience-{edition}.csv",
-    "estimated": "Of which estimated views",
-    "estimatedVisitors": "Of which estimated visitors",
     "liveViews": "Of which live page",
     "organization": "Organisation"
   }

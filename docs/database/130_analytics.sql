@@ -30,7 +30,7 @@
 -- DÉCISION STRUCTURANTE N°2 — AUCUNE CLÉ ÉTRANGÈRE SORTANTE
 -- Ce module ne fait que LIRE. Il ne déclare aucune FK vers les autres schémas,
 -- n'attache aucun trigger aux tables métier et n'écrit que dans ses propres
--- tables (`analytics.page_views`, `analytics.page_view_estimates`,
+-- tables (`analytics.page_views`, `analytics.page_view_counts`,
 -- `analytics.refresh_log`). C'est ce qui permet
 -- de le déporter un jour sur un réplica en lecture seule — ou sur une base
 -- d'analyse distincte — sans rien changer : il n'y a pas un seul lien
@@ -169,20 +169,19 @@ COMMENT ON FUNCTION analytics.visitor_fingerprint(text, text) IS
     'Empreinte de visiteur non réversible. Le sel tourne quotidiennement et vit dans le coffre : la base ne peut pas ré-identifier.';
 
 -- -----------------------------------------------------------------------------
--- 1 bis. Audience estimée (27/11/2026)
+-- 1 bis. Vues comptées avant la mesure du site (27/11/2026, renommée le 29/11)
 --
--- L'audience des activités n'a été mesurée qu'après la COP31 : pour la période
--- non mesurée, l'IFDD a produit une ESTIMATION (extrapolation de l'année passée
--- rapportée à la participation sur place), répartie par activité et par jour.
+-- L'audience des activités n'est mesurée par le site qu'après la COP31 : les
+-- vues de la période précédente ont été comptées par l'IFDD et reportées ici,
+-- par activité et par jour.
 --
--- TABLE À PART, JAMAIS DANS page_views : une estimation versée dans la mesure
--- ne s'en distinguerait plus, et tout chiffre lu ensuite serait faux sans le
--- dire. Les écrans additionnent les deux sources mais savent, ligne par ligne,
--- quelle part est estimée, et l'affichent.
+-- TABLE À PART, PAS DANS page_views : page_views porte une ligne par vue, avec
+-- son empreinte, son référent, son appareil ; un compte journalier n'a rien de
+-- tout cela. Les écrans additionnent les deux sources.
 --
--- `visitors` est facultatif : une estimation peut ne porter que sur les vues.
+-- `visitors` est facultatif : un compte peut ne porter que les vues.
 -- -----------------------------------------------------------------------------
-CREATE TABLE analytics.page_view_estimates (
+CREATE TABLE analytics.page_view_counts (
     id              uuid        PRIMARY KEY DEFAULT platform.uuid_v7(),
     content_schema  text        NOT NULL,
     content_table   text        NOT NULL,
@@ -191,16 +190,12 @@ CREATE TABLE analytics.page_view_estimates (
     day             date        NOT NULL,
     views           integer     NOT NULL CHECK (views >= 0),
     visitors        integer     CHECK (visitors IS NULL OR visitors BETWEEN 0 AND views),
-    -- Méthode, en clair : elle accompagne le chiffre partout où il est montré.
-    basis           text        NOT NULL CHECK (length(trim(basis)) > 0),
     created_at      timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT ux_page_view_estimates UNIQUE (content_schema, content_table, content_id, day)
+    CONSTRAINT ux_page_view_counts UNIQUE (content_schema, content_table, content_id, day)
 );
 
-COMMENT ON TABLE analytics.page_view_estimates IS
-    'Audience ESTIMÉE d''un contenu pour une période non mesurée, par jour. Jamais mêlée à page_views : les écrans l''affichent comme estimation.';
-COMMENT ON COLUMN analytics.page_view_estimates.basis IS
-    'Méthode de l''estimation, affichée avec le chiffre.';
+COMMENT ON TABLE analytics.page_view_counts IS
+    'Vues d''un contenu comptées avant la mesure du site, par jour. Tenue à part de page_views (une ligne par vue) ; les écrans additionnent les deux.';
 
 -- -----------------------------------------------------------------------------
 -- 2. Inscriptions de personnes par jour

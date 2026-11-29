@@ -35,7 +35,7 @@ pub struct ApiErrorBody {
     tags(
         (name = "Back-office — tableau de bord", description = "Où en est cette édition : ce qui demande une action, les chiffres, la santé opérationnelle. Une réponse, un instant. Gardé par le périmètre et par `analytics.dashboard.read` sur l'édition demandée."),
         (name = "Audience", description = "Vues des pages publiques, sans donnée personnelle : ni adresse IP ni compte, une empreinte salée chaque jour."),
-        (name = "Back-office : audience", description = "Vues et visiteurs distincts des activités d'une édition, mesurés et estimés. Gardé par le périmètre et par `analytics.dashboard.read` sur l'édition."),
+        (name = "Back-office : audience", description = "Vues et visiteurs distincts des activités d'une édition. Gardé par le périmètre et par `analytics.dashboard.read` sur l'édition."),
         (name = "Back-office : webinaires", description = "Bilan d'un cycle et d'une séance de webinaire. Gardé par `event.webinar.manage` sur l'édition ; un non-webinaire rend 404."),
     )
 )]

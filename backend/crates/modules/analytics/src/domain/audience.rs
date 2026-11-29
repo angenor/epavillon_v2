@@ -2,8 +2,8 @@
 //! (`frontend/app/types/audience.ts`), et ce qui se décide sans base : robot ou
 //! non, catégorie d'appareil, hôte du référent, sel du jour, séries continues.
 //!
-//! Chaque chiffre garde séparées sa part **mesurée** et sa part **estimée** :
-//! l'écran les additionne et dit, ligne par ligne, ce qui est estimé.
+//! Chaque chiffre additionne la mesure du site (`analytics.page_views`) et les
+//! vues comptées avant elle (`analytics.page_view_counts`).
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -25,37 +25,20 @@ pub struct ActivityViewInput {
     pub utm_campaign: Option<String>,
 }
 
-/// Vues et visiteurs, mesurés et estimés. `estimated_visitors` est nul quand une
-/// estimation ne porte que sur les vues : le total des visiteurs l'est alors aussi.
-#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+/// Vues et visiteurs. `visitors` est nul quand un jour compté avant la mesure
+/// du site ne porte que les vues : le total des visiteurs n'est alors pas connu.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct AudienceCount {
     pub views: i64,
     pub visitors: Option<i64>,
-    pub measured_views: i64,
-    pub measured_visitors: i64,
-    pub estimated_views: i64,
-    pub estimated_visitors: Option<i64>,
 }
 
 impl AudienceCount {
-    pub fn new(measured_views: i64, measured_visitors: i64, estimated_views: i64, estimated_visitors: Option<i64>) -> Self {
-        Self {
-            views: measured_views + estimated_views,
-            visitors: estimated_visitors.map(|e| e + measured_visitors),
-            measured_views,
-            measured_visitors,
-            estimated_views,
-            estimated_visitors,
-        }
-    }
-
     pub fn add(&self, other: &AudienceCount) -> AudienceCount {
-        AudienceCount::new(
-            self.measured_views + other.measured_views,
-            self.measured_visitors + other.measured_visitors,
-            self.estimated_views + other.estimated_views,
-            self.estimated_visitors.zip(other.estimated_visitors).map(|(a, b)| a + b),
-        )
+        AudienceCount {
+            views: self.views + other.views,
+            visitors: self.visitors.zip(other.visitors).map(|(a, b)| a + b),
+        }
     }
 }
 
@@ -87,13 +70,11 @@ pub struct EventAudience {
     pub event_id: Uuid,
     pub timezone: String,
     pub period: AudiencePeriod,
-    /// Première vue mesurée de la plateforme : rien n'est compté avant.
+    /// Premier jour compté de la plateforme : rien ne l'est avant.
     #[serde(with = "time::serde::rfc3339::option")]
     pub measured_since: Option<OffsetDateTime>,
     #[serde(with = "time::serde::rfc3339::option")]
     pub last_view_at: Option<OffsetDateTime>,
-    /// Méthode des estimations de la période, `None` sans estimation.
-    pub estimate_basis: Option<String>,
     pub totals: AudienceCount,
     pub activities: Vec<ActivityAudience>,
 }
@@ -103,7 +84,6 @@ pub struct AudienceDay {
     pub day: String,
     pub views: i64,
     pub visitors: Option<i64>,
-    pub estimated: bool,
     pub cumulative_views: i64,
     pub cumulative_visitors: Option<i64>,
 }
@@ -119,19 +99,14 @@ pub struct SessionAudience {
     pub ranked_of: i64,
     /// Part des vues de l'édition, de 0 à 1 ; nulle si l'édition n'a aucune vue.
     pub share: Option<f64>,
-    pub estimate_basis: Option<String>,
     pub days: Vec<AudienceDay>,
 }
 
-/// Un jour lu en base : vues et visiteurs, et la part estimée.
+/// Un jour lu en base, mesure du site et vues comptées avant elle réunies.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DayRow {
     pub day: Date,
-    pub measured_views: i64,
-    pub measured_visitors: i64,
-    pub estimated_views: i64,
-    pub estimated_visitors: Option<i64>,
-    pub has_estimate: bool,
+    pub count: AudienceCount,
 }
 
 /// La série jour par jour, **continue** entre le premier et le dernier jour
@@ -153,21 +128,13 @@ pub fn daily_series(mut rows: Vec<DayRow>, from: Option<Date>, to: Option<Date>)
             lignes.next();
         }
         let ligne = lignes.next_if(|r| r.day == jour);
-        let (vues, visiteurs, estime) = match ligne {
-            Some(r) => (
-                r.measured_views + r.estimated_views,
-                if r.has_estimate { r.estimated_visitors.map(|e| e + r.measured_visitors) } else { Some(r.measured_visitors) },
-                r.has_estimate,
-            ),
-            None => (0, Some(0), false),
-        };
+        let AudienceCount { views: vues, visitors: visiteurs } = ligne.map_or(AudienceCount { views: 0, visitors: Some(0) }, |r| r.count);
         cumul_vues += vues;
         cumul_visiteurs = cumul_visiteurs.zip(visiteurs).map(|(a, b)| a + b);
         series.push(AudienceDay {
             day: jour.to_string(),
             views: vues,
             visitors: visiteurs,
-            estimated: estime,
             cumulative_views: cumul_vues,
             cumulative_visitors: cumul_visiteurs,
         });
@@ -281,7 +248,7 @@ mod tests {
 
     #[test]
     fn serie_continue_et_cumulee() {
-        let mesure = |day, v, u| DayRow { day, measured_views: v, measured_visitors: u, estimated_views: 0, estimated_visitors: Some(0), has_estimate: false };
+        let mesure = |day, v, u| DayRow { day, count: AudienceCount { views: v, visitors: Some(u) } };
         let serie = daily_series(vec![mesure(date!(2026 - 12 - 03), 5, 3), mesure(date!(2026 - 12 - 01), 10, 6)], None, None);
         assert_eq!(serie.len(), 3);
         assert_eq!((serie[1].views, serie[1].cumulative_views), (0, 10));
@@ -289,13 +256,12 @@ mod tests {
     }
 
     #[test]
-    fn estimation_sans_visiteurs_rend_le_cumul_inconnu() {
+    fn jour_sans_visiteurs_rend_le_cumul_inconnu() {
         let serie = daily_series(
-            vec![DayRow { day: date!(2026 - 11 - 10), measured_views: 0, measured_visitors: 0, estimated_views: 40, estimated_visitors: None, has_estimate: true }],
+            vec![DayRow { day: date!(2026 - 11 - 10), count: AudienceCount { views: 40, visitors: None } }],
             None,
             None,
         );
-        assert!(serie[0].estimated);
         assert_eq!((serie[0].views, serie[0].visitors, serie[0].cumulative_visitors), (40, None, None));
     }
 }

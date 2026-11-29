@@ -8,9 +8,6 @@ import type { AudiencePeriodChoice } from '~/utils/audience'
  * Onglet « Audience » de la fiche d'édition : vues et visiteurs distincts de
  * chaque activité publiée, cumulés, et leur total. Une activité ouverte montre
  * sa série jour par jour dans un tiroir.
- *
- * Tout chiffre qui comprend une estimation le dit : sur sa carte, sur sa ligne
- * (« est. ») et dans l'export. Une ligne copiée ne doit pas perdre l'information.
  */
 const props = defineProps<{
   eventId: string
@@ -51,7 +48,6 @@ const rows = computed(() => {
 })
 
 const totals = computed(() => data.value?.totals ?? null)
-const estimated = computed(() => (totals.value ? hasEstimate(totals.value) : false))
 const viewed = computed(() => (data.value?.activities ?? []).filter((a) => a.count.views > 0).length)
 const total = computed(() => data.value?.activities.length ?? 0)
 const share = (a: ActivityAudience) => (totals.value && totals.value.views > 0 ? a.count.views / totals.value.views : 0)
@@ -67,45 +63,30 @@ const cards = computed(() => {
       key: 'views',
       label: k('cards.views'),
       value: n(c.views),
-      hint: hasEstimate(c) ? k('cards.estimatedViews', { count: n(c.estimated_views) }) : k('cards.allActivities'),
+      hint: k('cards.allActivities'),
       icon: 'chart',
-      tone: hasEstimate(c) ? ('warning' as const) : ('neutral' as const),
     },
     {
       key: 'visitors',
       label: k('cards.visitors'),
       value: c.visitors === null ? k('table.unknown') : n(c.visitors),
-      hint:
-        c.visitors === null
-          ? k('cards.visitorsUnknown', { count: n(c.measured_visitors) })
-          : hasEstimate(c)
-            ? k('cards.estimatedVisitors', { count: n(c.estimated_visitors ?? 0) })
-            : k('cards.allActivities'),
+      hint: c.visitors === null ? k('cards.visitorsUnknown') : k('cards.allActivities'),
       icon: 'users',
-      tone: hasEstimate(c) ? ('warning' as const) : ('neutral' as const),
     },
     {
       key: 'activities',
       label: k('cards.activities'),
       value: n(viewed.value),
       unit: k('cards.activitiesOf', { total: n(total.value) }),
-      hint: hasEstimate(c)
-        ? k('cards.estimatedActivities')
-        : k('cards.neverOpened', { count: n(total.value - viewed.value) }, total.value - viewed.value),
+      hint: k('cards.neverOpened', { count: n(total.value - viewed.value) }, total.value - viewed.value),
       icon: 'calendar',
-      tone: hasEstimate(c) ? ('warning' as const) : ('neutral' as const),
     },
     {
       key: 'since',
       label: k('cards.since'),
       value: d.measured_since ? date(d.measured_since, props.timezone) : '—',
-      hint: hasEstimate(c)
-        ? k('cards.estimatedActivities')
-        : d.last_view_at
-          ? k('cards.lastView', { date: dateTime(d.last_view_at, props.timezone) })
-          : k('cards.notYet'),
+      hint: d.last_view_at ? k('cards.lastView', { date: dateTime(d.last_view_at, props.timezone) }) : k('cards.notYet'),
       icon: 'clock',
-      tone: hasEstimate(c) ? ('warning' as const) : ('neutral' as const),
     },
   ]
 })
@@ -132,9 +113,7 @@ function exportCsv(): void {
       k('csv.organization'),
       k('table.date'),
       k('table.views'),
-      k('csv.estimated'),
       k('table.visitors'),
-      k('csv.estimatedVisitors'),
       k('csv.liveViews'),
       k('table.last'),
     ],
@@ -143,14 +122,11 @@ function exportCsv(): void {
       a.organization_name,
       dateTime(a.starts_at, a.timezone),
       a.count.views,
-      a.count.estimated_views,
       a.count.visitors ?? k('table.unknown'),
-      a.count.estimated_visitors ?? k('table.unknown'),
       a.live_views,
       a.last_view_at ? dateTime(a.last_view_at, props.timezone) : null,
     ]),
   ]
-  if (d.estimate_basis) lines.push([], [k('estimate.badge'), d.estimate_basis])
   const blob = new Blob([audienceCsv(lines)], { type: 'text/csv;charset=utf-8' })
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
@@ -175,8 +151,6 @@ function exportCsv(): void {
     <UiErrorState v-if="error" :retry-label="t('common.actions.retry')" @retry="refresh()" />
 
     <template v-else>
-      <UiAlert v-if="estimated && data?.estimate_basis" intent="warning" :title="k('estimate.title')" :message="k('estimate.message', { basis: data.estimate_basis })" />
-
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <template v-if="status === 'pending' && !data">
           <UiSkeletonLoader v-for="i in 4" :key="i" class="h-28 rounded-lg" />
@@ -191,7 +165,6 @@ function exportCsv(): void {
           :unit="card.unit"
           :hint="card.hint"
           :icon="card.icon"
-          :tone="card.tone"
         />
       </div>
       <p class="text-xs text-text-muted">{{ k('sumNote') }}</p>
@@ -220,11 +193,6 @@ function exportCsv(): void {
         </template>
         <template #cell-views="{ row }">
           <span class="font-semibold tabular-nums" :class="{ 'text-text-muted': row.count.views === 0 }">{{ n(row.count.views) }}</span>
-          <span
-            v-if="hasEstimate(row.count)"
-            class="ms-1 rounded-sm bg-warning-surface px-1 text-xs font-semibold text-warning"
-            :title="k('table.estimatedTitle', { count: n(row.count.estimated_views) })"
-          >{{ k('table.estimatedMark') }}</span>
         </template>
         <template #cell-visitors="{ row }">
           <span class="tabular-nums" :class="{ 'text-text-muted': !row.count.visitors }">{{ visitorsOf(row.count.visitors) }}</span>
@@ -248,7 +216,6 @@ function exportCsv(): void {
         <span>{{ k('table.total', { count: n(total) }, total) }}</span>
         <span>{{ n(totals.views) }} {{ k('table.views').toLocaleLowerCase(locale) }}</span>
         <span>{{ visitorsOf(totals.visitors) }} {{ k('table.visitors').toLocaleLowerCase(locale) }}</span>
-        <span v-if="estimated" class="rounded-sm bg-warning-surface px-1 text-xs text-warning">{{ k('estimate.badge') }}</span>
       </p>
     </template>
 

@@ -16,19 +16,11 @@
     "activities": "Activités vues",
     "since": "Comptées depuis le",
     "allActivities": "toutes activités",
-    "estimatedViews": "estimation : {count} vues estimées incluses",
-    "estimatedVisitors": "estimation : {count} visiteurs estimés inclus",
-    "visitorsUnknown": "non estimé pour la période estimée ; mesurés : {count}",
+    "visitorsUnknown": "visiteurs non comptés sur une partie de la période",
     "activitiesOf": "sur {total}",
     "neverOpened": "aucune jamais ouverte | {count} jamais ouverte | {count} jamais ouvertes",
     "lastView": "dernière vue le {date}",
-    "notYet": "pas encore de vue mesurée",
-    "estimatedActivities": "estimation : vues estimées comprises"
-  },
-  "estimate": {
-    "badge": "Estimation",
-    "title": "Chiffres en partie estimés",
-    "message": "Les lignes marquées « est. » comprennent des vues estimées, pour la période qui n'a pas été mesurée. Méthode : {basis}"
+    "notYet": "pas encore de vue"
   },
   "sumNote": "Un visiteur compte une fois par jour et par activité. Le total des visiteurs additionne les activités : une personne qui en ouvre deux compte dans chacune.",
   "table": {
@@ -40,10 +32,8 @@
     "share": "Part des vues",
     "last": "Dernière vue",
     "never": "Jamais ouverte",
-    "estimatedMark": "est.",
-    "estimatedTitle": "Comprend {count} vues estimées",
     "total": "Total cumulé, {count} activité | Total cumulé, {count} activités",
-    "unknown": "non estimé"
+    "unknown": "non disponible"
   },
   "empty": {
     "title": "Aucune visite enregistrée pour cette édition.",
@@ -74,8 +64,6 @@
   },
   "csv": {
     "file": "audience-{edition}.csv",
-    "estimated": "Dont vues estimées",
-    "estimatedVisitors": "Dont visiteurs estimés",
     "liveViews": "Dont page de direct",
     "organization": "Organisation"
   }

@@ -7,7 +7,7 @@ import type { TableColumn } from '~/types/ui'
 
 /**
  * L'audience d'une activité : ses chiffres, la courbe des cumuls, puis les
- * jours, le plus récent d'abord. Les jours estimés portent leur marque.
+ * jours, le plus récent d'abord.
  */
 const props = defineProps<{
   sessionId: string
@@ -48,8 +48,7 @@ const tiles = computed(() => {
       key: 'views',
       label: k('cards.views'),
       value: n(c.views),
-      hint: hasEstimate(c) ? k('cards.estimatedViews', { count: n(c.estimated_views) }) : k('detail.liveViews', { count: n(d.activity.live_views) }),
-      estimated: hasEstimate(c),
+      hint: k('detail.liveViews', { count: n(d.activity.live_views) }),
     },
     {
       key: 'visitors',
@@ -57,25 +56,22 @@ const tiles = computed(() => {
       value: visitorsOf(c.visitors),
       hint:
         c.visitors === null
-          ? k('cards.visitorsUnknown', { count: n(c.measured_visitors) })
+          ? k('cards.visitorsUnknown')
           : ratio === null
             ? ''
             : k('detail.perVisitor', { value: new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(ratio) }),
-      estimated: hasEstimate(c),
     },
     {
       key: 'best',
       label: k('detail.best'),
       value: best.value ? k('detail.bestValue', { count: n(best.value.views) }) : '—',
       hint: best.value ? k('detail.bestOn', { date: dayLabel(best.value.day) }) : '',
-      estimated: best.value?.estimated ?? false,
     },
     {
       key: 'rank',
       label: k('detail.rank'),
       value: k('detail.rankValue', { rank: n(d.rank), total: n(d.ranked_of) }),
       hint: d.share === null ? '' : k('detail.share', { value: t('common.formats.percent', { value: n(Math.round(d.share * 100)) }) }),
-      estimated: hasEstimate(c),
     },
   ]
 })
@@ -133,14 +129,9 @@ const newestFirst = computed(() => [...(data.value?.days ?? [])].reverse())
     <UiLoadingState v-else-if="status === 'pending' && !data" />
 
     <template v-else-if="data">
-      <UiAlert v-if="data.estimate_basis" intent="warning" compact :title="k('estimate.title')" :message="k('estimate.message', { basis: data.estimate_basis })" />
-
       <dl class="grid grid-cols-2 gap-3">
-        <div v-for="tile in tiles" :key="tile.key" class="rounded-lg border border-border p-3" :class="{ 'border-warning-border bg-warning-surface': tile.estimated }">
-          <dt class="flex items-center gap-2 text-sm text-text-secondary">
-            {{ tile.label }}
-            <span v-if="tile.estimated" class="rounded-sm bg-warning-surface px-1 text-xs font-semibold text-warning">{{ k('estimate.badge') }}</span>
-          </dt>
+        <div v-for="tile in tiles" :key="tile.key" class="rounded-lg border border-border p-3">
+          <dt class="text-sm text-text-secondary">{{ tile.label }}</dt>
           <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ tile.value }}</dd>
           <dd v-if="tile.hint" class="text-xs text-text-muted">{{ tile.hint }}</dd>
         </div>
@@ -156,7 +147,6 @@ const newestFirst = computed(() => [...(data.value?.days ?? [])].reverse())
         <UiTable :columns="columns" :rows="newestFirst" row-key="day" :caption="k('detail.daysTitle')" visually-hidden-caption dense :hoverable="false">
           <template #cell-day="{ row }">
             {{ dayLabel(row.day) }}
-            <span v-if="row.estimated" class="ms-1 rounded-sm bg-warning-surface px-1 text-xs font-semibold text-warning">{{ k('table.estimatedMark') }}</span>
           </template>
           <template #cell-views="{ row }"><span class="tabular-nums">{{ n(row.views) }}</span></template>
           <template #cell-visitors="{ row }"><span class="tabular-nums">{{ visitorsOf(row.visitors) }}</span></template>

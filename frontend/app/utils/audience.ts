@@ -1,4 +1,4 @@
-import type { AudienceCount, AudiencePeriod } from '~/types/audience'
+import type { AudiencePeriod } from '~/types/audience'
 
 export type AudiencePeriodChoice = 'all' | 'last7' | 'today' | 'custom'
 
@@ -26,8 +26,6 @@ export function audiencePeriod(
   if (choice === 'custom') return { from: custom.from || null, to: custom.to || null }
   return { from: null, to: null }
 }
-
-export const hasEstimate = (count: AudienceCount): boolean => count.estimated_views > 0
 
 /** Une cellule CSV : guillemets doublés, entourée dès qu'un séparateur s'y trouve. */
 function cell(value: string | number | null): string {
