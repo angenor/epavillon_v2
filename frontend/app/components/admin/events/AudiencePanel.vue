@@ -5,9 +5,9 @@ import type { SelectOption, TableColumn } from '~/types/ui'
 import type { AudiencePeriodChoice } from '~/utils/audience'
 
 /**
- * Onglet « Audience » de la fiche d'édition : vues et visiteurs distincts de
- * chaque activité publiée, cumulés, et leur total. Une activité ouverte montre
- * sa série jour par jour dans un tiroir.
+ * Onglet « Audience » de la fiche d'édition : participations cumulées de
+ * chaque activité publiée et leur total. Une activité ouverte montre sa série
+ * jour par jour dans un tiroir.
  */
 const props = defineProps<{
   eventId: string
@@ -52,7 +52,6 @@ const viewed = computed(() => (data.value?.activities ?? []).filter((a) => a.cou
 const total = computed(() => data.value?.activities.length ?? 0)
 const share = (a: ActivityAudience) => (totals.value && totals.value.views > 0 ? a.count.views / totals.value.views : 0)
 const percent = (ratio: number) => t('common.formats.percent', { value: n(Math.round(ratio * 100)) })
-const visitorsOf = (value: number | null) => (value === null ? k('table.unknown') : n(value))
 
 const cards = computed(() => {
   const c = totals.value
@@ -65,13 +64,6 @@ const cards = computed(() => {
       value: n(c.views),
       hint: k('cards.allActivities'),
       icon: 'chart',
-    },
-    {
-      key: 'visitors',
-      label: k('cards.visitors'),
-      value: c.visitors === null ? k('table.unknown') : n(c.visitors),
-      hint: c.visitors === null ? k('cards.visitorsUnknown') : k('cards.allActivities'),
-      icon: 'users',
     },
     {
       key: 'activities',
@@ -95,7 +87,6 @@ const columns = computed<TableColumn[]>(() => [
   { key: 'activity', label: k('table.activity') },
   { key: 'date', label: k('table.date'), hideOnMobile: true },
   { key: 'views', label: k('table.views'), align: 'end' },
-  { key: 'visitors', label: k('table.visitors'), align: 'end' },
   { key: 'share', label: k('table.share'), hideOnMobile: true },
   { key: 'last', label: k('table.last'), hideBelow: 'lg' },
 ])
@@ -113,7 +104,6 @@ function exportCsv(): void {
       k('csv.organization'),
       k('table.date'),
       k('table.views'),
-      k('table.visitors'),
       k('csv.liveViews'),
       k('table.last'),
     ],
@@ -122,7 +112,6 @@ function exportCsv(): void {
       a.organization_name,
       dateTime(a.starts_at, a.timezone),
       a.count.views,
-      a.count.visitors ?? k('table.unknown'),
       a.live_views,
       a.last_view_at ? dateTime(a.last_view_at, props.timezone) : null,
     ]),
@@ -151,9 +140,9 @@ function exportCsv(): void {
     <UiErrorState v-if="error" :retry-label="t('common.actions.retry')" @retry="refresh()" />
 
     <template v-else>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <template v-if="status === 'pending' && !data">
-          <UiSkeletonLoader v-for="i in 4" :key="i" class="h-28 rounded-lg" />
+          <UiSkeletonLoader v-for="i in 3" :key="i" class="h-28 rounded-lg" />
         </template>
         <AdminStatCard
           v-for="card in cards"
@@ -167,9 +156,9 @@ function exportCsv(): void {
           :icon="card.icon"
         />
       </div>
-      <p class="text-xs text-text-muted">{{ k('sumNote') }}</p>
 
       <UiEmptyState v-if="data && !data.activities.some((a) => a.count.views > 0)" :title="k('empty.title')" :description="k('empty.description')" compact />
+      <AdminEventsAudienceByDay v-else-if="data" :activities="data.activities" :timezone="props.timezone" />
 
       <UiTable
         :columns="columns"
@@ -194,9 +183,6 @@ function exportCsv(): void {
         <template #cell-views="{ row }">
           <span class="font-semibold tabular-nums" :class="{ 'text-text-muted': row.count.views === 0 }">{{ n(row.count.views) }}</span>
         </template>
-        <template #cell-visitors="{ row }">
-          <span class="tabular-nums" :class="{ 'text-text-muted': !row.count.visitors }">{{ visitorsOf(row.count.visitors) }}</span>
-        </template>
         <template #cell-share="{ row }">
           <span class="flex items-center gap-2">
             <span class="h-2 rounded-full bg-accent" :style="{ width: `${Math.round(share(row) * 96)}px` }" />
@@ -215,7 +201,6 @@ function exportCsv(): void {
       <p v-if="totals" class="flex flex-wrap justify-end gap-x-6 text-sm font-semibold tabular-nums">
         <span>{{ k('table.total', { count: n(total) }, total) }}</span>
         <span>{{ n(totals.views) }} {{ k('table.views').toLocaleLowerCase(locale) }}</span>
-        <span>{{ visitorsOf(totals.visitors) }} {{ k('table.visitors').toLocaleLowerCase(locale) }}</span>
       </p>
     </template>
 
