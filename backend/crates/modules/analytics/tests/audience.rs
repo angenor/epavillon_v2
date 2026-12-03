@@ -201,3 +201,36 @@ async fn lecture_gardee_par_le_perimetre() {
         audience::activite(&bac.state, &detache, decor.autre_session_id, None, None).await;
     assert_eq!(non_publiee.err().map(|e| e.code), Some(ErrorCode::NotFound));
 }
+
+#[tokio::test]
+async fn journees_speciales_servies_avec_leurs_activites() {
+    let bac = Bac::monter().await;
+    let decor = decor(&bac).await;
+    let comptes = comptes(&bac, &decor).await;
+    publier(&bac, decor.session_id).await;
+    let journee = sqlx::query_scalar!(
+        r#"INSERT INTO event.programme_tracks (event_id, code, slug, title)
+           VALUES ($1, 'finance', 'finance-durable', '{"fr":"Journée finance durable"}')
+           RETURNING id"#,
+        decor.event_id
+    )
+    .fetch_one(bac.pool())
+    .await
+    .expect("journée spéciale");
+    sqlx::query!(
+        "INSERT INTO programme.session_tracks (session_id, track_id) VALUES ($1, $2)",
+        decor.session_id,
+        journee
+    )
+    .execute(bac.pool())
+    .await
+    .expect("rattachement");
+
+    let perimetre = perimetre_de(&bac, comptes.globale).await;
+    let ecran = audience::edition(&bac.state, &perimetre, decor.event_id, None, None)
+        .await
+        .expect("audience de l'édition");
+    assert_eq!(ecran.tracks.len(), 1);
+    assert_eq!(ecran.tracks[0].track_id, journee);
+    assert_eq!(ecran.tracks[0].session_ids, vec![decor.session_id]);
+}

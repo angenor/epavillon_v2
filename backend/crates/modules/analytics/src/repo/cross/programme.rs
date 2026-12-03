@@ -471,3 +471,39 @@ pub async fn activites_publiques(
         })
         .collect())
 }
+
+/// Une journée spéciale (ou un fil) de l'édition et les activités que l'équipe
+/// y a rattachées. Jamais déduit des dates (règle métier n° 7).
+pub struct JourneeSpeciale {
+    pub id: Uuid,
+    pub title: serde_json::Value,
+    pub color_hex: Option<String>,
+    pub session_ids: Vec<Uuid>,
+}
+
+pub async fn journees_speciales(
+    conn: &mut PgConnection,
+    event_id: Uuid,
+) -> Result<Vec<JourneeSpeciale>> {
+    let lignes = sqlx::query!(
+        r#"SELECT t.id, t.title AS "title!: serde_json::Value", t.color_hex,
+                  coalesce(array_agg(st.session_id) FILTER (WHERE st.session_id IS NOT NULL), '{}') AS "session_ids!"
+             FROM event.programme_tracks t
+             LEFT JOIN programme.session_tracks st ON st.track_id = t.id
+            WHERE t.event_id = $1
+            GROUP BY t.id
+            ORDER BY t.sort_order, t.starts_on NULLS LAST, t.id"#,
+        event_id
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(lignes
+        .into_iter()
+        .map(|l| JourneeSpeciale {
+            id: l.id,
+            title: l.title,
+            color_hex: l.color_hex,
+            session_ids: l.session_ids,
+        })
+        .collect())
+}

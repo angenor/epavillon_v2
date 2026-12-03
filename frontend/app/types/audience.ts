@@ -6,7 +6,7 @@
  * personne d'un jour à l'autre, le cumul additionne donc les jours.
  */
 
-import type { I18nText, IsoDateTime, SessionId, Uuid } from './shared'
+import type { ColorHex, I18nText, IsoDateTime, SessionId, TrackId, Uuid } from './shared'
 
 /** Ce que la page publique d'une activité annonce à son ouverture. */
 export interface ActivityViewInput {
@@ -53,6 +53,15 @@ export interface EventAudience {
   totals: AudienceCount
   /** Les plus vues d'abord. */
   activities: ActivityAudience[]
+  /** Journées spéciales de l'édition et leurs activités : le site en fait la somme. */
+  tracks: AudienceTrack[]
+}
+
+export interface AudienceTrack {
+  track_id: TrackId
+  title: I18nText
+  color_hex: ColorHex | null
+  session_ids: SessionId[]
 }
 
 export interface AudienceDay {

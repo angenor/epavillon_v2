@@ -6,7 +6,9 @@
     "today": "Today",
     "custom": "Custom period",
     "from": "From",
-    "to": "To"
+    "to": "To",
+    "edition": "During the edition ({from} to {to})",
+    "backToEdition": "During the edition"
   },
   "search": "Search an activity or organisation",
   "export": "Export to spreadsheet",
@@ -18,7 +20,9 @@
     "activitiesOf": "out of {total}",
     "neverOpened": "none without participation | {count} without participation | {count} without participation",
     "lastView": "last participation on {date}",
-    "notYet": "no participation yet"
+    "notYet": "no participation yet",
+    "average": "Average per activity",
+    "averageHint": "over {count} activity attended | over {count} activity attended | over {count} activities attended"
   },
   "byDay": {
     "title": "Participation by programme day",
@@ -66,5 +70,9 @@
     "file": "participation-{edition}.csv",
     "liveViews": "Of which live page",
     "organization": "Organisation"
+  },
+  "byTrack": {
+    "title": "Participation by special day",
+    "note": "Activities attached by the team; an activity in two days counts in each."
   }
 }

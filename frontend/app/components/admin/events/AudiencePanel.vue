@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { BreakdownSlice } from '~/types/admin-dashboard'
 import type { ActivityAudience } from '~/types/audience'
 import type { TimeZoneName } from '~/types/shared'
 import type { SelectOption, TableColumn } from '~/types/ui'
@@ -14,6 +15,8 @@ const props = defineProps<{
   timezone: TimeZoneName
   editionSlug: string
   city: string | null
+  startsAt: string
+  endsAt: string
 }>()
 
 const { t, locale } = useI18n()
@@ -26,12 +29,18 @@ const k = (key: string, params: Record<string, unknown> = {}, plural?: number) =
 const nf = computed(() => new Intl.NumberFormat(locale.value))
 const n = (value: number) => nf.value.format(value)
 
-const choice = ref<AudiencePeriodChoice>('all')
+const choice = ref<AudiencePeriodChoice | 'edition'>('all')
 const custom = reactive<{ from: string | null; to: string | null }>({ from: null, to: null })
-const period = computed(() => audiencePeriod(choice.value, props.timezone, custom))
-const periodOptions = computed<SelectOption[]>(() =>
-  (['all', 'last7', 'today', 'custom'] as const).map((value) => ({ value, label: k(`period.${value}`) })),
+const edition = computed(() => editionPeriod(props.startsAt, props.endsAt, props.timezone))
+const period = computed(() =>
+  choice.value === 'edition' ? edition.value : audiencePeriod(choice.value, props.timezone, custom),
 )
+const shortDay = (day: string) =>
+  new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+const periodOptions = computed<SelectOption[]>(() => [
+  { value: 'edition', label: k('period.edition', { from: shortDay(edition.value.from!), to: shortDay(edition.value.to!) }) },
+  ...(['all', 'last7', 'today', 'custom'] as const).map((value) => ({ value, label: k(`period.${value}`) })),
+])
 
 const { data, status, error, refresh } = useAsyncData(
   () => `admin-audience-${props.eventId}-${period.value.from ?? ''}-${period.value.to ?? ''}`,
@@ -66,6 +75,14 @@ const cards = computed(() => {
       icon: 'chart',
     },
     {
+      key: 'average',
+      label: k('cards.average'),
+      // Tronquée, comme la plateforme de suivi dont viennent les chiffres de la COP31.
+      value: viewed.value ? n(Math.floor(c.views / viewed.value)) : '—',
+      hint: k('cards.averageHint', { count: n(viewed.value) }, viewed.value),
+      icon: 'chart',
+    },
+    {
       key: 'activities',
       label: k('cards.activities'),
       value: n(viewed.value),
@@ -81,6 +98,19 @@ const cards = computed(() => {
       icon: 'clock',
     },
   ]
+})
+
+const trackSlices = computed<BreakdownSlice[]>(() => {
+  const d = data.value
+  if (!d) return []
+  const views = new Map(d.activities.map((a) => [a.session_id, a.count.views]))
+  return d.tracks
+    .filter((track) => track.session_ids.length > 0)
+    .map((track) => {
+      const count = track.session_ids.reduce((sum, id) => sum + (views.get(id) ?? 0), 0)
+      return { key: track.track_id, label: track.title, color: track.color_hex, count, share: d.totals.views ? count / d.totals.views : 0 }
+    })
+    .sort((a, b) => b.count - a.count)
 })
 
 const columns = computed<TableColumn[]>(() => [
@@ -128,7 +158,8 @@ function exportCsv(): void {
 <template>
   <section class="flex flex-col gap-5">
     <div class="flex flex-wrap items-end gap-3">
-      <UiSelect v-model="choice" class="w-full sm:w-64" :label="k('period.label')" :options="periodOptions" />
+      <UiSelect v-model="choice" class="w-full sm:w-72" :label="k('period.label')" :options="periodOptions" />
+      <UiButton v-if="choice !== 'edition'" variant="secondary" icon="calendar" :label="k('period.backToEdition')" @click="choice = 'edition'" />
       <template v-if="choice === 'custom'">
         <UiDatePicker v-model="custom.from" class="w-full sm:w-44" :label="k('period.from')" :max="custom.to ?? undefined" />
         <UiDatePicker v-model="custom.to" class="w-full sm:w-44" :label="k('period.to')" :min="custom.from ?? undefined" />
@@ -140,9 +171,9 @@ function exportCsv(): void {
     <UiErrorState v-if="error" :retry-label="t('common.actions.retry')" @retry="refresh()" />
 
     <template v-else>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <template v-if="status === 'pending' && !data">
-          <UiSkeletonLoader v-for="i in 3" :key="i" class="h-28 rounded-lg" />
+          <UiSkeletonLoader v-for="i in 4" :key="i" class="h-28 rounded-lg" />
         </template>
         <AdminStatCard
           v-for="card in cards"
@@ -158,7 +189,12 @@ function exportCsv(): void {
       </div>
 
       <UiEmptyState v-if="data && !data.activities.some((a) => a.count.views > 0)" :title="k('empty.title')" :description="k('empty.description')" compact />
-      <AdminEventsAudienceByDay v-else-if="data" :activities="data.activities" :timezone="props.timezone" />
+      <div v-else-if="data" class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <AdminEventsAudienceByDay :activities="data.activities" :timezone="props.timezone" />
+        <div v-if="trackSlices.length" class="rounded-lg border border-border p-4">
+          <AdminBreakdown :title="k('byTrack.title')" :note="k('byTrack.note')" :slices="trackSlices" />
+        </div>
+      </div>
 
       <UiTable
         :columns="columns"

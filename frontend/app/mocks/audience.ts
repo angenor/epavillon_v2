@@ -4,6 +4,7 @@
  */
 import type { ActivityAudience, AudienceCount, EventAudience, SessionAudience } from '~/types/audience'
 import type { Uuid } from '~/types/shared'
+import { TRACK } from './ids'
 
 const compte = (views: number, visitors: number | null): AudienceCount => ({ views, visitors })
 
@@ -59,6 +60,9 @@ export function eventAudience(eventId: Uuid): EventAudience {
     last_view_at: '2026-12-02T15:42:00Z',
     totals,
     activities: activites,
+    tracks: [
+      { track_id: TRACK.financeDurable, title: { fr: 'Journée finance durable', en: 'Sustainable finance day' }, color_hex: null, session_ids: [activites[0]!.session_id, activites[1]!.session_id] },
+    ],
   }
 }
 

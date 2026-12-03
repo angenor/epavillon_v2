@@ -27,6 +27,11 @@ export function audiencePeriod(
   return { from: null, to: null }
 }
 
+/** Les jours de l'édition, de son ouverture à sa clôture, dans son fuseau. */
+export function editionPeriod(startsAt: string, endsAt: string, timeZone: string): AudiencePeriod {
+  return { from: civilDay(new Date(startsAt), timeZone), to: civilDay(new Date(endsAt), timeZone) }
+}
+
 /** Une cellule CSV : guillemets doublés, entourée dès qu'un séparateur s'y trouve. */
 function cell(value: string | number | null): string {
   const text = value === null ? '' : String(value)

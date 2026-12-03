@@ -123,6 +123,16 @@ pub async fn edition(
         .timezone;
     let activites = composer(&mut tx, event_id, &fuseau, du, au).await?;
     let measured_since = repo::audience::premiere_vue(&mut tx).await?;
+    let tracks = programme::journees_speciales(&mut tx, event_id)
+        .await?
+        .into_iter()
+        .map(|j| d::AudienceTrack {
+            track_id: j.id,
+            title: j.title,
+            color_hex: j.color_hex,
+            session_ids: j.session_ids,
+        })
+        .collect();
     tx.commit().await?;
 
     let totals = activites.iter().fold(
@@ -141,6 +151,7 @@ pub async fn edition(
         last_view_at,
         totals,
         activities: activites,
+        tracks,
     })
 }
 

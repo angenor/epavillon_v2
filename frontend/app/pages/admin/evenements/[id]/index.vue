@@ -834,6 +834,8 @@ const periodLabel = computed(() => {
             :timezone="detail.edition.timezone"
             :edition-slug="detail.edition.slug"
             :city="detail.edition.city"
+            :starts-at="detail.edition.starts_at"
+            :ends-at="detail.edition.ends_at"
           />
 
           <AdminEventsCommitteePanel

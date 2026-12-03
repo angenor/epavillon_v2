@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { audienceCsv, audiencePeriod, civilDay } from '../../app/utils/audience.ts'
+import { audienceCsv, audiencePeriod, civilDay, editionPeriod } from '../../app/utils/audience.ts'
 
 const nuitDAntalya = new Date('2026-11-27T22:30:00Z')
 
@@ -21,4 +21,8 @@ test('l’export garde ses séparateurs et s’ouvre en UTF-8', () => {
   const csv = audienceCsv([['Activité', 'Vues'], ['Finance; climat "durable"', 12]])
   assert.ok(csv.startsWith('﻿Activité;Vues\r\n'))
   assert.ok(csv.includes('"Finance; climat ""durable""";12'))
+})
+
+test("la période de l'édition suit son fuseau : clôture à 23:59 à Belém, le 20", () => {
+  assert.deepEqual(editionPeriod('2026-11-09T12:00:00Z', '2026-11-21T02:59:00Z', 'America/Belem'), { from: '2026-11-09', to: '2026-11-20' })
 })

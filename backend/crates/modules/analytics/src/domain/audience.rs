@@ -77,6 +77,16 @@ pub struct EventAudience {
     pub last_view_at: Option<OffsetDateTime>,
     pub totals: AudienceCount,
     pub activities: Vec<ActivityAudience>,
+    /// Journées spéciales de l'édition et leurs activités : le site en fait la somme.
+    pub tracks: Vec<AudienceTrack>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AudienceTrack {
+    pub track_id: Uuid,
+    pub title: Value,
+    pub color_hex: Option<String>,
+    pub session_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

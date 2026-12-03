@@ -6,7 +6,9 @@
     "today": "Aujourd'hui",
     "custom": "Période choisie",
     "from": "Du",
-    "to": "Au"
+    "to": "Au",
+    "edition": "Pendant l'édition ({from} au {to})",
+    "backToEdition": "Pendant l'édition"
   },
   "search": "Rechercher une activité ou une organisation",
   "export": "Exporter en tableur",
@@ -18,7 +20,9 @@
     "activitiesOf": "sur {total}",
     "neverOpened": "aucune sans participation | {count} sans participation | {count} sans participation",
     "lastView": "dernière participation le {date}",
-    "notYet": "pas encore de participation"
+    "notYet": "pas encore de participation",
+    "average": "Moyenne par activité",
+    "averageHint": "sur {count} activité suivie | sur {count} activité suivie | sur {count} activités suivies"
   },
   "byDay": {
     "title": "Participations par journée du programme",
@@ -66,5 +70,9 @@
     "file": "participation-{edition}.csv",
     "liveViews": "Dont page de direct",
     "organization": "Organisation"
+  },
+  "byTrack": {
+    "title": "Participations par journée spéciale",
+    "note": "Activités rattachées par l'équipe ; une activité de deux journées compte dans chacune."
   }
 }
